@@ -1,0 +1,40 @@
+.logo {
+  width: 3rem;
+}
+
+nav {
+  display: flex;
+  margin: 0 auto;
+  max-width: 1400px;
+  padding: 0 2rem;
+  justify-content: space-between;
+  align-items: center;
+
+  ul {
+    display: flex;
+    list-style: none;
+    align-items: center;
+    gap: 2rem;
+
+    a {
+      padding: 0 0;
+      color: #fff;
+      text-decoration: none;
+      text-transform: uppercase;
+      font-weight: 300;
+      font-size: 0.83rem;
+    }
+
+    li{
+      border-bottom: 0.125rem solid transparent;
+    }
+
+    li:hover {
+      border-bottom: 0.125rem solid #fff;
+    }
+
+    .li-clicked {
+      border-bottom: 0.125rem solid #fff;
+    }
+  }
+}
