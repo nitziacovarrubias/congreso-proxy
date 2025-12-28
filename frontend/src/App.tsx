@@ -1,17 +1,14 @@
 import './App.css';
-import Header from './components/Header.tsx';
+import Navbar from './components/Navbar.tsx';
 import Home from './pages/Home.tsx';
-import Section from './components/Section.tsx';
-import AboutUs from './pages/AboutUs.tsx';
+import AboutUs from './pages/AboutUs/AboutUs.tsx';
 
 const App = () => {
   return (
     <>
-      <Header />
+      <Navbar />
       <Home />
-      <Section id={'about'}>
-        <AboutUs />
-      </Section>
+      <AboutUs />
     </>
   )
 }

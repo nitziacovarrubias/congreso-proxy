@@ -2,21 +2,19 @@
     display: inline-block;
     text-decoration: none;
     position: relative;
-    margin-top: 70vh;
     z-index: 100;
 }
 
 .button .bottom {
     position: absolute;
-    left: 7px;
-    top: 7px;
+    left: 8px;
+    top: 8px;
     width: 100%;
     height: 100%;
-    background-color: #5a20e0;
+
+    background-color: #4b004b;
+
     display: block;
-    -webkit-transition: all .15s ease-out;
-    -moz-transition: all .15s ease-out;
-    -o-transition: all .15s ease-out;
     transition: all .15s ease-out;
 }
 
@@ -26,57 +24,56 @@
     top: 0;
     width: 100%;
     height: 100%;
-    padding: 24px 34px 22px 34px;
-    border: 2px solid #6d049d;
-}
 
-.button-dark .top {
-    border: 2px solid #ffffff;
+    background-color: #6a00ff;
+
+    padding: 22px 34px 20px 34px;
+    border: 2px solid #a300ff;
+
+    transition: all .15s ease-out;
 }
 
 .button .top .label {
     font-family: 'Press Start 2P', sans-serif;
     font-weight: 600;
-    color: #ffffff;
+    color: rgba(255,255,255,0.95);
+
     font-size: 12px;
     line-height: 110%;
     letter-spacing: 2px;
     text-align: center;
     text-transform: uppercase;
-    -webkit-transition: all .15s ease-out;
-    -moz-transition: all .15s ease-out;
-    -o-transition: all .15s ease-out;
+
     transition: all .15s ease-out;
 }
 
-.button-dark .top .label {
-    color: #fff;
+.button-border {
+    background-color: rgba(255, 120, 255, 0.65);
 }
 
 .button:hover .bottom {
-    left: 0;
-    top: 0;
-    background-color: #f3f3f3;
+    left: 3px;
+    top: 3px;
+    background-color: #3a003a;
+}
+
+.button:hover .top {
+    background-color: #6f00e6;
+    border-color: rgba(255, 120, 255, 0.6);
 }
 
 .button:hover .top .label {
-    color: #2acdc1;
+    color: #ffffff;
 }
 
-.button-border {
-    position: absolute;
-    background-color: #2acdc1;
-    -webkit-transition: all .25s ease-out;
-    -moz-transition: all .25s ease-out;
-    -o-transition: all .25s ease-out;
-    transition: all .25s ease-out;
-}
-
-.button:hover .top .button-border-left,.button:hover .top .button-border-right {
+/* Animación de bordes (igual que ya tenías) */
+.button:hover .top .button-border-left,
+.button:hover .top .button-border-right {
     height: calc(100% + 2px);
 }
 
-.button:hover .top .button-border-top,.button:hover .top .button-border-bottom {
+.button:hover .top .button-border-top,
+.button:hover .top .button-border-bottom {
     width: calc(100% + 2px);
 }
 
@@ -107,3 +104,15 @@
     width: 0;
     height: 2px;
 }
+
+.button:focus-visible .top {
+    outline: 3px solid rgba(255, 77, 255, 0.55);
+    outline-offset: 4px;
+}
+
+.button .top {
+    box-shadow:
+        0 0 0 2px rgba(0,0,0,0.15) inset,
+        0.08em 0.08em 0 rgba(124, 1, 124, 0.35);
+}
+
