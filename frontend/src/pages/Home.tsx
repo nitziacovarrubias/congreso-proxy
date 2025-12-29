@@ -1,6 +1,7 @@
 import './Home.css'
 import { useRef, useEffect, useState } from 'react'
 import RetroButton from '../components/RetroButton.tsx';
+import SponsorsMarquee from '../components/SponsorsMarquee.tsx';
 import idx_0 from '../assets/img/background.png'
 import idx_1 from '../assets/img/sunlight-rays.png'
 import idx_2 from '../assets/img/idx_1.svg'
@@ -10,6 +11,15 @@ import idx_5 from '../assets/img/idx_4.svg'
 import idx_6 from '../assets/img/idx_5.svg'
 import idx_7 from '../assets/img/idx_6.svg'
 import idx_8 from '../assets/img/clouds.svg'
+import alio from '../assets/sponsors/alio_it.png';
+import aviada from '../assets/sponsors/aviada.webp';
+import cg from '../assets/sponsors/cg_automatizacion.png';
+import ford from '../assets/sponsors/ford.png';
+import ieee from '../assets/sponsors/ieee_ras.webp';
+import interlogic from '../assets/sponsors/interlogic.svg';
+import intugo from '../assets/sponsors/intugo.svg';
+import necodex from '../assets/sponsors/necodex.avif';
+import pinnacle from '../assets/sponsors/pinnacle_aerospace.png';
 
 const IMAGES = [
   { src: idx_0, speedx: 0.3, speedy: 0.38, distance: -200, scale: 1.15 },
@@ -22,6 +32,19 @@ const IMAGES = [
   { src: idx_7, speedx: 0.08, speedy: 0.1, distance: 2000, scale: 1 },
   { src: idx_8, speedx: 0.059, speedy: 0.08, distance: 2300, scale: 1 },
 ];
+
+const SPONSORS = [
+  { src: alio, alt: 'Alio IT' },
+  { src: aviada, alt: 'Aviada' },
+  { src: cg, alt: 'CG Automatización' },
+  { src: ford, alt: 'Ford' },
+  { src: ieee, alt: 'IEEE RAS' },
+  { src: interlogic, alt: 'Interlogic' },
+  { src: intugo, alt: 'Intugo' },
+  { src: necodex, alt: 'Necodex' },
+  { src: pinnacle, alt: 'Pinnacle Aerospace' },
+];
+
 
 const TARGET_DATE = new Date('2026-10-26T09:00:00');
 
@@ -84,105 +107,110 @@ const Home = () => {
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
-  // countdown tick
   useEffect(() => {
     const t = setInterval(() => setCountdown(getCountdown()), 1000);
     return () => clearInterval(t);
   }, []);
 
   return (
-  <main>
-    <div className="vignette"></div>
+    <section className="home">
+      <div className="home-hero">
+        <div className="vignette"></div>
 
-    {IMAGES.map((obj, idx) => (
-      <img
-        key={idx}
-        ref={el => { parallaxRefs.current[idx] = el }}
-        src={obj.src}
-        data-speedx={obj.speedx}
-        data-speedy={obj.speedy}
-        data-distance={obj.distance}
-        data-scale={obj.scale}
-        className={`parallax idx-${idx}`}
-        alt=""
-      />
-    ))}
+        {IMAGES.map((obj, idx) => (
+          <img
+            key={idx}
+            ref={el => { parallaxRefs.current[idx] = el }}
+            src={obj.src}
+            data-speedx={obj.speedx}
+            data-speedy={obj.speedy}
+            data-distance={obj.distance}
+            data-scale={obj.scale}
+            className={`parallax idx-${idx}`}
+            alt=""
+          />
+        ))}
 
-    {/* Título (lo dejas igual) */}
-    <div
-      className="text"
-      data-speedx="0"
-      data-speedy="0"
-      data-distance="0"
-      ref={el => { parallaxRefs.current[IMAGES.length] = el }}
-    >
-      <h2>congreso</h2>
-      <h1>
-        <span className="title-main">proxy</span>
-        <span className="title-year">{year + 1}</span>
-      </h1>
-    </div>
-
-    <div className="home-ui">
-      <div className="home-stack">
-        {/* CONTADOR */}
-        <div className="countdown">
-          <div className="cd-item">
-            <div className="cd-num">{countdown.days}</div>
-            <div className="cd-label">días</div>
-          </div>
-
-          <span className="cd-sep">:</span>
-
-          <div className="cd-item">
-            <div className="cd-num">{pad2(countdown.hours)}</div>
-            <div className="cd-label">horas</div>
-          </div>
-
-          <span className="cd-sep">:</span>
-
-          <div className="cd-item">
-            <div className="cd-num">{pad2(countdown.minutes)}</div>
-            <div className="cd-label">minutos</div>
-          </div>
-
-          <span className="cd-sep">:</span>
-
-          <div className="cd-item">
-            <div className="cd-num">{pad2(countdown.seconds)}</div>
-            <div className="cd-label">segundos</div>
-          </div>
+        <div
+          className="text"
+          data-speedx="0"
+          data-speedy="0"
+          data-distance="0"
+          ref={el => { parallaxRefs.current[IMAGES.length] = el }}
+        >
+          <h2>congreso</h2>
+          <h1>
+            <span className="title-main">proxy</span>
+            <span className="title-year">{year + 1}</span>
+          </h1>
         </div>
 
-        <div className="home-stats">
-          <div className="stat">
-            <div className="stat-main">26 Octubre</div>
-            <div className="stat-main">2026</div>
+        <div className="home-ui">
+          <div className="home-stack">
+            <div className="countdown">
+              <div className="cd-item">
+                <div className="cd-num">{countdown.days}</div>
+                <div className="cd-label">días</div>
+              </div>
+
+              <span className="cd-sep">:</span>
+
+              <div className="cd-item">
+                <div className="cd-num">{pad2(countdown.hours)}</div>
+                <div className="cd-label">horas</div>
+              </div>
+
+              <span className="cd-sep">:</span>
+
+              <div className="cd-item">
+                <div className="cd-num">{pad2(countdown.minutes)}</div>
+                <div className="cd-label">minutos</div>
+              </div>
+
+              <span className="cd-sep">:</span>
+
+              <div className="cd-item">
+                <div className="cd-num">{pad2(countdown.seconds)}</div>
+                <div className="cd-label">segundos</div>
+              </div>
+            </div>
+
+            <div className="home-stats">
+              <div className="stat">
+                <div className="stat-main">26 Octubre</div>
+                <div className="stat-main">2026</div>
+              </div>
+
+              <div className="stat-divider" />
+
+              <div className="stat">
+                <div className="stat-main">Talleres &</div>
+                <div className="stat-main">conferencias únicas</div>
+              </div>
+
+              <div className="stat-divider" />
+
+              <div className="stat">
+                <div className="stat-main">Hermosillo,</div>
+                <div className="stat-main">Sonora</div>
+              </div>
+            </div>
+
+            <div className="cta">
+              <RetroButton>REGISTRARSE</RetroButton>
+            </div>
           </div>
-
-          <div className="stat-divider" />
-
-          <div className="stat">
-            <div className="stat-main">Talleres &</div>
-            <div className="stat-main">conferencias únicas</div>
-          </div>
-
-          <div className="stat-divider" />
-
-          <div className="stat">
-            <div className="stat-main">Hermosillo,</div>
-            <div className="stat-main">Sonora</div>
-          </div>
-        </div>
-
-        <div className="cta">
-          <RetroButton>REGISTRARSE</RetroButton>
         </div>
       </div>
-    </div>
-  </main>
-);
 
+      <div className="home-spacer">
+        <div className="home-sponsors">
+          <h3 className="home-sponsors__title">Patrocinadores</h3>
+          <SponsorsMarquee sponsors={SPONSORS} speedSeconds={30} />
+        </div>
+      </div>
+    </section>
+  );
 }
 
 export default Home;

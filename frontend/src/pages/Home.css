@@ -1,13 +1,17 @@
-main {
+.home{
+  width: 100%;
+  background-color: #360b29
+}
+
+.home-hero{
   position: relative;
   height: 100dvh;
-  width: 100vw;
-  overflow: hidden;
-  background-color: rgb(130, 26, 147);
   width: 100%;
+  overflow: hidden;
   display: flex;
   justify-content: center;
 }
+
 
 .parallax {
   pointer-events: none;
@@ -403,9 +407,6 @@ main {
     0 10px 24px rgba(0,0,0,0.5);
 }
 
-
-
-
 /* Responsive */
 @media (max-width: 720px) {
   .home-ui {
@@ -425,4 +426,30 @@ main {
     display: none;
   }
 }
+
+.home-spacer{
+  height: 20vh;
+  background: #360b29;
+  display: grid;
+  align-items: center;
+}
+
+.home-sponsors{
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.home-sponsors__title{
+  margin: 0 0 0.75rem 0;
+  color: rgba(255,255,255,0.9);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+}
+
+
+
+
 

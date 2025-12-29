@@ -7,7 +7,22 @@
   /* padding-top: 90px; */
   font-family: var(--font-base);
   position: relative;
-  border: 1px solid black;
+}
+
+.home-wave{
+  position: relative;
+  width: 100%;
+  height: 240px;
+  pointer-events: none;
+  background-color: #fff;
+  margin-top: -1px;
+  /* filter: drop-shadow(0 14px 22px rgba(0,0,0,0.25)); */
+}
+
+.home-wave svg{
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .about__card {
