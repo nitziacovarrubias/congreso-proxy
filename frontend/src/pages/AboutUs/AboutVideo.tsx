@@ -133,6 +133,51 @@ const AboutVideo = ({ src, poster }: AboutVideoProps) => {
         }, 1200);
     };
 
+    const PauseIcon = () => (
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M7 1H2V15H7V1Z" fill="currentColor" />
+            <path d="M14 1H9V15H14V1Z" fill="currentColor" />
+        </svg>
+    );
+
+    const PlayIcon = () => (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5v14l11-7z" fill="currentColor" />
+        </svg>
+    );
+
+    const MutedIcon = () => (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+            d="M10 7.22L6.603 10H3v4h3.603L10 16.78V7.22z
+                M5.889 16H2a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h3.889
+                l5.294-4.332a.5.5 0 0 1 .817.387v15.89a.5.5
+                0 0 1-.817.387L5.89 16z
+                M14.05 8.464l1.414-1.414L19 10.586l3.536-3.536
+                1.414 1.414L20.414 12l3.536 3.536-1.414 1.414
+                L19 13.414l-3.536 3.536-1.414-1.414L17.586
+                12 14.05 8.464z"
+            fill="currentColor"
+            />
+        </svg>
+    );
+
+    const VolumeIcon = () => (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+            d="M13 7.22L9.603 10H6v4h3.603L13 16.78V7.22z
+                M8.889 16H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h3.889
+                l5.294-4.332a.5.5 0 0 1 .817.387v15.89a.5.5
+                0 0 1-.817.387L8.89 16z
+                M18.56 7.169l-1.439 1.439A3.99 3.99 0 0 1 19
+                12a3.99 3.99 0 0 1-1.559 3.169l1.422 1.422
+                A5.99 5.99 0 0 0 21 12c0-1.842-.83-3.49-2.44-4.831z"
+            fill="currentColor"
+            />
+        </svg>
+    );
+
+
 
     return (
         <aside className="aboutVideo" aria-label="Video del congreso">
@@ -169,7 +214,7 @@ const AboutVideo = ({ src, poster }: AboutVideoProps) => {
                         onClick={togglePlay}
                         aria-label={isPlaying ? "Pausar video" : "Reanudar video"}
                     >
-                        {isPlaying ? "⏸" : "▶️"}
+                        {isPlaying ? <PauseIcon /> : <PlayIcon />}
                     </button>
 
                     <button
@@ -178,7 +223,7 @@ const AboutVideo = ({ src, poster }: AboutVideoProps) => {
                         onClick={toggleMute}
                         aria-label={isMuted ? "Activar sonido" : "Silenciar"}
                     >
-                        {isMuted ? "🔇" : "🔊"}
+                        {isMuted ? <MutedIcon /> : <VolumeIcon />}
                     </button>
                 </div>
             </div>

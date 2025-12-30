@@ -104,6 +104,17 @@
   height: 18px;
 }
 
+.about__iconBtn {
+  color: #fff;
+}
+
+.about__iconBtn svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+
 /* =========================
    HUMO (delgado y contenido)
 ========================= */
