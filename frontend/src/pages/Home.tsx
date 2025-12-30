@@ -112,6 +112,27 @@ const Home = () => {
     return () => clearInterval(t);
   }, []);
 
+  const editorialRef = useRef<HTMLDivElement | null>(null);
+  const [editorialVisible, setEditorialVisible] = useState(false);
+
+  useEffect(() => {
+    const el = editorialRef.current;
+    if (!el) return;
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setEditorialVisible(true);
+          io.disconnect(); // solo una vez
+        }
+      },
+      { threshold: 0.25 }
+    );
+
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
     <section className="home">
       <div className="home-hero">
@@ -207,6 +228,25 @@ const Home = () => {
         <div className="home-sponsors">
           <h3 className="home-sponsors__title">Patrocinadores</h3>
           <SponsorsMarquee sponsors={SPONSORS} speedSeconds={30} />
+        </div>
+
+        <div
+          ref={editorialRef}
+          className={`home-editorial ${editorialVisible ? "is-visible" : ""}`}
+        >
+          <div className="home-editorial__inner">
+            <p className="home-editorial__eyebrow">CONGRESO PROXY</p>
+
+            <h2 className="home-editorial__title">
+              La tecnología se aprende mejor cuando se vive.
+            </h2>
+
+            <p className="home-editorial__lead">
+              PROXY nace para acercar a los estudiantes al entorno profesional, crear diálogo
+              entre la academia y la industria, y mostrar cómo el conocimiento se transforma
+              en impacto real.
+            </p>
+          </div>
         </div>
       </div>
     </section>

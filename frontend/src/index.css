@@ -1,10 +1,10 @@
 @import "tailwindcss";
 @tailwind utilities;
 
-
 :root {
   --font-base: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-retro: 'Press Start 2P', 'Pixelify Sans', sans-serif;
+  --nav-h: 80px; /* pon aquí la altura REAL del navbar */
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;

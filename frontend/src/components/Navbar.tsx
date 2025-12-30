@@ -25,19 +25,17 @@ const Navbar = () => {
 
         <div className="nav-center">
           <ul>
-            <li><a href="#">Inicio</a></li>
+            <li><a href="#top">Inicio</a></li>
             <li><a href="#about">Acerca de</a></li>
-            <li><a href="#">Paquetes</a></li>
-            <li><a href="#">Conferencistas</a></li>
-            <li><a href="#">Reservaciones</a></li>
-            <li><a href="#">Contacto</a></li>
+            <li><a href="#paquetes">Paquetes</a></li>
+            <li><a href="#conferencistas">Conferencistas</a></li>
+            <li><a href="#reservaciones">Reservaciones</a></li>
+            <li><a href="#contacto">Contacto</a></li>
           </ul>
         </div>
 
         <div className="nav-right">
-          <a href="#registro" className="btn-register">
-            Registrarse
-          </a>
+          <a href="#registro" className="btn-register">Registrarse</a>
         </div>
 
       </div>

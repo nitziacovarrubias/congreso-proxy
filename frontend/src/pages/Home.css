@@ -428,10 +428,19 @@
 }
 
 .home-spacer{
-  height: 20vh;
+  /* height: 20vh; */
+  padding: 3.2rem 0 0;
   background: #360b29;
-  display: grid;
+  /* display: grid; */
   align-items: center;
+  position: relative;
+}
+
+.home-editorial{
+  margin-top: 1.6rem;
+  padding: 1.8rem 0 6.5rem; 
+  position: relative;
+  overflow: hidden;
 }
 
 .home-sponsors{
@@ -449,6 +458,96 @@
   font-size: 0.95rem;
 }
 
+
+.home-editorial{
+  margin-top: 2.4rem;
+  padding: clamp(2.5rem, 5vw, 3.5rem) 0;
+
+  background: transparent; /* 🔥 NO blanco */
+  position: relative;
+  overflow: hidden;
+}
+
+/* Estado inicial */
+.home-editorial{
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 650ms ease, transform 650ms ease;
+}
+
+/* Al entrar a viewport */
+.home-editorial.is-visible{
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Respeta usuarios con reduced motion */
+@media (prefers-reduced-motion: reduce){
+  .home-editorial{
+    transition: none;
+    transform: none;
+    opacity: 1;
+  }
+}
+
+
+.home-editorial::before{
+  content:"";
+  position:absolute;
+  inset: -120px;
+  pointer-events:none;
+  opacity: 0.45;
+
+  background:
+    radial-gradient(700px 420px at 20% 40%, rgba(124,58,237,0.35), transparent 60%),
+    radial-gradient(520px 320px at 75% 30%, rgba(255,111,177,0.28), transparent 60%),
+    radial-gradient(580px 360px at 80% 75%, rgba(180,120,255,0.22), transparent 62%);
+  filter: blur(22px);
+}
+.home-editorial__inner{
+  position: relative;
+  z-index: 1;
+
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+}
+
+.home-editorial__eyebrow{
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+
+  color: rgba(255,255,255,0.55);
+  margin: 0 0 1rem 0;
+  text-align: center;
+}
+
+.home-editorial__title{
+  font-size: clamp(2.1rem, 3.6vw, 3.2rem);
+  line-height: 1.08;
+  font-weight: 700;
+
+  color: rgba(255,255,255,0.95);
+  margin: 0 0 1.25rem 0;
+
+  text-shadow:
+    0 8px 24px rgba(0,0,0,0.55);
+}
+
+.home-editorial__lead{
+  font-size: 1.05rem;
+  line-height: 1.75;
+  max-width: 78ch;
+
+  color: rgba(235, 220, 245, 0.90);
+  text-shadow: 0 10px 24px rgba(0,0,0,0.35);
+  margin: 0;
+}
 
 
 

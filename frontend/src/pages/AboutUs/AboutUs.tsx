@@ -1,5 +1,4 @@
 import './AboutUs.css';
-import AboutHighlights from './AboutHighlights.tsx';
 import AboutVideo from './AboutVideo.tsx';
 import proxyVideo from './assets/video/proxy_2024.mp4';
 import proxyPoster from './assets/img/proxy_poster.jpg';
@@ -16,40 +15,83 @@ const AboutUs = () => {
           />
         </svg>
       </div>
+
       <section id="about" className="about">
-        <div className="about__card">
-          <div className="about__info">
-            <h2 className="about__header">La innovación está aquí</h2>
+        <div className="about__container">
+          <div className="about__grid">
+            {/* LEFT (larga, estilo Stripe) */}
+            <div className="about__left">
+              <h2 className="about__title">Por qué asistir</h2>
 
-            <p className="about__lead">
-              El Congreso PROXY es un evento académico de tecnología que reúne a estudiantes,
-              profesionistas y empresas del sector para explorar tendencias actuales y fortalecer
-              la formación profesional a través de conferencias y talleres.
-            </p>
-
-            <AboutHighlights />
-
-            <div className="about__callout">
-              <h3 className="about__calloutTitle">
-                Vive una semana de aprendizaje y tecnología
-              </h3>
-
-              <p className="about__calloutText">
-                Durante una semana, el Congreso PROXY ofrece conferencias y talleres presenciales
-                diseñados para complementar la formación académica y acercar a los asistentes
-                al entorno profesional.
+              <p className="about__sub">
+                Una experiencia diseñada para aprender haciendo, conectar con la industria y llevar tu
+                formación profesional al siguiente nivel.
               </p>
 
-              <a href="#paquetes" className="about__calloutLink">
-                Conoce el programa →
-              </a>
-            </div>
-          </div>
+              <div className="about__sections">
+                <article className="about__section">
+                  <h3 className="about__sectionTitle">Conferencias con expertos</h3>
+                  <p className="about__sectionText">
+                    Charlas con profesionales, egresados y empresas del sector que comparten experiencias
+                    reales y aprendizajes del entorno laboral actual.
+                  </p>
+                </article>
 
-          <AboutVideo
-            src={proxyVideo}
-            poster={proxyPoster}
-          />
+                <article className="about__section">
+                  <h3 className="about__sectionTitle">Talleres prácticos</h3>
+                  <p className="about__sectionText">
+                    Sesiones enfocadas en aplicar herramientas, metodologías y buenas prácticas utilizadas
+                    hoy en la industria tecnológica.
+                  </p>
+                </article>
+
+                <article className="about__section">
+                  <h3 className="about__sectionTitle">Visitas empresariales</h3>
+                  <p className="about__sectionText">
+                    Conoce de cerca cómo operan empresas del sector, sus procesos, equipos y entornos de trabajo.
+                  </p>
+                </article>
+
+                <article className="about__section">
+                  <h3 className="about__sectionTitle">Networking y eventos sociales</h3>
+                  <p className="about__sectionText">
+                    Espacios para convivir, intercambiar ideas y crear conexiones con estudiantes, ponentes y patrocinadores.
+                  </p>
+                </article>
+
+                <article className="about__section">
+                  <h3 className="about__sectionTitle">
+                    Lo que aprenderás en PROXY 2026
+                  </h3>
+
+                  <ul className="about__topicsStripe">
+                    <li>Inteligencia artificial aplicada a productos y procesos</li>
+                    <li>Automatización, DevOps y trabajo en equipo</li>
+                    <li>Desarrollo web y aplicaciones modernas</li>
+                    <li>Backend, APIs y bases de datos</li>
+                    <li>Ciberseguridad y buenas prácticas en sistemas</li>
+                  </ul>
+                </article>
+
+                <article className="about__section">
+                  <h3 className="about__sectionTitle">Constancia y comunidad</h3>
+                  <p className="about__sectionText">
+                    Participación con constancia y acceso a la comunidad PROXY, incluso después del evento.
+                  </p>
+                </article>
+              </div>
+
+              <div className="about__links">
+                <a href="#paquetes" className="about__link">Ver paquetes →</a>
+                <a href="#conferencistas" className="about__link about__link--muted">Ver conferencistas →</a>
+              </div>
+            </div>
+
+            {/* RIGHT (video) */}
+            <aside className="about__right">
+              <AboutVideo src={proxyVideo} poster={proxyPoster} />
+            </aside>
+          </div>
         </div>
       </section>
     </>
