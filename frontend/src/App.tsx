@@ -3,6 +3,7 @@ import Navbar from './components/Navbar.tsx';
 import Home from './pages/Home.tsx';
 import AboutUs from './pages/AboutUs/AboutUs.tsx';
 import Packages from './pages/Packages/Packages.tsx';
+import Speakers from './pages/Speakers/Speakers.tsx';
 
 const App = () => {
   return (
@@ -11,6 +12,7 @@ const App = () => {
       <Home />
       <AboutUs />
       <Packages />
+      <Speakers />
     </>
   )
 }
