@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState, useEffect } from "react";
-import "./Speakers.css";
-import MoreSpeakers from "./MoreSpeakers";
+import "../components/Speakers/Speakers.css";
+import MoreSpeakers from "../components/Speakers/MoreSpeakers";
 
 type Speaker = {
     name: string;

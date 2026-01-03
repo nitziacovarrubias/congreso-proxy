@@ -1,6 +1,6 @@
 import React from "react";
-import "./Packages.css";
-import PackageCard from "./PackageCard";
+import '../components/Packages/Packages.css';
+import PackageCard from "../components/Packages/PackageCard";
 
 const PACKAGES = [
     {
@@ -19,7 +19,7 @@ const PACKAGES = [
             { text: "Conferencias" },
             { text: "Visitas empresariales" },
             { text: "Eventos sociales" },
-            { text: "Talleres", highlight: true }, // ✅ extra vs MEGABYTE
+            { text: "Talleres", highlight: true }, 
         ],
         cta: "Elegir GIGABYTE",
         accent: "gigabyte",
@@ -33,7 +33,7 @@ const PACKAGES = [
             { text: "Visitas empresariales" },
             { text: "Eventos sociales" },
             { text: "Talleres" },
-            { text: "Kit de bienvenida", highlight: true }, // ✅ extra vs GIGABYTE
+            { text: "Kit de bienvenida", highlight: true }, 
         ],
         cta: "Elegir TERABYTE",
         badge: "Más popular",
@@ -49,7 +49,7 @@ const PACKAGES = [
             { text: "Visitas empresariales" },
             { text: "Eventos sociales" },
             { text: "Talleres" },
-            { text: "Kit deluxe premium", highlight: true }, // ✅ extra vs TERABYTE
+            { text: "Kit deluxe premium", highlight: true }, 
         ],
         cta: "Elegir PETABYTE",
         badge: "Deluxe",

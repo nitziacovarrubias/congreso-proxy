@@ -1,7 +1,7 @@
-import './AboutUs.css';
-import AboutVideo from './AboutVideo.tsx';
-import proxyVideo from './assets/video/proxy_2024.mp4';
-import proxyPoster from './assets/img/proxy_poster.jpg';
+import '../components/AboutUs/AboutUs.css';
+import AboutVideo from '../components/AboutUs/AboutVideo.tsx';
+import proxyVideo from '../assets/video/proxy_2024.mp4';
+import proxyPoster from '../assets/img/proxy_poster.jpg';
 
 const AboutUs = () => {
   return (

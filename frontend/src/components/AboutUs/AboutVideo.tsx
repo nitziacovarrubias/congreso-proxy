@@ -13,9 +13,6 @@ const AboutVideo = ({ src, poster }: AboutVideoProps) => {
     const [isPlaying, setIsPlaying] = useState(true);
     const [isMuted, setIsMuted] = useState(true);
 
-    /* ===============================
-       Autoplay consistente al cargar
-    =============================== */
     useEffect(() => {
         const v = videoRef.current;
         if (!v) return;
@@ -29,9 +26,6 @@ const AboutVideo = ({ src, poster }: AboutVideoProps) => {
             .catch(() => setIsPlaying(false));
     }, []);
 
-    /* ===============================
-       Play / Pause
-    =============================== */
     const togglePlay = async () => {
         const v = videoRef.current;
         if (!v) return;
@@ -49,9 +43,6 @@ const AboutVideo = ({ src, poster }: AboutVideoProps) => {
         }
     };
 
-    /* ===============================
-       Mute
-    =============================== */
     const toggleMute = () => {
         const v = videoRef.current;
         if (!v) return;
@@ -60,9 +51,6 @@ const AboutVideo = ({ src, poster }: AboutVideoProps) => {
         setIsMuted(v.muted);
     };
 
-    /* ===============================
-       Humo que sigue al cursor (lag)
-    =============================== */
     const target = useRef({ x: 50, y: 50 });
     const p1 = useRef({ x: 50, y: 50 });
     const p2 = useRef({ x: 50, y: 50 });

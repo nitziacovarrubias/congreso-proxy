@@ -162,7 +162,7 @@ const Home = () => {
           <h2>congreso</h2>
           <h1>
             <span className="title-main">proxy</span>
-            <span className="title-year">{year + 1}</span>
+            <span className="title-year">{year}</span>
           </h1>
         </div>
 
