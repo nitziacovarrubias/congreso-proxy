@@ -21,7 +21,7 @@ const AboutUs = () => {
           <div className="about__grid">
             {/* LEFT (larga, estilo Stripe) */}
             <div className="about__left">
-              <h2 className="about__title">Por qué asistir</h2>
+              <h2 className="about__title header__title">Por qué asistir</h2>
 
               <p className="about__sub">
                 Una experiencia diseñada para aprender haciendo, conectar con la industria y llevar tu

@@ -4,7 +4,7 @@
 :root {
   --font-base: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-retro: 'Press Start 2P', 'Pixelify Sans', sans-serif;
-  --nav-h: 80px; /* pon aquí la altura REAL del navbar */
+  --nav-h: 80px;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -14,4 +14,15 @@
 
 body {
   font-family: var(--font-base);
+}
+
+h2 {
+  font-size: clamp(2.4rem, 3.2vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: rgba(17, 24, 39, .96);
+}
+
+section {
+  padding: 5.5rem clamp(1.25rem, 5vw, 5.5rem) 4.5rem;
 }

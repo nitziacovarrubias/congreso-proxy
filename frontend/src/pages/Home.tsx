@@ -134,7 +134,7 @@ const Home = () => {
   }, []);
 
   return (
-    <section className="home">
+    <main className="home">
       <div className="home-hero">
         <div className="vignette"></div>
 
@@ -249,7 +249,7 @@ const Home = () => {
           </div>
         </div>
       </div>
-    </section>
+    </main>
   );
 }
 

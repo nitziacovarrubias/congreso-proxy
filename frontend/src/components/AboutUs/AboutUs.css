@@ -1,12 +1,15 @@
 .about {
   width: 100%;
-  background: #ffffff;
+  /* background: #ffffff; */
+  background: radial-gradient(circle at 20% 0%, rgba(112, 45, 219, 0.06), transparent 42%), linear-gradient(180deg, #ffffff 0%, #fbfbfd 100%);
+  background-color: red;
   color: #1b1b1b;
   min-height: calc(100vh - 80px);
-  padding: clamp(2.5rem, 5vw, 5rem) 0;
+  /* padding: clamp(2.5rem, 5vw, 5rem) 0; */
   /* padding-top: 90px; */
   font-family: var(--font-base);
   position: relative;
+  padding: 5.5rem clamp(1.25rem, 5vw, 5.5rem) 4.5rem;
 }
 
 .home-wave{

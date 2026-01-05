@@ -1,5 +1,6 @@
 import React from "react";
-import type { AgendaDay } from "../../data/agenda.ts";
+import type { AgendaDay } from "../../data/agenda";
+import { CONGRESS_START_DATE, getCongressDate } from "../../data/agenda";
 
 type Props = {
     days: AgendaDay[];
@@ -13,6 +14,7 @@ export default function AgendaTabs({ days, activeId, onChange }: Props) {
             <div className="agendaTabs__track">
                 {days.map((day) => {
                     const isActive = day.id === activeId;
+                    const meta = getCongressDate(CONGRESS_START_DATE, day.offset);
 
                     return (
                         <button
@@ -20,9 +22,9 @@ export default function AgendaTabs({ days, activeId, onChange }: Props) {
                             type="button"
                             className={`agendaTabs__tab ${isActive ? "is-active" : ""}`}
                             onClick={() => onChange(day.id)}
-                            aria-current={isActive ? "true" : undefined}
+                            aria-current={isActive ? "page" : undefined}
                         >
-                            {day.label}
+                            {meta.weekday}
                         </button>
                     );
                 })}

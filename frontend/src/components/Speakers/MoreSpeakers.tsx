@@ -91,7 +91,7 @@ export default function MoreSpeakers({ onSelect }: Props) {
     };
 
     return (
-        <section className="moreSpeakers" aria-label="Más conferencistas">
+        <section id="moreSpeakers" className="moreSpeakers" aria-label="Más conferencistas">
             <p className="moreSpeakers__label">Más conferencistas</p>
 
             <ul className="moreSpeakers__list">
