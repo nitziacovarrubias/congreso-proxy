@@ -5,6 +5,7 @@ import AboutUs from './pages/AboutUs.tsx';
 import Packages from './pages/Packages.tsx';
 import Speakers from './pages/Speakers.tsx';
 import Agenda from './pages/Agenda.tsx';
+import Sponsors from './pages/Sponsors.tsx';
 
 const App = () => {
   return (
@@ -15,6 +16,7 @@ const App = () => {
       <Packages />
       <Speakers />
       <Agenda />
+      <Sponsors />
     </>
   )
 }

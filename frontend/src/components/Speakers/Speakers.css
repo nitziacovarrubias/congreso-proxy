@@ -3,14 +3,14 @@
   position: relative;
 }
 
-.speakers__header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem;
-  margin-bottom: 1.25rem;
+.speakers__header{
+  display:flex;
+  flex-direction:column;
+  gap:.65rem;
+  margin-bottom: 1.75rem;
   max-width: 1600px;
-  margin: 0 auto 1.75rem;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .speakers__title{
@@ -19,6 +19,19 @@
   letter-spacing: -0.03em;
   color: #0a0a0a;
   margin: 0;
+}
+
+.speakers__kicker{
+  font-size: .85rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgba(17, 24, 39, .55);
+}
+
+.speakers__titleWrap{
+  display: grid;
+  gap: .4rem;
 }
 
 .speakers__subtitle{

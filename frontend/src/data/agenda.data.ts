@@ -1,5 +1,3 @@
-export const CONGRESS_START_DATE = new Date("2026-10-26T09:00:00");
-
 export type AgendaTag = "featured" | "normal" | "soft" | "social" | "visit";
 
 export type AgendaItem = {

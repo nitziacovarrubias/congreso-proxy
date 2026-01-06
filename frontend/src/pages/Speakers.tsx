@@ -107,15 +107,17 @@ export default function SpeakersSection() {
 
     return (
         <section id="conferencistas" className="speakers">
-            <div className="speakers__header">
-                <div>
-                    <h2 className="speakers__title">Conferencistas</h2>
+            <header className="speakers__header">
+                <div className="speakers__kicker">CONFERENCISTAS</div>
+
+                <div className="speakers__titleWrap">
+                    <h2 className="speakers__title">Expertos invitados</h2>
                     <p className="speakers__subtitle">
-                        Referentes de la industria que compartirán su experiencia, aprendizajes clave y
-                        tendencias que están definiendo el futuro de la tecnología.
+                    Referentes de la industria que compartirán su experiencia, aprendizajes clave y
+                    tendencias que están definiendo el futuro de la tecnología.
                     </p>
                 </div>
-            </div>
+            </header>
 
             <div className="speakers__stage">
                 <div className="speakers__fade speakers__fade--left" />

@@ -1,0 +1,29 @@
+import idx_0 from '../assets/img/background.png'
+import idx_1 from '../assets/img/sunlight-rays.png'
+import idx_2 from '../assets/img/idx_1.svg'
+import idx_3 from '../assets/img/idx_2.svg'
+import idx_4 from '../assets/img/idx_3.svg'
+import idx_5 from '../assets/img/idx_4.svg'
+import idx_6 from '../assets/img/idx_5.svg'
+import idx_7 from '../assets/img/idx_6.svg'
+import idx_8 from '../assets/img/clouds.svg'
+
+export type ParallaxItem = {
+    src: string;
+    speedx: number;
+    speedy: number;
+    distance: number;
+    scale: number;
+};
+
+export const HOME_PARALLAX: ParallaxItem[] = [
+    { src: idx_0, speedx: 0.3, speedy: 0.38, distance: -200, scale: 1.15 },
+    { src: idx_1, speedx: 0.25, speedy: 0.32, distance: 850, scale: 1 },
+    { src: idx_2, speedx: 0.125, speedy: 0.305, distance: 1100, scale: 1 },
+    { src: idx_3, speedx: 0.16, speedy: 0.28, distance: 1400, scale: 1 },
+    { src: idx_4, speedx: 0.1, speedy: 0.155, distance: 1700, scale: 1 },
+    { src: idx_5, speedx: 0.065, speedy: 0.11, distance: 1800, scale: 1 },
+    { src: idx_6, speedx: 0.135, speedy: 0.105, distance: 1900, scale: 1 },
+    { src: idx_7, speedx: 0.08, speedy: 0.1, distance: 2000, scale: 1 },
+    { src: idx_8, speedx: 0.059, speedy: 0.08, distance: 2300, scale: 1 },
+];

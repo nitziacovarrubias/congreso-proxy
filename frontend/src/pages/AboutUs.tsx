@@ -19,15 +19,19 @@ const AboutUs = () => {
       <section id="about" className="about">
         <div className="about__container">
           <div className="about__grid">
-            {/* LEFT (larga, estilo Stripe) */}
             <div className="about__left">
-              <h2 className="about__title header__title">Por qué asistir</h2>
+              <header className="about__header">
+                <div className="about__kicker">Acerca de</div>
 
-              <p className="about__sub">
-                Una experiencia diseñada para aprender haciendo, conectar con la industria y llevar tu
-                formación profesional al siguiente nivel.
-              </p>
-
+                <div className="about__titleWrap">
+                  <h2 className="about__title header__title">Por qué asistir</h2>
+                  <p className="about__sub">
+                    Una experiencia diseñada para aprender haciendo, conectar con la industria y llevar tu
+                    formación profesional al siguiente nivel.
+                  </p>
+                </div>
+              </header>
+              
               <div className="about__sections">
                 <article className="about__section">
                   <h3 className="about__sectionTitle">Conferencias con expertos</h3>
@@ -87,7 +91,6 @@ const AboutUs = () => {
               </div>
             </div>
 
-            {/* RIGHT (video) */}
             <aside className="about__right">
               <AboutVideo src={proxyVideo} poster={proxyPoster} />
             </aside>

@@ -1,6 +1,7 @@
 import React from "react";
-import type { AgendaDay } from "../../data/agenda";
-import { CONGRESS_START_DATE, getCongressDate } from "../../data/agenda";
+import type { AgendaDay } from "../../data/agenda.data";
+import { getCongressDate } from "../../data/agenda.data";
+import { EVENT_DATE } from "../../config/event";
 
 type Props = {
     days: AgendaDay[];
@@ -14,7 +15,7 @@ export default function AgendaTabs({ days, activeId, onChange }: Props) {
             <div className="agendaTabs__track">
                 {days.map((day) => {
                     const isActive = day.id === activeId;
-                    const meta = getCongressDate(CONGRESS_START_DATE, day.offset);
+                    const meta = getCongressDate(EVENT_DATE, day.offset);
 
                     return (
                         <button

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import "./Agenda.css";
-import { agenda, type AgendaDay } from "../../data/agenda";
+import { agenda, type AgendaDay } from "../../data/agenda.data";
 import AgendaTabs from "./AgendaTabs";
 import AgendaDayView from "./AgendaDay";
 

@@ -1,7 +1,8 @@
 // src/components/Agenda/AgendaDay.tsx
 import React from "react";
-import type { AgendaDay, AgendaItem } from "../../data/agenda";
-import { CONGRESS_START_DATE, getCongressDate } from "../../data/agenda";
+import type { AgendaDay, AgendaItem } from "../../data/agenda.data";
+import { getCongressDate } from "../../data/agenda.data";
+import { EVENT_DATE } from "../../config/event";
 
 type Props = {
     day: AgendaDay;
@@ -239,7 +240,7 @@ const LocationIcon = () => (
 
 
 export default function AgendaDayView({ day }: Props) {
-    const meta = getCongressDate(CONGRESS_START_DATE, day.offset);
+    const meta = getCongressDate(EVENT_DATE, day.offset);
     return (
 
         <div className="agendaDay" aria-label={`Programa del ${meta.label}`}>
