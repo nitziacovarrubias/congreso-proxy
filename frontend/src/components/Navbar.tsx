@@ -28,8 +28,8 @@ const Navbar = () => {
             <li><a href="#top">Inicio</a></li>
             <li><a href="#about">Acerca de</a></li>
             <li><a href="#conferencistas">Conferencistas</a></li>
-            <li><a href="#agenda">Programa</a></li>
             <li><a href="#paquetes">Paquetes</a></li>
+            <li><a href="#agenda">Programa</a></li>
             <li><a href="#contacto">Contacto</a></li>
           </ul>
         </div>

@@ -1,9 +1,6 @@
-/* src/components/Location/LocationSection.css */
-
 .location {
     --accent: #702ddb;
 
-    /* claro, no blanco (tipo speakers/gallery) */
     /* background:
         radial-gradient(900px 420px at 50% -10%, rgba(112, 45, 219, 0.10), transparent 60%),
         radial-gradient(700px 320px at 10% 30%, rgba(255, 120, 180, 0.08), transparent 55%),
@@ -18,7 +15,6 @@
     width: min(1600px, 100%);
     margin: 0 auto;
 
-    /* separador top/bottom opcional como pediste para gallery */
     border-top: 1px solid rgba(16, 24, 40, .10);
     padding: 4.5rem 0;
 }
