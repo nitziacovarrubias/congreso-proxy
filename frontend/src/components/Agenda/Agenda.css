@@ -173,6 +173,9 @@
     /* margin-left: 8rem; */
 }
 
+.agendaBlock:last-child {
+  padding-bottom: 0;
+}
 .agendaBlock__slot{
   display:flex;
   gap: .65rem;

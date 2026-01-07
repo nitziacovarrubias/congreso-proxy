@@ -1,4 +1,3 @@
-// src/components/Gallery/GallerySection.tsx
 import React, { useMemo, useState, useEffect } from "react";
 import "./Gallery.css";
 import GalleryGrid from "./GalleryGrid.tsx";
@@ -14,7 +13,6 @@ export default function GallerySection() {
     const onNext = () =>
         setActiveIdx((i) => (i === null ? null : (i + 1) % items.length));
 
-    // Cerrar con ESC
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             if (e.key === "Escape") close();
@@ -24,7 +22,6 @@ export default function GallerySection() {
 
         if (activeIdx !== null) window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeIdx]);
 
     return (

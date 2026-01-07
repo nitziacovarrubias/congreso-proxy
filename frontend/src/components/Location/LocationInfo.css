@@ -1,0 +1,101 @@
+/* src/components/Location/LocationInfo.css */
+
+.locationInfo {
+    min-width: 0;
+}
+
+.locationInfo__card {
+    height: 100%;
+    border-radius: 18px;
+    padding: 1.35rem;
+
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(16, 24, 40, .10);
+    box-shadow:
+        0 18px 50px rgba(16, 24, 40, .14),
+        0 2px 10px rgba(16, 24, 40, .06);
+}
+
+.locationInfo__venue {
+    margin: 0 0 .55rem 0;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+    color: rgba(17, 24, 39, .94);
+    font-weight: 900;
+}
+
+.locationInfo__addr {
+    margin: 0 0 1.05rem 0;
+    line-height: 1.65;
+    color: rgba(17, 24, 39, .68);
+}
+
+.locationInfo__city {
+    color: rgba(17, 24, 39, .82);
+    font-weight: 750;
+}
+
+.locationInfo__bullets {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: .6rem;
+
+    border-top: 1px solid rgba(16, 24, 40, .08);
+    padding-top: 1rem;
+}
+
+.locationInfo__bullets li {
+    color: rgba(17, 24, 39, .70);
+    line-height: 1.55;
+    position: relative;
+    padding-left: 1.1rem;
+}
+
+.locationInfo__bullets li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: .55rem;
+    width: 8px;
+    height: 8px;
+    border-radius: 3px;
+    background: rgba(112, 45, 219, .92);
+    box-shadow: 0 10px 24px rgba(112, 45, 219, .18);
+}
+
+.locationInfo__actions {
+    margin-top: 1.15rem;
+    display: grid;
+    gap: .65rem;
+}
+
+.locationInfo__btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+
+    border-radius: 999px;
+    padding: .78rem 1.05rem;
+
+    font-weight: 900;
+    letter-spacing: .02em;
+
+    color: #fff;
+    background: linear-gradient(135deg, #6d28d9, #8b5cf6);
+    box-shadow: 0 12px 22px rgba(109, 40, 217, 0.22);
+    transition: transform .16s ease, filter .16s ease;
+}
+
+.locationInfo__btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+}
+
+.locationInfo__note {
+    margin: 0;
+    font-size: .9rem;
+    color: rgba(17, 24, 39, .58);
+}

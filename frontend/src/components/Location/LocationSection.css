@@ -1,0 +1,72 @@
+/* src/components/Location/LocationSection.css */
+
+.location {
+    --accent: #702ddb;
+
+    /* claro, no blanco (tipo speakers/gallery) */
+    /* background:
+        radial-gradient(900px 420px at 50% -10%, rgba(112, 45, 219, 0.10), transparent 60%),
+        radial-gradient(700px 320px at 10% 30%, rgba(255, 120, 180, 0.08), transparent 55%),
+        linear-gradient(180deg, #ffffff 0%, #f6f7fb 55%, #eef1f6 100%); */
+    background: #fff;
+    color: rgba(17, 24, 39, .92);
+    padding: 4.5rem clamp(1.25rem, 5vw, 5.5rem) 4.5rem;
+    position: relative;
+}
+
+.location__inner {
+    width: min(1600px, 100%);
+    margin: 0 auto;
+
+    /* separador top/bottom opcional como pediste para gallery */
+    border-top: 1px solid rgba(16, 24, 40, .10);
+    padding: 4.5rem 0;
+}
+
+.location__header {
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+    margin-bottom: 1.75rem;
+    max-width: 78ch;
+}
+
+.location__kicker {
+    font-size: .85rem;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: rgba(17, 24, 39, .55);
+}
+
+.location__titleWrap {
+    display: grid;
+    gap: .4rem;
+}
+
+.location__title {
+    margin: 0;
+    font-size: clamp(2.4rem, 3.2vw, 3.4rem);
+    letter-spacing: -0.03em;
+    color: rgba(17, 24, 39, .96);
+}
+
+.location__subtitle {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgba(17, 24, 39, .65);
+}
+
+.location__grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 1.1rem;
+    align-items: stretch;
+}
+
+@media (max-width: 980px) {
+    .location__grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,4 +1,3 @@
-// src/components/Gallery/GalleryGrid.tsx
 import React from "react";
 import type { GalleryItem } from "../../data/gallery.data";
 
@@ -8,7 +7,6 @@ type Props = {
 };
 
 export default function GalleryGrid({ items, onOpen }: Props) {
-  // Partir en filas de 3
   const rows: { items: GalleryItem[]; startIdx: number }[] = [];
   for (let i = 0; i < items.length; i += 3) {
     rows.push({ items: items.slice(i, i + 3), startIdx: i });
@@ -40,7 +38,6 @@ export default function GalleryGrid({ items, onOpen }: Props) {
             );
           })}
 
-          {/* Si la última fila queda con menos de 3, rellena con placeholders */}
           {row.items.length < 3 &&
             Array.from({ length: 3 - row.items.length }).map((_, k) => (
               <div key={`empty-${k}`} className="galleryTile is-empty" aria-hidden="true" />

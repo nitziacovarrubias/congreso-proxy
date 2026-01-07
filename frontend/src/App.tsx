@@ -7,6 +7,7 @@ import Speakers from './pages/Speakers.tsx';
 import Agenda from './pages/Agenda.tsx';
 import Sponsors from './pages/Sponsors.tsx';
 import Gallery from './pages/Gallery.tsx';
+import Location from './pages/Location.tsx'
 
 const App = () => {
   return (
@@ -18,6 +19,7 @@ const App = () => {
       <Speakers />
       <Packages />
       <Agenda />
+      <Location />
       <Sponsors />
       // ubicacion
       // FAQ 
