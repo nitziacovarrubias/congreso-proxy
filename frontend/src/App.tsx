@@ -6,6 +6,7 @@ import Packages from './pages/Packages.tsx';
 import Speakers from './pages/Speakers.tsx';
 import Agenda from './pages/Agenda.tsx';
 import Sponsors from './pages/Sponsors.tsx';
+import Gallery from './pages/Gallery.tsx';
 
 const App = () => {
   return (
@@ -13,10 +14,14 @@ const App = () => {
       <Navbar />
       <Home />
       <AboutUs />
-      <Packages />
+      <Gallery />
       <Speakers />
+      <Packages />
       <Agenda />
       <Sponsors />
+      // ubicacion
+      // FAQ 
+      // contacto
     </>
   )
 }

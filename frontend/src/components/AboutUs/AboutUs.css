@@ -9,7 +9,9 @@
   font-family: var(--font-base);
   position: relative;
   background: #ffffff;
-  padding: clamp(3rem, 6vw, 5rem) 0;
+  /* padding: clamp(3rem, 6vw, 5rem) 0; */
+  padding: 0 clamp(1.25rem, 5vw, 5.5rem) 4.5rem;
+  
 }
 
 .home-wave{
