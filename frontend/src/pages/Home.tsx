@@ -1,258 +1,275 @@
-import './Home.css'
-import { useRef, useEffect, useState } from 'react'
-import RetroButton from '../components/RetroButton.tsx';
-import SponsorsMarquee from '../components/SponsorsMarquee.tsx';
-import { HOME_PARALLAX as IMAGES } from '../data/homeParallax.data';
-import { SPONSORS } from '../data/sponsors.data';
-import { EVENT_DATE } from '../config/event.ts';
-import proxyDeerImg from '../assets/img/proxy_deer_5.png';
-import bgMobile from '../assets/img/background_mobile.png';
+import "./Home.css";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-type Countdown = { days: number; hours: number; minutes: number; seconds: number };
+import SponsorsMarquee from "../components/SponsorsMarquee";
+import Countdown, { getCountdown, type CountdownValue } from "../components/Countdown";
 
-const pad2 = (n: number) => String(n).padStart(2, '0');
+import { HOME_PARALLAX as IMAGES } from "../data/homeParallax.data";
+import { SPONSORS } from "../data/sponsors.data";
+import { EVENT_DATE } from "../config/event";
 
-const getCountdown = (): Countdown => {
-  const now = new Date().getTime();
-  const diff = Math.max(0, EVENT_DATE.getTime() - now);
+import proxyDeerImg from "../assets/img/proxy_deer_5.png";
+import bgMobile from "../assets/img/background_mobile.png";
 
-  const totalSeconds = Math.floor(diff / 1000);
-  const days = Math.floor(totalSeconds / 86400);
-  const hours = Math.floor((totalSeconds % 86400) / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
+const useMediaQuery = (query: string) => {
+  const [matches, setMatches] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia(query).matches;
+  });
 
-  return { days, hours, minutes, seconds };
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const onChange = () => setMatches(mq.matches);
+
+    // set initial in case of hydration mismatch
+    setMatches(mq.matches);
+
+    if (mq.addEventListener) mq.addEventListener("change", onChange);
+    else mq.addListener(onChange);
+
+    return () => {
+      if (mq.removeEventListener) mq.removeEventListener("change", onChange);
+      else mq.removeListener(onChange);
+    };
+  }, [query]);
+
+  return matches;
 };
 
 const Home = () => {
   const year = new Date().getFullYear();
-  const xValue = useRef(0);
-  const yValue = useRef(0);
 
-  const [countdown, setCountdown] = useState<Countdown>(() => getCountdown());
+  // ✅ Hero in view (pausar cosas cuando ya no lo ves)
+  const heroRef = useRef<HTMLDivElement | null>(null);
+  const [heroInView, setHeroInView] = useState(true);
 
-  const parallaxRefs = useRef<(HTMLImageElement | HTMLDivElement | null)[]>([]);
+  // ✅ Desktop only (no parallax / no venado en <=1024)
+  const isMobileLike = useMediaQuery("(max-width: 1024px)");
+  const prefersReduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const finePointer = useMediaQuery("(pointer: fine)");
 
+  // ✅ Countdown
+  const [countdown, setCountdown] = useState<CountdownValue>(() => getCountdown(EVENT_DATE));
+
+  // ✅ Parallax refs
+  const parallaxRefs = useRef<(HTMLElement | null)[]>([]);
+  const xTarget = useRef(0);
+  const yTarget = useRef(0);
+
+  // IntersectionObserver: hero visible?
   useEffect(() => {
-    const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
-
-    const applyParallax = () => {
-      parallaxRefs.current.forEach(el => {
-        if (!el) return;
-
-        // const speedx = 0;
-        // const speedy = 0;
-        const speedx = parseFloat(el.dataset.speedx ?? '1');
-        const speedy = parseFloat(el.dataset.speedy ?? '1');
-        const scale = parseFloat(el.dataset.scale ?? '1');
-
-        el.style.transform = `
-          translateX(calc(-50% + ${xValue.current * speedx}px))
-          translateY(calc(-50% + ${yValue.current * speedy}px))
-          scale(${scale})
-        `;
-      });
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      xValue.current = clamp(e.clientX - window.innerWidth / 2, -250, 250);
-      yValue.current = clamp(e.clientY - window.innerHeight / 2, -180, 180);
-      applyParallax();
-    };
-
-    xValue.current = 0;
-    yValue.current = 0;
-    applyParallax();
-
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
-  useEffect(() => {
-    const t = setInterval(() => setCountdown(getCountdown()), 1000);
-    return () => clearInterval(t);
-  }, []);
-
-  const editorialRef = useRef<HTMLDivElement | null>(null);
-  const [editorialVisible, setEditorialVisible] = useState(false);
-
-  useEffect(() => {
-    const el = editorialRef.current;
+    const el = heroRef.current;
     if (!el) return;
 
     const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setEditorialVisible(true);
-          io.disconnect(); // solo una vez
-        }
-      },
-      { threshold: 0.25 }
+      ([entry]) => setHeroInView(entry.isIntersecting),
+      { threshold: 0.15 }
     );
 
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
+  // ✅ Parallax optimizado: rAF + cache + solo desktop + solo cuando el hero es visible
   useEffect(() => {
-    const metas = document.querySelectorAll('.hero-meta');
+    // No parallax en mobile/tablet o reduce motion o sin mouse fino
+    if (isMobileLike || prefersReduceMotion || !finePointer) return;
 
-    const onScroll = () => {
-      if (window.scrollY > 40) {
-        metas.forEach(el => el.classList.add('is-hidden'));
-      } else {
-        metas.forEach(el => el.classList.remove('is-hidden'));
-      }
+    let raf = 0;
+    let running = true;
+
+    // suavizado (easing)
+    let curX = 0;
+    let curY = 0;
+
+    const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+
+    // ✅ cachea speeds UNA sola vez
+    const items = parallaxRefs.current
+      .map((el) => {
+        if (!el) return null;
+        const sx = Number(el.dataset.speedx ?? 1);
+        const sy = Number(el.dataset.speedy ?? 1);
+        const sc = Number(el.dataset.scale ?? 1);
+        return { el, sx, sy, sc };
+      })
+      .filter(Boolean) as { el: HTMLElement; sx: number; sy: number; sc: number }[];
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!heroInView) return;
+
+      xTarget.current = clamp(e.clientX - window.innerWidth / 2, -250, 250);
+      yTarget.current = clamp(e.clientY - window.innerHeight / 2, -180, 180);
     };
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const tick = () => {
+      if (!running) return;
+
+      // ✅ si no está visible, no actualices transforms
+      if (heroInView) {
+        curX += (xTarget.current - curX) * 0.12;
+        curY += (yTarget.current - curY) * 0.12;
+
+        for (const it of items) {
+          it.el.style.transform = `
+            translateX(calc(-50% + ${curX * it.sx}px))
+            translateY(calc(-50% + ${curY * it.sy}px))
+            scale(${it.sc})
+          `;
+        }
+      }
+
+      raf = requestAnimationFrame(tick);
+    };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      running = false;
+      window.removeEventListener("pointermove", onPointerMove);
+      cancelAnimationFrame(raf);
+    };
+  }, [heroInView, isMobileLike, prefersReduceMotion, finePointer]);
+
+  // ✅ Countdown: solo cuando hero visible, y pausa si pestaña oculta
+  useEffect(() => {
+    if (!heroInView) return;
+
+    let t: number | undefined;
+
+    const start = () => {
+      setCountdown(getCountdown(EVENT_DATE));
+      t = window.setInterval(() => setCountdown(getCountdown(EVENT_DATE)), 1000);
+    };
+
+    const stop = () => {
+      if (t) window.clearInterval(t);
+      t = undefined;
+    };
+
+    const onVis = () => {
+      if (document.hidden) stop();
+      else start();
+    };
+
+    document.addEventListener("visibilitychange", onVis);
+    start();
+
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [heroInView]);
+
+  useEffect(() => {
+    const metas = document.querySelectorAll(".hero-meta");
+
+    const onScroll = () => {
+      if (window.scrollY > 40) metas.forEach((el) => el.classList.add("is-hidden"));
+      else metas.forEach((el) => el.classList.remove("is-hidden"));
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const layerCount = useMemo(() => (isMobileLike ? 0 : IMAGES.length), [isMobileLike]);
 
   return (
     <main className="home">
-      <div className="home-hero">
-        {/* Background mobile (solo se ve en tablets/cel) */}
-        <img
-          src={bgMobile}
-          className="home-bg-mobile"
-          alt=""
-        />
-
-        <div className="vignette"></div>
-
-        {/* Shooting stars (subtle) */}
-        <div className="shootingStars" aria-hidden="true">
-          <span className="shootingStar s1" />
-          <span className="shootingStar s2" />
-          <span className="shootingStar s3" />
-          <span className="shootingStar s4" />
-        </div>
-
-        {IMAGES.map((obj, idx) => (
+      <div className="home-hero" ref={heroRef}>
+        {isMobileLike && (
           <img
-            key={idx}
-            ref={el => { parallaxRefs.current[idx] = el }}
-            src={obj.src}
-            data-speedx={obj.speedx}
-            data-speedy={obj.speedy}
-            data-distance={obj.distance}
-            data-scale={obj.scale}
-            className={`parallax idx-${idx}`}
+            src={bgMobile}
+            className="home-bg-mobile"
             alt=""
+            decoding="async"
           />
-        ))}
+        )}
 
-        <div
-          className="text"
-          data-speedx="0"
-          data-speedy="0"
-          data-distance="0"
-          ref={el => { parallaxRefs.current[IMAGES.length] = el }}
-        >
+        <div className="vignette" />
+
+        {!prefersReduceMotion && (
+          <div className="shootingStars" aria-hidden="true">
+            <span className="shootingStar s1" />
+            <span className="shootingStar s2" />
+            <span className="shootingStar s3" />
+            <span className="shootingStar s4" />
+          </div>
+        )}
+
+        {!isMobileLike &&
+          IMAGES.map((obj, idx) => (
+            <img
+              key={idx}
+              ref={(el) => {
+                parallaxRefs.current[idx] = el;
+              }}
+              src={obj.src}
+              data-speedx={obj.speedx}
+              data-speedy={obj.speedy}
+              data-scale={obj.scale}
+              className={`parallax idx-${idx}`}
+              alt=""
+              decoding="async"
+              draggable={false}
+            />
+          ))}
+
+        <div className="text">
           <h2>congreso</h2>
           <h1>
             <span className="title-main">proxy</span>
             <span className="title-year">{year}</span>
           </h1>
 
-          {/* Countdown simple (solo mobile) */}
-          <div className="mobileCountdown" aria-label="Cuenta regresiva">
-            <div className="mc-title">TIEMPO RESTANTE</div>
-
-            <div className="mc-row">
-              <div className="mc-item">
-                <div className="mc-num">{countdown.days}</div>
-                <div className="mc-label">días</div>
-              </div>
-
-              <span className="mc-sep">:</span>
-
-              <div className="mc-item">
-                <div className="mc-num">{pad2(countdown.hours)}</div>
-                <div className="mc-label">horas</div>
-              </div>
-
-              <span className="mc-sep">:</span>
-
-              <div className="mc-item">
-                <div className="mc-num">{pad2(countdown.minutes)}</div>
-                <div className="mc-label">minutos</div>
-              </div>
-
-              <span className="mc-sep">:</span>
-
-              <div className="mc-item">
-                <div className="mc-num">{pad2(countdown.seconds)}</div>
-                <div className="mc-label">segundos</div>
-              </div>
+          {isMobileLike && (
+            <div className="mobileCountdown" aria-label="Cuenta regresiva">
+              <Countdown
+                variant="mobile"
+                countdown={countdown}
+                title="TIEMPO RESTANTE"
+                ctaHref="#reservaciones"
+                ctaLabel="REGISTRARSE"
+              />
             </div>
-
-            <a className="mc-cta" href="#reservaciones">REGISTRARSE</a>
-          </div>
-
+          )}
         </div>
 
-        <div
-          className="deerWrap parallax"
-          data-speedx="0.06"
-          data-speedy="0.08"
-          data-scale="1"
-          ref={el => { parallaxRefs.current[IMAGES.length + 1] = el }}
-        >
-          <img
-            src={proxyDeerImg}
-            className="proxy-deer"
-            alt="Mascota del Congreso Proxy"
-          />
+        {!isMobileLike && (
+          <div
+            className="deerWrap parallax"
+            data-speedx="0.06"
+            data-speedy="0.08"
+            data-scale="1"
+            ref={(el) => {
+              parallaxRefs.current[layerCount] = el;
+            }}
+          >
+            <img
+              src={proxyDeerImg}
+              className="proxy-deer"
+              alt="Mascota del Congreso Proxy"
+              decoding="async"
+              draggable={false}
+            />
 
-          {/* Overlay dentro del letrero */}
-          <div className="deerBoardUI">
-            <div className="board-eyebrow">TIEMPO RESTANTE</div>
-
-            <div className="countdown">
-              <div className="cd-item">
-                <div className="cd-num">{countdown.days}</div>
-                <div className="cd-label">días</div>
-              </div>
-
-              <span className="cd-sep">:</span>
-
-              <div className="cd-item">
-                <div className="cd-num">{pad2(countdown.hours)}</div>
-                <div className="cd-label">horas</div>
-              </div>
-
-              <span className="cd-sep">:</span>
-
-              <div className="cd-item">
-                <div className="cd-num">{pad2(countdown.minutes)}</div>
-                <div className="cd-label">minutos</div>
-              </div>
-
-              <span className="cd-sep">:</span>
-
-              <div className="cd-item">
-                <div className="cd-num">{pad2(countdown.seconds)}</div>
-                <div className="cd-label">segundos</div>
-              </div>
+            <div className="deerBoardUI">
+              <Countdown
+                variant="board"
+                countdown={countdown}
+                title="TIEMPO RESTANTE"
+                ctaHref="#registro"
+                ctaLabel="REGISTRARSE"
+              />
             </div>
-
-            <a href="#registro" className="board-cta">
-              REGISTRARSE
-            </a>
           </div>
-        </div>
-        <div className="hero-meta hero-meta--left">
-          26 OCT 2026
-        </div>
+        )}
 
-        <div className="hero-meta hero-meta--right">
-          Hermosillo, Sonora
-        </div>
-
+        <div className="hero-meta hero-meta--left">26 OCT 2026</div>
+        <div className="hero-meta hero-meta--right">Hermosillo, Sonora</div>
       </div>
 
       <div className="home-spacer">
@@ -261,17 +278,11 @@ const Home = () => {
           <SponsorsMarquee sponsors={SPONSORS} speedSeconds={30} />
         </div>
 
-        <div
-          ref={editorialRef}
-          className={`home-editorial ${editorialVisible ? "is-visible" : ""}`}
-        >
+        <div className="home-editorial is-visible">
           <div className="home-editorial__inner">
             <p className="home-editorial__eyebrow">CONGRESO PROXY</p>
 
-            <h2 className="home-editorial__title">
-              {/* La tecnología se aprende mejor cuando se vive. */}
-              Crea, conecta y conquista.
-            </h2>
+            <h2 className="home-editorial__title">Crea, conecta y conquista.</h2>
 
             <p className="home-editorial__lead">
               PROXY nace para acercar a los estudiantes al entorno profesional, crear diálogo
@@ -283,6 +294,6 @@ const Home = () => {
       </div>
     </main>
   );
-}
+};
 
 export default Home;

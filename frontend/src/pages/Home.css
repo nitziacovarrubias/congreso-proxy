@@ -10,16 +10,15 @@
   overflow: hidden;
   display: flex;
   justify-content: center;
+
+  contain: layout paint;
 }
 
-.parallax {
+.parallax{
   pointer-events: none;
   transform: translate(-50%, -50%);
-  transition: 0.45s cubic-bezier(.2, .49, .32, .99);
-  -webkit-transition: 0.45s cubic-bezier(.2, .49, .32, .99);
-  -moz-transition: 0.45s cubic-bezier(.2, .49, .32, .99);
-  -ms-transition: 0.45s cubic-bezier(.2, .49, .32, .99);
-  -o-transition: 0.45s cubic-bezier(.2, .49, .32, .99);
+  transition: none;
+  will-change: transform;
 }
 
 .idx-0 {
@@ -60,7 +59,7 @@
   position: absolute;
   width: 1600px;
   top: calc(100% - 190px);
-  left: 50%;
+  left: 55%;
   z-index: 20;
 }
 
@@ -73,7 +72,7 @@
 
 .idx-5 {
   position: absolute;
-  top: calc(100% - 125px);
+  top: calc(100% - 120px);
   left: 55%;
   z-index: 25;
 }
@@ -81,7 +80,7 @@
 .idx-6 {
   position: absolute;
   width: 100vw;
-  top: calc(100% - 200px);
+  top: calc(100% - 220px);
   left: calc(50% + 350px);
   z-index: 30;
 }
@@ -94,7 +93,6 @@
   z-index: 65;
 }
 
-/* ====== Título ====== */
 .text {
   position: absolute;
   top: 31%;
@@ -146,54 +144,20 @@
   text-shadow: 0.08em 0.08em 0 rgba(0, 0, 0, 0.35);
 }
 
-.hero-cta{
-  margin-top: clamp(1.6rem, 3.2vw, 2.6rem);
-  display: flex;
-  justify-content: center;
-  pointer-events: auto; 
-}
+::selection { background-color: #7001706f; }
 
-/* Agrandar el RetroButton SOLO en el hero */
-.hero-cta .button .top{
-  padding: clamp(22px, 2.2vw, 30px) clamp(38px, 3.2vw, 54px);
-  border-width: 2px;
-}
-
-.hero-cta .button .top .label{
-  font-size: clamp(12px, 1.05vw, 15px);
-  letter-spacing: 3px;
-}
-
-/* hace que la sombra (bottom) escale proporcional */
-.hero-cta .button .bottom{
-  left: 10px;
-  top: 10px;
-}
-
-
-/* ====== Vignette ====== */
 .vignette {
   position: absolute;
-  width: 100%;
-  height: 100%;
-  top: 0;
-  left: 0;
+  inset: 0;
   background: radial-gradient(ellipse at center , rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.5));
   pointer-events: none;
   z-index: 10;
 }
 
-::selection { background-color: #7001706f; }
-
-/* =========================================================
-   Venado + contador dentro del letrero (Laptop-first)
-   ========================================================= */
-
-/* Contenedor del venado */
 .deerWrap{
   position: absolute;
   left: 50%;
-  bottom: -35vh;              /* ajusta si lo quieres más abajo/arriba */
+  bottom: -35vh;
   transform: translateX(-50%);
   z-index: 60;
   pointer-events: none;
@@ -203,98 +167,77 @@
   transform-origin: bottom center;
 }
 
-/* venado: objetivo 30vh */
 .proxy-deer{
-  height: 55vh;   
-  max-height: 570px;           /* 🔥 aquí está el 30vh */
+  height: 55vh;
+  max-height: 570px;
   width: auto;
   display: block;
   user-select: none;
 }
 
-/* Área útil del letrero */
 .deerBoardUI{
   position: absolute;
   left: 50%;
-  top: 4%;                   /* 🔧 lo subí un poquito */
+  top: 3.5%;
   transform: translateX(-50%);
-  width: 86%;                /* 🔧 un poco más ancho útil */
-  height: 24%;               /* 🔧 más alto para que respire */
+  width: 86%;
+  height: 28%;
   display: grid;
   place-items: center;
   pointer-events: none;
 }
 
-/* Quita cualquier fondo/margen del stack dentro del letrero */
-.deerBoardUI .home-stack{
-  margin: 0 !important;
-  padding: 0 !important;
-  border-radius: 0 !important;
-  background: none !important;
-  box-shadow: none !important;
+.board-eyebrow{
+  font-family: var(--font-retro);
+  font-size: clamp(0.55rem, 0.8vw, 0.85rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgb(235,220,245);
+  margin-top: clamp(0.55rem, 1vw, 1.15rem);
+  text-shadow: 0 2px 6px rgba(0,0,0,0.45);
 }
 
-/* ====== Countdown compacto (NO overflow) + retro ====== */
-.deerBoardUI .countdown{
-  /* width: 100%; */
+.countdown{
   display: flex;
   align-items: baseline;
-  justify-content: center; /* ✅ ya no se va a las orillas */
-  gap: clamp(0.15rem, .75vw, 1rem); /* ✅ espacio bonito pero compacto */
-
-  padding: 0 !important;
-  /* margin: 0 !important; */
+  justify-content: center;
+  gap: clamp(0.15rem, .75vw, 1rem);
   margin-top: .5rem;
-
-  background: none !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-
   flex-wrap: nowrap;
 }
 
-
-/* clave: elimina el min-width global que rompe en letrero */
-.deerBoardUI .cd-item{
+.cd-item{
   min-width: 0 !important;
-  flex: 0 0 auto;  /* ✅ ya no se estira */
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
 }
 
-
-.deerBoardUI .cd-num,
-.deerBoardUI .cd-label,
-.deerBoardUI .cd-sep{
+.cd-num, .cd-label, .cd-sep{
   font-family: var(--font-retro);
   -webkit-font-smoothing: none;
   text-rendering: geometricPrecision;
 }
 
-/* tamaños pensados para laptop */
-.deerBoardUI .cd-num{
+.cd-num{
   font-size: clamp(0.95rem, 1.25vw, 1.55rem);
   line-height: 1;
   letter-spacing: 0.04em;
-  color: rgba(104, 21, 129, 0.92);
   color: #d8d169;
   text-shadow: 0 2px 10px rgba(0,0,0,0.35);
 }
 
-.deerBoardUI .cd-label{
+.cd-label{
   margin-top: 0.12rem;
   font-size: clamp(0.5rem, 0.5vw, 0.75rem);
-  /* letter-spacing: 0.10em; */
   text-transform: lowercase;
-  color: rgba(104, 21, 129, 1);
-    color: #d8d169;
-
+  color: #d8d169;
   text-shadow: 0 2px 10px rgba(0,0,0,0.25);
 }
 
-.deerBoardUI .cd-sep{
+.cd-sep{
   flex: 0 0 auto;
   font-size: clamp(0.85rem, 1.5vw, 1.2rem);
   transform: translateY(-0.09em);
@@ -303,196 +246,8 @@
   text-shadow: 0 2px 10px rgba(0,0,0,0.25);
 }
 
-
-@media (prefers-reduced-motion: reduce){
-  .deerWrap.parallax{
-    transform: translateX(-50%) !important;
-  }
-}
-
-/* Ventana de laptop angosta / 1366x768 etc */
-@media (max-width: 1200px){
-  .deerBoardUI{
-    width: 88%;
-    height: 26%;
-    top: 7%;
-  }
-
-  .deerBoardUI .cd-num{
-    font-size: clamp(0.9rem, 1.55vw, 1.35rem);
-  }
-
-  .deerBoardUI .cd-label{
-    font-size: clamp(0.48rem, 0.95vw, 0.7rem);
-  }
-}
-
-/* si el user reduce más la ventana */
-@media (max-width: 980px){
-  .deerBoardUI .countdown{
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: clamp(0.15rem, .75vw, 1rem); /* ✅ espacio bonito pero compacto */
-
-  }
-
-  .deerBoardUI .cd-item{
-    flex: 0 1 22%;
-  }
-
-  .deerBoardUI .cd-sep{
-    display: none;
-  }
-}
-
-/* =========================================================
-   Parallax responsive grande (mantengo tus reglas)
-   ========================================================= */
-@media (width > 1024px) {
-  .idx-1,
-  .idx-2,
-  .idx-3,
-  .idx-4,
-  .idx-5,
-  .idx-6,
-  .idx-7 {
-    width: auto;
-    bottom: -20%;
-    object-fit: cover;
-  }
-}
-
-@media (width > 1800px) {
-  .idx-1,
-  .idx-2,
-  .idx-3,
-  .idx-4,
-  .idx-5,
-  .idx-6 {
-    width: 100%;
-  }
-}
-
-/* =========================================================
-   Sección inferior (SIN CAMBIOS relevantes)
-   ========================================================= */
-.home-spacer{
-  padding: 3.2rem 0 0;
-  background: #360b29;
-  align-items: center;
-  position: relative;
-}
-
-.home-sponsors{
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 2rem;
-}
-
-.home-sponsors__title{
-  margin: 0 0 0.75rem 0;
-  color: rgba(255,255,255,0.9);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-size: 0.95rem;
-}
-
-.home-editorial{
-  margin-top: 2.4rem;
-  padding: clamp(2.5rem, 5vw, 3.5rem) 0;
-  background: transparent;
-  position: relative;
-  overflow: hidden;
-
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 650ms ease, transform 650ms ease;
-}
-
-.home-editorial.is-visible{
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce){
-  .home-editorial{
-    transition: none;
-    transform: none;
-    opacity: 1;
-  }
-}
-
-.home-editorial::before{
-  content:"";
-  position:absolute;
-  inset: -120px;
-  pointer-events:none;
-  opacity: 0.45;
-  background:
-    radial-gradient(700px 420px at 20% 40%, rgba(124,58,237,0.35), transparent 60%),
-    radial-gradient(520px 320px at 75% 30%, rgba(255,111,177,0.28), transparent 60%),
-    radial-gradient(580px 360px at 80% 75%, rgba(180,120,255,0.22), transparent 62%);
-  filter: blur(22px);
-}
-
-.home-editorial__inner{
-  position: relative;
-  z-index: 1;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 0 2rem;
-  text-align: center;
-  display: grid;
-  justify-items: center;
-}
-
-.home-editorial__eyebrow{
-  letter-spacing: 0.18em;
-  font-weight: 700;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.55);
-  margin: 0 0 1rem 0;
-  text-align: center;
-}
-
-.home-editorial__title{
-  font-size: clamp(2.1rem, 3.6vw, 3.2rem);
-  line-height: 1.08;
-  font-weight: 700;
-  color: rgba(255,255,255,0.95);
-  margin: 0 0 1.25rem 0;
-  text-shadow: 0 8px 24px rgba(0,0,0,0.55);
-}
-
-.home-editorial__lead{
-  font-size: 1.05rem;
-  line-height: 1.75;
-  max-width: 78ch;
-  color: rgba(235, 220, 245, 0.90);
-  text-shadow: 0 10px 24px rgba(0,0,0,0.35);
-  margin: 0;
-}
-
-.board-eyebrow{
-  font-family: var(--font-retro);
-  font-size: clamp(0.55rem, 0.8vw, 0.85rem);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-
-  color: rgb(235,220,245);
-
-  margin-top: clamp(0.55rem, 1vw, 1.15rem);;
-  /* margin-bottom: 0.45rem; */
-
-  text-shadow:
-    0 2px 6px rgba(0,0,0,0.45);
-}
-
 .board-cta{
   margin-top: 0.65rem;
-
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -508,7 +263,7 @@
   text-decoration: none;
 
   background: linear-gradient(180deg, #7b2cff, #5412cc);
-  border: 2px solid rgba(216, 209, 105, 0.55); /* ✅ conecta con el amarillo */
+  border: 2px solid rgba(216, 209, 105, 0.55);
   border-radius: 6px;
 
   box-shadow:
@@ -517,7 +272,6 @@
     0 16px 26px rgba(0,0,0,0.35);
 
   transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
-
   pointer-events: auto;
 }
 
@@ -539,19 +293,9 @@
     0 12px 18px rgba(0,0,0,0.35);
 }
 
-
-.deerBoardUI{
-  top: 3.5%;
-  height: 28%;
-}
-
-/* ===============================
-   Meta info del evento (hero)
-   =============================== */
-
 .hero-meta{
   position: absolute;
-  bottom: 2vh; /* 🔧 ajusta 9–12vh si hace falta */
+  bottom: 2vh;
   z-index: 72;
   pointer-events: none;
 
@@ -561,61 +305,47 @@
   text-transform: uppercase;
 
   color: rgba(235,220,245,0.85);
-
   text-shadow:
     0 2px 8px rgba(0,0,0,0.45),
     0 6px 18px rgba(0,0,0,0.35);
+
+  transition:
+    transform 420ms cubic-bezier(.22,.61,.36,1),
+    opacity 320ms ease;
+
+  will-change: transform, opacity;
 }
 
-/* izquierda: fecha */
 .hero-meta--left{
   left: clamp(1.2rem, 2vw, 3.5rem);
   text-align: left;
 }
 
-/* derecha: ubicación */
 .hero-meta--right{
   right: clamp(1.2rem, 2vw, 3.5rem);
   text-align: right;
 }
 
-/* laptops más chicas */
-@media (max-width: 1200px){
-  .hero-meta{
-    bottom: 11.5vh;
-    font-size: clamp(0.55rem, 1vw, 0.75rem);
-  }
+.hero-meta.is-hidden{
+  opacity: 0;
 }
 
-/* móviles: mejor centrado y en una sola línea */
-@media (max-width: 768px){
-  .hero-meta{
-    bottom: 13vh;
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    text-align: center;
-  }
-
-  .hero-meta--right{
-    display: none; /* o combínalos si quieres */
-  }
+.hero-meta--left.is-hidden{
+  transform: translateX(-60px);
 }
 
-/* =========================================================
-   Shooting stars (subtle / premium)
-   Pega al FINAL de Home.css
-   ========================================================= */
+.hero-meta--right.is-hidden{
+  transform: translateX(60px);
+}
 
 .shootingStars{
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 18; /* detrás del título (70) y detrás del venado/letrero (60) */
+  z-index: 18;
   overflow: hidden;
 }
 
-/* Cada estrella es un “cometa” con cola */
 .shootingStar{
   position: absolute;
   top: 12%;
@@ -623,18 +353,13 @@
   width: clamp(120px, 18vw, 260px);
   height: 2px;
   border-radius: 999px;
-
-  /* cola suave: blanco a transparente */
   background: linear-gradient(90deg, rgba(255,255,255,0.0), rgba(255,255,255,0.55), rgba(255,255,255,0.0));
-  opacity: 0.0;
-
+  opacity: 0;
   transform: rotate(-18deg) translateX(-40vw);
   filter: blur(0.2px);
-
   animation: shootingStar 26s linear infinite;
 }
 
-/* la cabecita brillante */
 .shootingStar::after{
   content: "";
   position: absolute;
@@ -648,65 +373,23 @@
   box-shadow: 0 0 10px rgba(255,255,255,0.45);
 }
 
-/* Animación: aparece, cruza, desaparece y descansa */
 @keyframes shootingStar{
   0%   { opacity: 0; transform: rotate(-18deg) translateX(-45vw); }
   6%   { opacity: 0.32; }
-  14%  { opacity: 0.00; transform: rotate(-18deg) translateX(85vw); }
-  100% { opacity: 0.00; transform: rotate(-18deg) translateX(85vw); }
+  14%  { opacity: 0; transform: rotate(-18deg) translateX(85vw); }
+  100% { opacity: 0; transform: rotate(-18deg) translateX(85vw); }
 }
 
-/* ========= Posiciones + delays (para que NO sea constante) ========= */
 .s1{ top: 14%; left: 10%; animation-delay: 3s;  animation-duration: 28s; }
-.s2{ top: 22%; left: 55%; animation-delay: 11s; animation-duration: 34s; opacity: 0.0; }
+.s2{ top: 22%; left: 55%; animation-delay: 11s; animation-duration: 34s; }
 .s3{ top: 10%; left: 72%; animation-delay: 19s; animation-duration: 31s; }
 .s4{ top: 28%; left: 25%; animation-delay: 27s; animation-duration: 38s; }
 
-/* Manténlas lejos del letrero: limitamos el “cielo” (zona superior) */
-.shootingStar{
-  /* solo se ven “arriba” por posición + tu escena;
-     si quieres ser más estricta, puedes añadir: */
-  /* clip-path: inset(0 0 48% 0); */
-}
-
-/* Respeta reduce motion */
 @media (prefers-reduced-motion: reduce){
   .shootingStars{ display: none; }
+  .hero-meta{ transition: none; }
 }
 
-/* ===============================
-   Hero meta scroll animation
-   =============================== */
-
-.hero-meta{
-  transition:
-    transform 420ms cubic-bezier(.22,.61,.36,1),
-    opacity 320ms ease;
-  will-change: transform, opacity;
-}
-
-/* estado oculto al hacer scroll */
-.hero-meta.is-hidden{
-  opacity: 0;
-}
-
-/* izquierda se va a la izquierda */
-.hero-meta--left.is-hidden{
-  transform: translateX(-60px);
-}
-
-/* derecha se va a la derecha */
-.hero-meta--right.is-hidden{
-  transform: translateX(60px);
-}
-
-@media (prefers-reduced-motion: reduce){
-  .hero-meta{
-    transition: none;
-  }
-}
-
-/* BG mobile: por default NO se ve */
 .home-bg-mobile{
   display: none;
   position: absolute;
@@ -714,7 +397,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  z-index: 2;        /* detrás del texto, encima de lo que ocultaremos */
+  z-index: 2;
   pointer-events: none;
   user-select: none;
 }
@@ -724,29 +407,13 @@
 }
 
 @media (max-width: 1024px){
+  .home-bg-mobile{ display: block; }
 
-  /* 1) Apaga capas parallax (SVGs) */
-  .parallax{
-    display: none !important;
-  }
-
-  /* 2) Prende fondo mobile */
-  .home-bg-mobile{
-    display: block;
-  }
-
-  /* 3) Oculta venado/letrero */
-  .deerWrap{
-    display: none !important;
-  }
-
-  /* 4) Ajusta el título (opcional) */
   .text{
     top: 26%;
     z-index: 70;
   }
 
-  /* 5) Prende countdown simple */
   .mobileCountdown{
     display: grid;
     gap: 0.8rem;
@@ -793,9 +460,7 @@
     min-width: 0;
   }
 
-  .mc-num,
-  .mc-label,
-  .mc-sep{
+  .mc-num, .mc-label, .mc-sep{
     font-family: var(--font-retro);
     -webkit-font-smoothing: none;
     text-rendering: geometricPrecision;
@@ -862,4 +527,98 @@
       0 3px 0 #3a007a,
       0 10px 20px rgba(0,0,0,0.45);
   }
+
+  .hero-meta{
+    bottom: 13vh;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    text-align: center;
+  }
+
+  .hero-meta--right{
+    display: none;
+  }
+}
+
+.home-spacer{
+  padding: 3.2rem 0 0;
+  background: #360b29;
+  align-items: center;
+  position: relative;
+}
+
+.home-sponsors{
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.home-sponsors__title{
+  margin: 0 0 0.75rem 0;
+  color: rgba(255,255,255,0.9);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+}
+
+.home-editorial{
+  margin-top: 2.4rem;
+  padding: clamp(2.5rem, 5vw, 3.5rem) 0;
+  background: transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.home-editorial::before{
+  content:"";
+  position:absolute;
+  inset: -120px;
+  pointer-events:none;
+  opacity: 0.45;
+  background:
+    radial-gradient(700px 420px at 20% 40%, rgba(124,58,237,0.35), transparent 60%),
+    radial-gradient(520px 320px at 75% 30%, rgba(255,111,177,0.28), transparent 60%),
+    radial-gradient(580px 360px at 80% 75%, rgba(180,120,255,0.22), transparent 62%);
+  filter: blur(22px);
+}
+
+.home-editorial__inner{
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+}
+
+.home-editorial__eyebrow{
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.55);
+  margin: 0 0 1rem 0;
+  text-align: center;
+}
+
+.home-editorial__title{
+  font-size: clamp(2.1rem, 3.6vw, 3.2rem);
+  line-height: 1.08;
+  font-weight: 700;
+  color: rgba(255,255,255,0.95);
+  margin: 0 0 1.25rem 0;
+  text-shadow: 0 8px 24px rgba(0,0,0,0.55);
+}
+
+.home-editorial__lead{
+  font-size: 1.05rem;
+  line-height: 1.75;
+  max-width: 78ch;
+  color: rgba(235, 220, 245, 0.90);
+  text-shadow: 0 10px 24px rgba(0,0,0,0.35);
+  margin: 0;
 }
