@@ -5,6 +5,8 @@ import SponsorsMarquee from '../components/SponsorsMarquee.tsx';
 import { HOME_PARALLAX as IMAGES } from '../data/homeParallax.data';
 import { SPONSORS } from '../data/sponsors.data';
 import { EVENT_DATE } from '../config/event.ts';
+import proxyDeerImg from '../assets/img/proxy_deer_5.png';
+import bgMobile from '../assets/img/background_mobile.png';
 
 type Countdown = { days: number; hours: number; minutes: number; seconds: number };
 
@@ -39,6 +41,8 @@ const Home = () => {
       parallaxRefs.current.forEach(el => {
         if (!el) return;
 
+        // const speedx = 0;
+        // const speedy = 0;
         const speedx = parseFloat(el.dataset.speedx ?? '1');
         const speedy = parseFloat(el.dataset.speedy ?? '1');
         const scale = parseFloat(el.dataset.scale ?? '1');
@@ -91,10 +95,41 @@ const Home = () => {
     return () => io.disconnect();
   }, []);
 
+  useEffect(() => {
+    const metas = document.querySelectorAll('.hero-meta');
+
+    const onScroll = () => {
+      if (window.scrollY > 40) {
+        metas.forEach(el => el.classList.add('is-hidden'));
+      } else {
+        metas.forEach(el => el.classList.remove('is-hidden'));
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+
   return (
     <main className="home">
       <div className="home-hero">
+        {/* Background mobile (solo se ve en tablets/cel) */}
+        <img
+          src={bgMobile}
+          className="home-bg-mobile"
+          alt=""
+        />
+
         <div className="vignette"></div>
+
+        {/* Shooting stars (subtle) */}
+        <div className="shootingStars" aria-hidden="true">
+          <span className="shootingStar s1" />
+          <span className="shootingStar s2" />
+          <span className="shootingStar s3" />
+          <span className="shootingStar s4" />
+        </div>
 
         {IMAGES.map((obj, idx) => (
           <img
@@ -122,10 +157,61 @@ const Home = () => {
             <span className="title-main">proxy</span>
             <span className="title-year">{year}</span>
           </h1>
+
+          {/* Countdown simple (solo mobile) */}
+          <div className="mobileCountdown" aria-label="Cuenta regresiva">
+            <div className="mc-title">TIEMPO RESTANTE</div>
+
+            <div className="mc-row">
+              <div className="mc-item">
+                <div className="mc-num">{countdown.days}</div>
+                <div className="mc-label">días</div>
+              </div>
+
+              <span className="mc-sep">:</span>
+
+              <div className="mc-item">
+                <div className="mc-num">{pad2(countdown.hours)}</div>
+                <div className="mc-label">horas</div>
+              </div>
+
+              <span className="mc-sep">:</span>
+
+              <div className="mc-item">
+                <div className="mc-num">{pad2(countdown.minutes)}</div>
+                <div className="mc-label">minutos</div>
+              </div>
+
+              <span className="mc-sep">:</span>
+
+              <div className="mc-item">
+                <div className="mc-num">{pad2(countdown.seconds)}</div>
+                <div className="mc-label">segundos</div>
+              </div>
+            </div>
+
+            <a className="mc-cta" href="#reservaciones">REGISTRARSE</a>
+          </div>
+
         </div>
 
-        <div className="home-ui">
-          <div className="home-stack">
+        <div
+          className="deerWrap parallax"
+          data-speedx="0.06"
+          data-speedy="0.08"
+          data-scale="1"
+          ref={el => { parallaxRefs.current[IMAGES.length + 1] = el }}
+        >
+          <img
+            src={proxyDeerImg}
+            className="proxy-deer"
+            alt="Mascota del Congreso Proxy"
+          />
+
+          {/* Overlay dentro del letrero */}
+          <div className="deerBoardUI">
+            <div className="board-eyebrow">TIEMPO RESTANTE</div>
+
             <div className="countdown">
               <div className="cd-item">
                 <div className="cd-num">{countdown.days}</div>
@@ -154,32 +240,19 @@ const Home = () => {
               </div>
             </div>
 
-            <div className="home-stats">
-              <div className="stat">
-                <div className="stat-main">26 Octubre</div>
-                <div className="stat-main">2026</div>
-              </div>
-
-              <div className="stat-divider" />
-
-              <div className="stat">
-                <div className="stat-main">Talleres &</div>
-                <div className="stat-main">conferencias únicas</div>
-              </div>
-
-              <div className="stat-divider" />
-
-              <div className="stat">
-                <div className="stat-main">Hermosillo,</div>
-                <div className="stat-main">Sonora</div>
-              </div>
-            </div>
-
-            <div className="cta">
-              <RetroButton>REGISTRARSE</RetroButton>
-            </div>
+            <a href="#registro" className="board-cta">
+              REGISTRARSE
+            </a>
           </div>
         </div>
+        <div className="hero-meta hero-meta--left">
+          26 OCT 2026
+        </div>
+
+        <div className="hero-meta hero-meta--right">
+          Hermosillo, Sonora
+        </div>
+
       </div>
 
       <div className="home-spacer">
@@ -196,7 +269,8 @@ const Home = () => {
             <p className="home-editorial__eyebrow">CONGRESO PROXY</p>
 
             <h2 className="home-editorial__title">
-              La tecnología se aprende mejor cuando se vive.
+              {/* La tecnología se aprende mejor cuando se vive. */}
+              Crea, conecta y conquista.
             </h2>
 
             <p className="home-editorial__lead">

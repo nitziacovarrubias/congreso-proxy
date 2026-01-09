@@ -1,5 +1,5 @@
 import './RetroButton.css';
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 type RetroButtonProps = {
   children: ReactNode;

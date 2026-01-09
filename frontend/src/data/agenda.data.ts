@@ -153,6 +153,7 @@ export const agenda: AgendaDay[] = [
                 id: "manana",
                 label: "Mañana · Vinculación",
                 items: [
+                    { time: "08:00", title: "Llegada y registro de asistentes", tag: "soft", location: "ITH" },
                     { time: "09:00", title: "Panel: IA y talento tecnológico", subtitle: "Lo que la industria espera de los futuros ingenieros.", tag: "featured", location: "ITH" },
                     { time: "10:15", title: "Coffee break", tag: "soft", location: "ITH" },
                     { time: "10:35", title: "Mesa redonda: casos reales en Sonora", subtitle: "Implementaciones, retos y aprendizajes en empresas.", tag: "normal", location: "ITH" },

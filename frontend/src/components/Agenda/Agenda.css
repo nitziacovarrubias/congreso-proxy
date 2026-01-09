@@ -116,7 +116,7 @@
 .agendaDay{
   display:grid;
   grid-template-columns: 300px 1fr;
-  gap: 8rem;
+  /* gap: 8rem; */
   align-items: start;
 }
 

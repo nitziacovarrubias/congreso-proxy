@@ -9,6 +9,7 @@ import Sponsors from './pages/Sponsors.tsx';
 import Gallery from './pages/Gallery.tsx';
 import Location from './pages/Location.tsx'
 import Faq from './pages/Faq.tsx'
+import Contact from './pages/Contact.tsx'
 
 const App = () => {
   return (
@@ -23,9 +24,7 @@ const App = () => {
       <Location />
       <Sponsors />
       <Faq />
-      // ubicacion
-      // FAQ 
-      // contacto
+      <Contact />
     </>
   )
 }

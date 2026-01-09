@@ -17,13 +17,13 @@ export type Sponsor = {
 };
 
 export const SPONSORS: Sponsor[] = [
-    { src: alio, alt: 'Alio IT' },
-    { src: aviada, alt: 'Aviada' },
-    { src: cg, alt: 'CG Automatización' },
-    { src: ford, alt: 'Ford' },
-    { src: ieee, alt: 'IEEE RAS' },
-    { src: interlogic, alt: 'Interlogic' },
-    { src: intugo, alt: 'Intugo' },
-    { src: necodex, alt: 'Necodex' },
-    { src: pinnacle, alt: 'Pinnacle Aerospace' },
+    { src: alio, alt: 'Alio IT', href: 'https://www.alioit.com/' },
+    { src: aviada, alt: 'Aviada', href: 'https://aviada.mx/' },
+    { src: cg, alt: 'CG Automatización', href: 'https://www.cgautomatizacion.com/' },
+    { src: ford, alt: 'Ford', href: 'https://www.fordhermosillo.mx/' },
+    { src: ieee, alt: 'IEEE RAS', href: 'https://www.ieee-ras.org/' },
+    { src: interlogic, alt: 'Interlogic', href: 'https://www.interlogicglobal.com/' },
+    { src: intugo, alt: 'Intugo', href: 'https://intugo.co/' },
+    { src: necodex, alt: 'Necodex', href: 'https://necodex.com/' },
+    { src: pinnacle, alt: 'Pinnacle Aerospace', href: 'https://www.pinnacleaerospace.com/' },
 ];
