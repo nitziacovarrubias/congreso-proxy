@@ -1,0 +1,111 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  STAFF
+}
+
+enum ParticipantType {
+  GENERAL
+  ITH_STUDENT
+}
+
+enum Career {
+  ING_SISTEMAS_COMPUTACIONALES // principal
+  ING_INFORMATICA //principal
+  ING_AERONAUTICA
+  ING_BIOMEDICA
+  ING_ELECTRICA
+  ING_ELECTRONICA
+  ING_EN_GESTION_EMPRESARIAL
+  ING_INDUSTRIAL
+  ING_MECANICA 
+  ING_MECATRONICA 
+  LIC_EN_ADMINISTRACION
+  ING_INDUSTRIAL_100_INGLES
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(STAFF)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  attendanceScans Attendance[] @relation("StaffScans")
+}
+
+model Participant {
+  id        Int      @id @default(autoincrement())
+  fullName  String
+  email     String   @unique
+  phone     String?
+
+  type      ParticipantType @default(GENERAL)
+
+  // Solo si es ITH_STUDENT
+  controlNumber String? @unique
+  semester      Int?
+  career        Career? @default(ING_SISTEMAS_COMPUTACIONALES)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ticket     Ticket?
+}
+
+
+model Ticket {
+  id            Int         @id @default(autoincrement())
+  participantId Int         @unique
+  participant   Participant @relation(fields: [participantId], references: [id])
+
+  folio         String      @unique
+  qrToken       String      @unique
+  isActive      Boolean     @default(true)
+
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  attendance    Attendance[]
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  name      String
+  startsAt  DateTime?
+  endsAt    DateTime?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  attendance Attendance[]
+}
+
+model Attendance {
+  id        Int      @id @default(autoincrement())
+  ticketId  Int
+  sessionId Int
+  staffId   Int?
+
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+  session   Session  @relation(fields: [sessionId], references: [id])
+  staff     User?    @relation(fields: [staffId], references: [id], name: "StaffScans")
+
+  scannedAt DateTime @default(now())
+
+  @@unique([ticketId, sessionId]) // evita duplicados por sesión
+}
