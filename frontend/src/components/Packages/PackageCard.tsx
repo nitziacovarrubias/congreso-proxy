@@ -22,12 +22,16 @@ export default function PackageCard({ pkg }) {
         <article className={className}>
             {pkg.premium ? (
                 <>
-                    <div className="pkg__ribbon">Deluxe</div>
+                    <div className="pkg__ribbon pkg__ribbon--deluxe">Deluxe</div>
                     <div className="pkg__sparkles" aria-hidden="true" />
                 </>
-            ) : (
-                pkg.badge && <div className="pkg__badge">{pkg.badge}</div>
-            )}
+            ) : pkg.badge ? (
+                pkg.featured ? (
+                    <div className="pkg__ribbon pkg__ribbon--popular">{pkg.badge}</div>
+                ) : (
+                    <div className="pkg__badge">{pkg.badge}</div>
+                )
+            ) : null}
 
             <div className="pkg__top">
                 <h3 className="pkg__name">{pkg.name}</h3>
@@ -45,23 +49,23 @@ export default function PackageCard({ pkg }) {
                     const text = typeof f === "string" ? f : f.text;
                     const highlight = typeof f === "string" ? false : !!f.highlight;
                     const isDeluxe =
-                    pkg.premium && highlight && index === pkg.features.length - 1;
+                        pkg.premium && highlight && index === pkg.features.length - 1;
 
                     return (
-                    <li
-                        key={text}
-                        className={`pkg__feature
-                        ${highlight ? "pkg__feature--extra" : ""}
-                        ${isDeluxe ? "pkg__feature--deluxe" : ""}`}
-                    >
-                        <CheckIcon />
-                        <span>{text}</span>
-                        {highlight && (
-                        <span className="pkg__extraTag">
-                            {isDeluxe ? "Nuevo" : "+ Incluye"}
-                        </span>
-                        )}
-                    </li>
+                        <li
+                            key={text}
+                            className={`pkg__feature
+                ${highlight ? "pkg__feature--extra" : ""}
+                ${isDeluxe ? "pkg__feature--deluxe" : ""}`}
+                        >
+                            <CheckIcon />
+                            <span>{text}</span>
+                            {highlight && (
+                                <span className="pkg__extraTag">
+                                    {isDeluxe ? "Nuevo" : "+ Incluye"}
+                                </span>
+                            )}
+                        </li>
                     );
                 })}
             </ul>

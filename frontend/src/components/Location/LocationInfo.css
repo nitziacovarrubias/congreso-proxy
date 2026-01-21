@@ -3,17 +3,47 @@
 }
 
 .locationInfo__card {
-    height: 100%;
-    border-radius: 18px;
-    padding: 1.35rem;
-
-    background: rgba(255, 255, 255, 0.86);
+    border-radius: 0;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.92);
     border: 1px solid rgba(16, 24, 40, .10);
     box-shadow:
-        0 18px 50px rgba(16, 24, 40, .14),
+        0 26px 70px rgba(16, 24, 40, .16),
         0 2px 10px rgba(16, 24, 40, .06);
+    backdrop-filter: blur(10px);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 0;
+    align-items: stretch;
+    overflow: hidden;
 }
 
+.locationInfo__main {
+    min-width: 0;
+    padding: 1.5rem clamp(1.1rem, 3vw, 1.6rem);
+}
+
+.locationInfo__photo {
+    min-width: 0;
+    height: 100%;
+    align-self: stretch;
+    overflow: hidden;
+
+    border-left: 1px solid rgba(16, 24, 40, .10);
+    background: rgba(255, 255, 255, .45);
+}
+
+.locationInfo__photo img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center;
+    filter: saturate(1.02) contrast(1.02);
+}
+
+/* Texto */
 .locationInfo__venue {
     margin: 0 0 .55rem 0;
     font-size: 1.35rem;
@@ -39,7 +69,6 @@
     list-style: none;
     display: grid;
     gap: .6rem;
-
     border-top: 1px solid rgba(16, 24, 40, .08);
     padding-top: 1rem;
 }
@@ -58,7 +87,7 @@
     top: .55rem;
     width: 8px;
     height: 8px;
-    border-radius: 3px;
+    border-radius: 0;
     background: rgba(112, 45, 219, .92);
     box-shadow: 0 10px 24px rgba(112, 45, 219, .18);
 }
@@ -75,8 +104,8 @@
     align-items: center;
     text-decoration: none;
 
-    border-radius: 999px;
-    padding: .78rem 1.05rem;
+    border-radius: 0;
+    padding: .9rem 1.05rem;
 
     font-weight: 900;
     letter-spacing: .02em;
@@ -93,7 +122,26 @@
 }
 
 .locationInfo__note {
-    margin: 0;
+    margin-top: 1rem;
     font-size: .9rem;
+    text-align: center;
     color: rgba(17, 24, 39, .58);
+}
+
+/* Responsive */
+@media (max-width: 980px) {
+    .locationInfo__card {
+        grid-template-columns: 1fr;
+    }
+
+    .locationInfo__photo {
+        border-left: 0;
+        border-top: 1px solid rgba(16, 24, 40, .10);
+        height: 220px;
+        /* foto abajo con alto fijo */
+    }
+
+    .locationInfo__main {
+        padding: 1.25rem;
+    }
 }

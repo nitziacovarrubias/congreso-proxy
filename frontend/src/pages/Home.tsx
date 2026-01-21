@@ -21,7 +21,6 @@ const useMediaQuery = (query: string) => {
     const mq = window.matchMedia(query);
     const onChange = () => setMatches(mq.matches);
 
-    // set initial in case of hydration mismatch
     setMatches(mq.matches);
 
     if (mq.addEventListener) mq.addEventListener("change", onChange);
@@ -39,24 +38,19 @@ const useMediaQuery = (query: string) => {
 const Home = () => {
   const year = new Date().getFullYear();
 
-  // ✅ Hero in view (pausar cosas cuando ya no lo ves)
   const heroRef = useRef<HTMLDivElement | null>(null);
   const [heroInView, setHeroInView] = useState(true);
 
-  // ✅ Desktop only (no parallax / no venado en <=1024)
   const isMobileLike = useMediaQuery("(max-width: 1024px)");
   const prefersReduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const finePointer = useMediaQuery("(pointer: fine)");
 
-  // ✅ Countdown
   const [countdown, setCountdown] = useState<CountdownValue>(() => getCountdown(EVENT_DATE));
 
-  // ✅ Parallax refs
   const parallaxRefs = useRef<(HTMLElement | null)[]>([]);
   const xTarget = useRef(0);
   const yTarget = useRef(0);
 
-  // IntersectionObserver: hero visible?
   useEffect(() => {
     const el = heroRef.current;
     if (!el) return;
@@ -70,21 +64,17 @@ const Home = () => {
     return () => io.disconnect();
   }, []);
 
-  // ✅ Parallax optimizado: rAF + cache + solo desktop + solo cuando el hero es visible
   useEffect(() => {
-    // No parallax en mobile/tablet o reduce motion o sin mouse fino
     if (isMobileLike || prefersReduceMotion || !finePointer) return;
 
     let raf = 0;
     let running = true;
 
-    // suavizado (easing)
     let curX = 0;
     let curY = 0;
 
     const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 
-    // ✅ cachea speeds UNA sola vez
     const items = parallaxRefs.current
       .map((el) => {
         if (!el) return null;
@@ -105,7 +95,6 @@ const Home = () => {
     const tick = () => {
       if (!running) return;
 
-      // ✅ si no está visible, no actualices transforms
       if (heroInView) {
         curX += (xTarget.current - curX) * 0.12;
         curY += (yTarget.current - curY) * 0.12;
@@ -132,7 +121,6 @@ const Home = () => {
     };
   }, [heroInView, isMobileLike, prefersReduceMotion, finePointer]);
 
-  // ✅ Countdown: solo cuando hero visible, y pausa si pestaña oculta
   useEffect(() => {
     if (!heroInView) return;
 

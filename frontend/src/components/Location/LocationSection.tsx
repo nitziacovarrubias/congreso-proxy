@@ -3,6 +3,7 @@ import React from "react";
 import "./LocationSection.css";
 import LocationInfo from "./LocationInfo.tsx";
 import LocationMap from "./LocationMap.tsx";
+import photoUrl from '../../assets/img/location.jpg'
 
 type Props = {
     eyebrow?: string;
@@ -32,22 +33,24 @@ export default function LocationSection({
             <div className="location__inner">
                 <header className="location__header">
                     <div className="location__kicker">{eyebrow}</div>
-
                     <div className="location__titleWrap">
                         <h2 className="location__title">{title}</h2>
                         <p className="location__subtitle">{subtitle}</p>
                     </div>
                 </header>
 
-                <div className="location__grid">
+                <div className="location__mapWrap">
+                    <LocationMap embedUrl={embedUrl} mapsUrl={mapsUrl} />
+                </div>
+
+                <div className="location__cardFloat">
                     <LocationInfo
                         venueName={venueName}
                         addressLine={addressLine}
                         cityLine={cityLine}
                         mapsUrl={mapsUrl}
+                        photoUrl={photoUrl}
                     />
-
-                    <LocationMap embedUrl={embedUrl} mapsUrl={mapsUrl} />
                 </div>
             </div>
         </section>

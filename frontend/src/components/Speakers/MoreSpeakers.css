@@ -36,7 +36,7 @@
   justify-content: space-between;
   gap: 1.25rem;
 
-  padding: .65rem 0;
+  padding: .45rem 0;
   text-align: left;
 
   position: relative;
@@ -65,11 +65,27 @@
   flex: 0 0 auto;
 }
 
-.moreSpeakers__thumb img{
+.moreSpeakers__thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+
+  filter: 
+    grayscale(0.2)
+    saturate(0.75)
+    contrast(0.9)
+    brightness(0.95);
+}
+
+.moreSpeakers__thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: rgba(88, 64, 140, 0.35);
+  mix-blend-mode: multiply;
+  pointer-events: none;
 }
 
 .moreSpeakers__rowBtn:hover .moreSpeakers__thumb{
@@ -86,6 +102,13 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition:
+    transform .22s ease,
+    color .18s ease;
+}
+
+.moreSpeakers__rowBtn:hover .moreSpeakers__name{
+  transform: translateX(6px);
 }
 
 .moreSpeakers__first{
@@ -99,6 +122,10 @@
 
 .moreSpeakers__rowBtn:hover .moreSpeakers__last{
   color: var(--accent);
+}
+
+.moreSpeakers__rowBtn:hover .moreSpeakers__first{
+  color: #38176e;
 }
 
 .moreSpeakers__right{

@@ -53,7 +53,7 @@ export const PACKAGES: Package[] = [
             { text: "Kit de bienvenida", highlight: true },
         ],
         cta: "Elegir TERABYTE",
-        badge: "Más popular",
+        badge: "Popular",
         featured: true,
         accent: "terabyte",
     },

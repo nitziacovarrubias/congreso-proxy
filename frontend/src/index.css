@@ -26,3 +26,52 @@ h2 {
 section {
   padding: 5.5rem clamp(1.25rem, 5vw, 5.5rem) 4.5rem;
 }
+
+#acerca-de {
+  background:
+    radial-gradient(1200px 520px at 12% 18%,
+      rgba(124, 58, 237, 0.06),
+      transparent 60%),
+    linear-gradient(180deg,
+      #ffffff 0%,
+      #ffffff 18%,
+      #faf7ff 55%,
+      #f4effc 100%);
+}
+
+#galeria {
+  background:
+    radial-gradient(900px 420px at 85% 18%, rgba(255, 111, 177, .06), transparent 62%),
+    linear-gradient(180deg, #ffffff 0%, #fbf8ff 58%, #f6f1fd 100%);
+  border-top: 1px solid rgba(124, 58, 237, 0.08);
+}
+
+#conferencistas {
+  background:
+    radial-gradient(1100px 520px at 50% -15%, rgba(168, 85, 247, .06), transparent 62%),
+    linear-gradient(180deg, #ffffff 0%, #fbfbff 55%, #f5f6ff 100%);
+}
+
+/* #agenda {
+  background:
+    radial-gradient(1000px 520px at 18% 15%, rgba(124,58,237,0.06), transparent 62%),
+    linear-gradient(180deg, #ffffff 0%, #fbf8ff 58%, #f6f1fd 100%);
+} */
+
+#ubicacion {
+  background:
+    radial-gradient(980px 520px at 82% 18%, rgba(59,130,246,0.06), transparent 62%),
+    linear-gradient(180deg, #ffffff 0%, #f8fbff 58%, #f2f7ff 100%);
+}
+
+#faq {
+  background:
+    linear-gradient(180deg,
+      rgba(54,11,41,0.0) 0%,
+      #ffffff 18%,
+      #ffffff 82%,
+      rgba(54,11,41,0.0) 100%
+    );
+  position: relative;
+}
+

@@ -89,7 +89,7 @@ export default function SpeakersSection() {
         ],
         []
     );
-    const [active, setActive] = useState(4); // el que quieres al centro al cargar
+    const [active, setActive] = useState(4); // carta del centro al cargar
     const trackRef = useRef(null);
 
     const clamp = (n, a, b) => Math.max(a, Math.min(b, n));

@@ -130,7 +130,7 @@
 .about__container{
   max-width: 1600px;
   margin: 0 auto;
-  padding: 0 2rem;
+  /* padding: 0 2rem; */
 }
 
 .about__grid{
@@ -267,10 +267,9 @@
   color: rgba(124, 1, 124, 0.70);
 }
 
-/* Right video: sticky (recomendado para “left larga”) */
 .about__right{
   position: sticky;
-  top: 80px; /* ajusta si tu navbar es más alta/baja */
+  top: 80px;
   align-self: start;
 }
 

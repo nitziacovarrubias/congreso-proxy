@@ -126,7 +126,7 @@
 .text h1 span { display: block; }
 
 .text .title-main {
-  font-size: clamp(3.6rem, 8vw, 8rem);
+  font-size: clamp(4.5rem, 7vw, 8rem);
   text-shadow: 0 0.12em 0 rgba(113, 2, 141, 0.65);
 }
 

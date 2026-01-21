@@ -1,7 +1,7 @@
 import '../components/AboutUs/AboutUs.css';
 import AboutVideo from '../components/AboutUs/AboutVideo.tsx';
-import proxyVideo from '../assets/video/proxy_2024.mp4';
-import proxyPoster from '../assets/img/proxy_poster.jpg';
+import proxyVideo from '../assets/video/proxy_2026.mp4';
+import proxyPoster from '../assets/img/proxy_poster.png';
 
 const AboutUs = () => {
   return (
@@ -16,7 +16,7 @@ const AboutUs = () => {
         </svg>
       </div>
 
-      <section id="about" className="about">
+      <section id="acerca-de" className="about">
         <div className="about__container">
           <div className="about__grid">
             <div className="about__left">
