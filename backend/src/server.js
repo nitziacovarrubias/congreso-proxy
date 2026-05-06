@@ -1,6 +1,13 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import authRoutes from "./routes/auth.routes.js";
+import participantsRoutes from "./routes/participants.routes.js";
+import sessionsRoutes from "./routes/sessions.routes.js";
+import attendanceRoutes from "./routes/attendance.routes.js";
+import ticketsRoutes from "./routes/tickets.routes.js";
+import checkinRoutes from "./routes/checkin.routes.js";
+import scanRoutes from "./routes/scan.routes.js";
 
 dotenv.config();
 
@@ -22,7 +29,18 @@ app.get("/health", (req, res) => {
     });
 });
 
+
 const PORT = process.env.PORT || 4000;
+
+app.use(participantsRoutes);
+app.use("/auth", authRoutes);
+app.use("/sessions", sessionsRoutes);
+app.use("/attendance", attendanceRoutes);
+app.use("/tickets", ticketsRoutes);
+app.use("/checkin", checkinRoutes);
+app.use("/scan", scanRoutes);
+app.use("/attendance", attendanceRoutes);
+
 app.listen(PORT, () => {
     console.log(`Backend running on http://localhost:${PORT}`);
 });
