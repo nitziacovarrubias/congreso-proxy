@@ -1,9 +1,17 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from "react-router-dom";
 import './Navbar.css'
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const goToPortal = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    closeMenu();
+    navigate("/portal/login");
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -56,7 +64,13 @@ const Navbar = () => {
         </div>
 
         <div className="nav-right">
-          <a href="#registro" className="btn-register">Registrarse</a>
+          <a
+            href="/portal/login"
+            className="btn-register"
+            onClick={goToPortal}
+          >
+            Registrarse
+          </a>
 
           <button
             type="button"

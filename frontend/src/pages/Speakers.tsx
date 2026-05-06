@@ -2,6 +2,9 @@ import React, { useMemo, useRef, useState, useEffect } from "react";
 import "../components/Speakers/Speakers.css";
 import MoreSpeakers from "../components/Speakers/MoreSpeakers";
 
+import kurtImg from "../assets/speakers/kurt.jpeg";
+import manuelImg from "../assets/speakers/manuel.jpeg";
+
 type Speaker = {
     name: string;
     role: string;
@@ -14,82 +17,102 @@ export default function SpeakersSection() {
     const wik = (fileName: string, width = 900) =>
         `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(fileName)}?width=${width}`;
 
+    
+    const avatarPlaceholder = (name: string) =>
+    `data:image/svg+xml;utf8,${encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+            <rect width="600" height="600" fill="#f3f0ff"/>
+            <circle cx="300" cy="220" r="92" fill="#d8ccff"/>
+            <rect x="140" y="340" width="320" height="150" rx="75" fill="#d8ccff"/>
+            <text x="300" y="560" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" fill="#4c1d95">${name}</text>
+        </svg>
+    `)}`;
+
     const speakers = useMemo<Speaker[]>(
         () => [
             {
-                name: "Sam Altman",
-                role: "CEO",
-                company: "OpenAI",
-                img: wik("Sam Altman CropEdit James Tamim.jpg"),
+                name: "Kurt Yañez",
+                role: "",
+                company: "Conferencia",
+                img: kurtImg,
+                link: "#",
+            },
+            // {
+            //     name: "Loida Yahuaca",
+            //     role: "Tallerista",
+            //     company: "Storytelling Disruptivo",
+            //     img: avatarPlaceholder("Loida Yahuaca"),
+            //     link: "#",
+            // },
+            // {
+            //     name: "Alejandro Rivera",
+            //     role: "Tallerista",
+            //     company: "Storytelling Disruptivo",
+            //     img: avatarPlaceholder("Alejandro Rivera"),
+            //     link: "#",
+            // },
+            // {
+            //     name: "Tadeo Zamora",
+            //     role: "Tallerista",
+            //     company: "ReactJS",
+            //     img: avatarPlaceholder("Tadeo Zamora"),
+            //     link: "#",
+            // },
+            // {
+            //     name: "Luis Altobeli",
+            //     role: "Tallerista",
+            //     company: "Sistemas Distribuidos AWS",
+            //     img: avatarPlaceholder("Luis Altobeli"),
+            //     link: "#",
+            // },
+            // {
+            //     name: "Julio Waissman",
+            //     role: "Tallerista",
+            //     company: "Keras y Redes Neuronales",
+            //     img: avatarPlaceholder("Julio Waissman"),
+            //     link: "#",
+            // },
+            // {
+            //     name: "Mauricio Velázquez",
+            //     role: "Tallerista",
+            //     company: "Arquitectura de Decisiones",
+            //     img: avatarPlaceholder("Mauricio Velázquez"),
+            //     link: "#",
+            // },
+            // {
+            //     name: "Eduardo Díaz Almada",
+            //     role: "Panelista",
+            //     company: "Panel de egresados",
+            //     img: avatarPlaceholder("Eduardo Díaz Almada"),
+            //     link: "#",
+            // },
+            {
+                name: "Manuel Correa Martínez",
+                role: "",
+                company: "Conferencia",
+                img: manuelImg,
                 link: "#",
             },
             {
-                name: "Jensen Huang",
-                role: "CEO",
-                company: "NVIDIA",
-                img: wik("Jensen Huang (cropped) (2024).jpg"),
+                name: "Yilen Gómez Maqueo",
+                role: "",
+                company: "Conferencia",
+                img: avatarPlaceholder("Yilen Gómez Maqueo"),
                 link: "#",
             },
             {
-                name: "Satya Nadella",
-                role: "CEO",
-                company: "Microsoft",
-                img: wik("Satya Nadella (cropped).jpg"),
-                link: "#",
-            },
-            {
-                name: "Sundar Pichai",
-                role: "CEO",
-                company: "Google",
-                img: wik("Sundar Pichai (2023).jpg"),
-                link: "#",
-            },
-            {
-                name: "Patrick Collison",
-                role: "Cofundador",
-                company: "Stripe",
-                img: wik("Patrick Collison (cropped).jpg"),
-                link: "#",
-            },
-            {
-                name: "Guillermo Rauch",
-                role: "CEO",
-                company: "Vercel",
-                img: wik("Guillermo Rauch photo.jpg"),
-                link: "#",
-            },
-            {
-                name: "Gwynne Shotwell",
-                role: "Presidenta y COO",
-                company: "SpaceX",
-                img: wik("Gwynne Shotwell at 2018 Commercial Crew announcement.jpg"),
-                link: "#",
-            },
-            {
-                name: "Jim Farley",
-                role: "CEO",
-                company: "Ford",
-                img: wik("P202512003MR-0741.jpg"),
-                link: "#",
-            },
-            {
-                name: "Marc Raibert",
-                role: "Fundador",
-                company: "Boston Dynamics",
-                img: wik("Marc Raibert - Empowering the Future (cropped).jpg"),
-                link: "#",
-            },
-            {
-                name: "Mark Zuckerberg",
-                role: "CEO",
-                company: "Meta",
-                img: wik("MarkZuckerberg-crop.jpg"),
+                name: "Fernanda Ochoa",
+                role: "",
+                company: "Conferencia",
+                img: avatarPlaceholder("Fernanda Ochoa"),
                 link: "#",
             },
         ],
         []
     );
-    const [active, setActive] = useState(4); // carta del centro al cargar
+
+    const initialActive = Math.floor((speakers.length - 1) / 2);
+    const [active, setActive] = useState(initialActive);
     const trackRef = useRef(null);
 
     const clamp = (n, a, b) => Math.max(a, Math.min(b, n));

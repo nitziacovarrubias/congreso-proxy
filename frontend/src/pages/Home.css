@@ -126,12 +126,12 @@
 .text h1 span { display: block; }
 
 .text .title-main {
-  font-size: clamp(4.5rem, 7vw, 8rem);
+  font-size: clamp(4.5rem, 7vw, 9rem);
   text-shadow: 0 0.12em 0 rgba(113, 2, 141, 0.65);
 }
 
 .text .title-year {
-  font-size: clamp(3.8rem, 8vw, 8.6rem);
+  font-size: clamp(3.8rem, 8vw, 9.6rem);
   margin-top: 0.25em;
   text-shadow: 0 0.12em 0 rgba(113, 2, 141, 0.65);
 }

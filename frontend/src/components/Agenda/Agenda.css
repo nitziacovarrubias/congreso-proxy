@@ -270,11 +270,11 @@
   font-weight: 760;
   color: rgba(17, 24, 39, .92);
   letter-spacing: -0.01em;
-
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow: visible;
+  text-overflow: unset;
+  white-space: normal;
+  line-height: 1.35;
 }
 
 .agendaItem__subtitle{
@@ -300,6 +300,7 @@
   display:flex;
   justify-content:flex-end;
   padding-top: .05rem;
+  padding-right: 0.5rem;
 }
 
 .agendaPill{
@@ -347,11 +348,21 @@
   background: rgba(59,130,246,.06);
 }
 
+.agendaPill.is-normal.is-pending{
+  border-color: rgba(202,138,4,.34);
+  color: rgba(133,77,14,.96);
+  background:
+    linear-gradient(135deg, rgba(255,248,220,.98) 0%, rgba(253,224,71,.18) 55%, rgba(245,158,11,.14) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.55),
+    0 10px 24px rgba(202,138,4,.12);
+}
+
 /* Visita */
 .agendaPill.is-visit{
-  border-color: rgba(34,197,94,.22);
-  color: rgba(20,83,45,.92);
-  background: rgba(34,197,94,.07);
+  border-color: rgba(37,99,235,.28);
+  color: rgba(30,64,175,.96);
+  background: rgba(37,99,235,.09);
 }
 
 /* Social */
@@ -374,18 +385,79 @@
   padding-left: .75rem;  
   margin-left: -.75rem; 
 }
+
 /* Conferencia */
 .agendaItem.is-normal{
   box-shadow: inset 2px 0 0 rgba(59,130,246,.55);
-  padding-left: .75rem;  
-  margin-left: -.75rem; 
+  padding-left: .75rem;
+  margin-left: -.75rem;
+}
+
+.agendaItem.is-normal.is-pending{
+  box-shadow: inset 2px 0 0 rgba(202,138,4,.72);
+  padding-left: .9rem;
+  background:
+    linear-gradient(90deg, rgba(255,248,220,.95) 0%, rgba(254,240,138,.18) 24%, rgba(245,158,11,.06) 100%);
+}
+
+.agendaItem.is-normal.is-pending .agendaItem__time{
+  color: rgba(146,64,14,.86);
+}
+
+.agendaItem.is-normal.is-pending .agendaItem__title{
+  color: rgba(120,53,15,.96);
+}
+
+.agendaItem.is-normal.is-pending .agendaItem__subtitle,
+.agendaItem.is-normal.is-pending .agendaItem__metaBit{
+  color: rgba(120,53,15,.72);
+}
+
+/* Taller */
+.agendaPill.is-workshop{
+  border-color: rgba(14,165,233,.24);
+  color: rgba(3,105,161,.96);
+  background: rgba(14,165,233,.08);
+}
+
+.agendaItem.is-workshop{
+  box-shadow: inset 2px 0 0 rgba(14,165,233,.62);
+  padding-left: .75rem;
+  margin-left: -.75rem;
+}
+
+.agendaItem.is-workshop .agendaItem__time{
+  color: rgba(3,105,161,.86);
+}
+
+.agendaItem.is-workshop .agendaItem__title{
+  color: rgba(12,74,110,.96);
+}
+
+.agendaItem.is-workshop .agendaItem__subtitle,
+.agendaItem.is-workshop .agendaItem__metaBit{
+  color: rgba(12,74,110,.72);
 }
 
 /* Visita */
 .agendaItem.is-visit{
-  box-shadow: inset 2px 0 0 rgba(34,197,94,.55);
-  padding-left: .75rem;  
-  margin-left: -.75rem; 
+  box-shadow: inset 3px 0 0 rgba(37,99,235,.72);
+  padding-left: .75rem;
+  margin-left: -.75rem;
+  background: linear-gradient(90deg, rgba(37,99,235,.06) 0%, rgba(37,99,235,0) 32%);
+}
+
+.agendaItem.is-visit .agendaItem__time{
+  color: rgba(30,64,175,.88);
+}
+
+.agendaItem.is-visit .agendaItem__title{
+  color: rgba(30,64,175,.96);
+}
+
+.agendaItem.is-visit .agendaItem__subtitle,
+.agendaItem.is-visit .agendaItem__metaBit{
+  color: rgba(30,64,175,.72);
 }
 
 /* Social */
@@ -413,9 +485,6 @@
 .agendaItem.is-soft .agendaItem__subtitle,
 .agendaItem.is-soft .agendaItem__metaBit{
   color: rgba(17,24,39,.45);
-}
-
-.agendaDay__main {
 }
 
 .agenda__layout{

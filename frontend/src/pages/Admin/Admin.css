@@ -1,0 +1,408 @@
+:root {
+    --bg0: #0b0611;
+    --bg1: #120a1b;
+    --bg2: #20033d;
+
+    --ink: rgba(255, 255, 255, .92);
+    --muted: rgba(255, 255, 255, .68);
+    --muted2: rgba(255, 255, 255, .52);
+
+    --accent: #702ddb;
+    --accent2: #ba46ff;
+
+    --line: rgba(255, 255, 255, .12);
+    --line2: rgba(255, 255, 255, .18);
+
+    --panel: rgba(0, 0, 0, .28);
+    --panel2: rgba(255, 255, 255, .06);
+
+    --shadow: 0 26px 120px rgba(0, 0, 0, .62);
+    --r: 14px;
+}
+
+.adminApp {
+    min-height: 100vh;
+    color: var(--ink);
+    background:
+        radial-gradient(900px 520px at 15% 20%, rgba(112, 45, 219, .22), transparent 60%),
+        radial-gradient(800px 420px at 85% 85%, rgba(186, 70, 255, .18), transparent 60%),
+        linear-gradient(180deg, var(--bg0) 0%, var(--bg2) 60%, var(--bg0) 100%);
+}
+
+.adminShell {
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    min-height: 100vh;
+}
+
+@media (max-width: 980px) {
+    .adminShell {
+        grid-template-columns: 1fr;
+    }
+}
+
+.adminSidebar {
+    border-right: 1px solid var(--line);
+    background:
+        radial-gradient(700px 300px at 25% 10%, rgba(112, 45, 219, .16), transparent 60%),
+        radial-gradient(700px 300px at 85% 90%, rgba(186, 70, 255, .10), transparent 60%),
+        rgba(0, 0, 0, .18);
+    padding: 18px 14px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+
+@media (max-width: 980px) {
+    .adminSidebar {
+        position: relative;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+    }
+}
+
+.brandRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 10px 14px;
+}
+
+.brandLogo {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 28px rgba(0, 0, 0, .50));
+}
+
+.brandText {
+    min-width: 0;
+}
+
+.brandTitle {
+    font-weight: 950;
+    letter-spacing: .14em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.brandSub {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.navGroup {
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, .14);
+}
+
+.navTitle {
+    color: rgba(255, 255, 255, .78);
+    font-weight: 900;
+    letter-spacing: .12em;
+    font-size: 11px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.navLink {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 10px;
+    border: 1px solid transparent;
+    color: rgba(255, 255, 255, .86);
+    text-decoration: none;
+    background: transparent;
+    transition: transform .15s ease, background .15s ease, border-color .15s ease;
+}
+
+.navLink:hover {
+    background: rgba(112, 45, 219, .10);
+    border-color: rgba(255, 255, 255, .10);
+    transform: translateX(2px);
+}
+
+.navLink--active {
+    background: rgba(112, 45, 219, .16);
+    border-color: rgba(186, 70, 255, .35);
+}
+
+.navLeft {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.navIcon {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .12);
+    background: rgba(0, 0, 0, .18);
+}
+
+.navLabel {
+    font-weight: 900;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.navHint {
+    font-size: 12px;
+    color: var(--muted2);
+    white-space: nowrap;
+}
+
+.adminMain {
+    padding: 18px 18px 34px;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 14px;
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, .18);
+    box-shadow: 0 18px 80px rgba(0, 0, 0, .25);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    backdrop-filter: blur(10px);
+}
+
+@media (max-width: 980px) {
+    .topbar {
+        position: relative;
+    }
+}
+
+.topbarTitle {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.topbarTitle h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 950;
+    letter-spacing: -.02em;
+}
+
+.topbarTitle p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.topbarRight {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.search {
+    width: min(420px, 42vw);
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(0, 0, 0, .25);
+    color: var(--ink);
+    outline: none;
+}
+
+.search:focus {
+    border-color: rgba(186, 70, 255, .55);
+    box-shadow: 0 0 0 3px rgba(112, 45, 219, .18);
+}
+
+.btn {
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    background: linear-gradient(180deg, rgba(112, 45, 219, .34), rgba(112, 45, 219, .18));
+    color: var(--ink);
+    font-weight: 950;
+    letter-spacing: .10em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.btnGhost {
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(0, 0, 0, .22);
+    color: var(--ink);
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.grid2 {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap: 16px;
+}
+
+@media (max-width: 1100px) {
+    .grid2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+}
+
+@media (max-width: 1200px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+.card {
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, .20);
+    box-shadow: 0 18px 80px rgba(0, 0, 0, .22);
+    padding: 14px;
+}
+
+.cardH {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.cardT {
+    font-size: 12px;
+    font-weight: 900;
+    color: rgba(255, 255, 255, .78);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.cardV {
+    margin-top: 10px;
+    font-size: 24px;
+    font-weight: 950;
+    letter-spacing: -.02em;
+}
+
+.cardS {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.35;
+}
+
+.panel {
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, .18);
+    padding: 14px;
+}
+
+.panelTitle {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 950;
+    letter-spacing: -.01em;
+}
+
+.panelSub {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    background: rgba(112, 45, 219, .14);
+    font-weight: 950;
+    letter-spacing: .10em;
+    text-transform: uppercase;
+    font-size: 11px;
+}
+
+.pillDot {
+    width: 8px;
+    height: 8px;
+    background: var(--accent2);
+}
+
+.tableWrap {
+    overflow: auto;
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, .16);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 880px;
+}
+
+.table th,
+.table td {
+    padding: 12px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, .10);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.table th {
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .78);
+}
+
+.table td {
+    color: rgba(255, 255, 255, .86);
+    font-size: 13px;
+}
+
+.table tr:hover td {
+    background: rgba(112, 45, 219, .08);
+}
+
+.rowActions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+}

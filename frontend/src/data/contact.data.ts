@@ -79,7 +79,7 @@ export const contactFooterData: ContactFooterData = {
         {
             icon: BsWhatsapp,
             label: "+52 662 414 8395",
-            href: "https://wa.me/526624148395",
+            href: "",
             external: true,
         },
     ],
@@ -88,8 +88,8 @@ export const contactFooterData: ContactFooterData = {
     socials: [
         { icon: SiInstagram, label: "Instagram", href: "https://www.instagram.com/congresoproxy/" },
         { icon: SiFacebook, label: "Facebook", href: "https://www.facebook.com/congresoproxy/" },
-        { icon: FaXTwitter, label: "X", href: "https://x.com/congreso_proxy?lang=es" },
-        { icon: SiTiktok, label: "TikTok", href: "#" },
+        // { icon: FaXTwitter, label: "X", href: "https://x.com/congreso_proxy?lang=es" },
+        // { icon: SiTiktok, label: "TikTok", href: "#" },
     ],
 
     termsTitle: "Términos",

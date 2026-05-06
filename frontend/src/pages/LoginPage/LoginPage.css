@@ -1,0 +1,147 @@
+:root {
+    --bg0: #0b0611;
+    --bg1: #20033d;
+    --accent: #702ddb;
+    --accent2: #ba46ff;
+    --ink: rgba(255, 255, 255, .92);
+    --muted: rgba(255, 255, 255, .70);
+    --line: rgba(255, 255, 255, .14);
+}
+
+.portalShell {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 28px 18px;
+    color: var(--ink);
+    background:
+        radial-gradient(900px 520px at 15% 20%, rgba(112, 45, 219, .22), transparent 60%),
+        radial-gradient(800px 420px at 85% 85%, rgba(186, 70, 255, .18), transparent 60%),
+        linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 60%, var(--bg0) 100%);
+}
+
+.portalCard {
+    width: min(980px, 100%);
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    border: 1px solid var(--line);
+    box-shadow: 0 30px 120px rgba(0, 0, 0, .55);
+    background: rgba(0, 0, 0, .22);
+}
+
+@media (max-width: 900px) {
+    .portalCard {
+        grid-template-columns: 1fr;
+    }
+}
+
+.portalLeft {
+    padding: 26px;
+    border-right: 1px solid var(--line);
+    background:
+        radial-gradient(700px 320px at 15% 10%, rgba(112, 45, 219, .18), transparent 60%),
+        radial-gradient(600px 260px at 85% 90%, rgba(186, 70, 255, .12), transparent 60%),
+        rgba(0, 0, 0, .10);
+}
+
+@media (max-width: 900px) {
+    .portalLeft {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+    }
+}
+
+.portalBrand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.portalLogo {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+}
+
+.portalTitle {
+    font-weight: 950;
+    letter-spacing: .12em;
+}
+
+.portalSub {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.portalRight {
+    padding: 26px;
+}
+
+.h {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 900;
+}
+
+.p {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.label {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .78);
+}
+
+.input {
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(0, 0, 0, .25);
+    color: var(--ink);
+    outline: none;
+}
+
+.input:focus {
+    border-color: rgba(186, 70, 255, .55);
+    box-shadow: 0 0 0 3px rgba(112, 45, 219, .18);
+}
+
+.btn {
+    height: 44px;
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, .18);
+    background: linear-gradient(180deg, rgba(112, 45, 219, .32), rgba(112, 45, 219, .18));
+    color: var(--ink);
+    font-weight: 900;
+    letter-spacing: .10em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.alert {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(0, 0, 0, .20);
+    color: rgba(255, 255, 255, .85);
+    font-size: 13px;
+}
