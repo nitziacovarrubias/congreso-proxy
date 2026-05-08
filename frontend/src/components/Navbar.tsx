@@ -1,11 +1,64 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import './Navbar.css'
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [pendingScroll, setPendingScroll] = useState<string | null>(null);
+
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const closeMenu = () => setOpen(false);
+
+  const scrollToSection = (id: string) => {
+    if (id === "top") {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+
+      window.history.replaceState(null, "", "/");
+      return;
+    }
+
+    const section = document.getElementById(id);
+
+    if (section) {
+      section.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+
+      window.history.replaceState(null, "", `#${id}`);
+    }
+  };
+
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    id: string
+  ) => {
+    e.preventDefault();
+    closeMenu();
+
+    if (location.pathname !== "/") {
+      setPendingScroll(id);
+      navigate("/");
+      return;
+    }
+
+    scrollToSection(id);
+  };
+
+  useEffect(() => {
+    if (location.pathname === "/" && pendingScroll) {
+      requestAnimationFrame(() => {
+        scrollToSection(pendingScroll);
+        setPendingScroll(null);
+      });
+    }
+  }, [location.pathname, pendingScroll]);
 
   const goToPortal = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
@@ -40,26 +93,29 @@ const Navbar = () => {
     };
   }, [open]);
 
-  const closeMenu = () => setOpen(false);
-
   return (
     <nav className={`${scrolled ? 'scrolled' : ''} ${open ? 'is-open' : ''}`}>
       <div className="nav-inner">
 
         <div className="nav-left">
-          <a href="#top" className="nav-logoLink" onClick={closeMenu} aria-label="Ir al inicio">
+          <a
+            href="#top"
+            className="nav-logoLink"
+            onClick={(e) => handleNavClick(e, "top")}
+            aria-label="Ir al inicio"
+          >
             <img src="/logo.png" alt="Proxy Logo" className="logo" />
           </a>
         </div>
 
         <div className="nav-center">
           <ul>
-            <li><a href="#top">Inicio</a></li>
-            <li><a href="#acerca-de">Acerca de</a></li>
-            <li><a href="#conferencistas">Conferencistas</a></li>
-            <li><a href="#paquetes">Paquetes</a></li>
-            <li><a href="#agenda">Programa</a></li>
-            <li><a href="#contacto">Contacto</a></li>
+            <li><a href="#top" onClick={(e) => handleNavClick(e, "top")}>Inicio</a></li>
+            <li><a href="#acerca-de" onClick={(e) => handleNavClick(e, "acerca-de")}>Acerca de</a></li>
+            <li><a href="#conferencistas" onClick={(e) => handleNavClick(e, "conferencistas")}>Conferencistas</a></li>
+            <li><a href="#paquetes" onClick={(e) => handleNavClick(e, "paquetes")}>Paquetes</a></li>
+            <li><a href="#agenda" onClick={(e) => handleNavClick(e, "agenda")}>Programa</a></li>
+            <li><a href="#contacto" onClick={(e) => handleNavClick(e, "contacto")}>Contacto</a></li>
           </ul>
         </div>
 
@@ -98,15 +154,19 @@ const Navbar = () => {
 
       <div id="nav-mobile-panel" className="nav-mobile" aria-hidden={!open}>
         <ul>
-          <li><a href="#top" onClick={closeMenu}>Inicio</a></li>
-          <li><a href="#about" onClick={closeMenu}>Acerca de</a></li>
-          <li><a href="#conferencistas" onClick={closeMenu}>Conferencistas</a></li>
-          <li><a href="#paquetes" onClick={closeMenu}>Paquetes</a></li>
-          <li><a href="#agenda" onClick={closeMenu}>Programa</a></li>
-          <li><a href="#contacto" onClick={closeMenu}>Contacto</a></li>
+          <li><a href="#top" onClick={(e) => handleNavClick(e, "top")}>Inicio</a></li>
+          <li><a href="#acerca-de" onClick={(e) => handleNavClick(e, "acerca-de")}>Acerca de</a></li>
+          <li><a href="#conferencistas" onClick={(e) => handleNavClick(e, "conferencistas")}>Conferencistas</a></li>
+          <li><a href="#paquetes" onClick={(e) => handleNavClick(e, "paquetes")}>Paquetes</a></li>
+          <li><a href="#agenda" onClick={(e) => handleNavClick(e, "agenda")}>Programa</a></li>
+          <li><a href="#contacto" onClick={(e) => handleNavClick(e, "contacto")}>Contacto</a></li>
         </ul>
 
-        <a href="#registro" className="btn-register btn-register--mobile" onClick={closeMenu}>
+        <a
+          href="/portal/login"
+          className="btn-register btn-register--mobile"
+          onClick={goToPortal}
+        >
           Registrarse
         </a>
       </div>

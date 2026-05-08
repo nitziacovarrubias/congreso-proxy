@@ -33,7 +33,7 @@ export default function SpeakersSection() {
             {
                 name: "Kurt Yañez",
                 role: "",
-                company: "Conferencia",
+                company: "Conferencista",
                 img: kurtImg,
                 link: "#",
             },
@@ -89,21 +89,21 @@ export default function SpeakersSection() {
             {
                 name: "Manuel Correa Martínez",
                 role: "",
-                company: "Conferencia",
+                company: "Conferencista",
                 img: manuelImg,
                 link: "#",
             },
             {
                 name: "Yilen Gómez Maqueo",
                 role: "",
-                company: "Conferencia",
+                company: "Conferencista",
                 img: avatarPlaceholder("Yilen Gómez Maqueo"),
                 link: "#",
             },
             {
                 name: "Fernanda Ochoa",
                 role: "",
-                company: "Conferencia",
+                company: "Conferencista",
                 img: avatarPlaceholder("Fernanda Ochoa"),
                 link: "#",
             },

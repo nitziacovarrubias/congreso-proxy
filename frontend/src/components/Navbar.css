@@ -1,9 +1,17 @@
-#about,
+:root {
+  --nav-h: 72px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+#top,
+#acerca-de,
 #paquetes,
 #conferencistas,
-#reservaciones,
-#contacto,
-#registro{
+#agenda,
+#contacto {
   scroll-margin-top: var(--nav-h);
 }
 
