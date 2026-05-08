@@ -3,7 +3,7 @@
   background-color: #360b29;
 }
 
-.home-hero{
+.home-hero {
   position: relative;
   height: 100dvh;
   width: 100%;
@@ -11,7 +11,9 @@
   display: flex;
   justify-content: center;
 
-  contain: layout paint;
+  background:
+    radial-gradient(circle at 50% 60%, rgba(255, 120, 180, 0.45), transparent 35%),
+    linear-gradient(180deg, #21002f 0%, #7d1a93 55%, #f06f8f 100%);
 }
 
 .parallax{
@@ -371,6 +373,54 @@
   border-radius: 999px;
   background: rgba(255,255,255,0.75);
   box-shadow: 0 0 10px rgba(255,255,255,0.45);
+}
+
+.home-hero.is-loading .parallax,
+.home-hero.is-loading .text,
+.home-hero.is-loading .home-ui {
+  opacity: 0;
+}
+
+.home-hero.is-ready .parallax,
+.home-hero.is-ready .text,
+.home-hero.is-ready .home-ui {
+  opacity: 1;
+}
+
+.parallax,
+.text,
+.home-ui {
+  transition:
+    opacity 0.6s ease,
+    transform 0.45s cubic-bezier(.2, .49, .32, .99);
+}
+
+.home-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-retro);
+  font-size: clamp(0.75rem, 2vw, 1rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.home-ui {
+  transform: translateY(12px);
+}
+
+.home-hero.is-ready .home-ui {
+  transform: translateY(0);
+}
+
+.home-ui {
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
 }
 
 @keyframes shootingStar{

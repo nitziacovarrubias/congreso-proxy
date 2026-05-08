@@ -1,5 +1,5 @@
 import "./Home.css";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 
 import SponsorsMarquee from "../components/SponsorsMarquee";
 import Countdown, { getCountdown, type CountdownValue } from "../components/Countdown";
@@ -46,6 +46,17 @@ const Home = () => {
   const finePointer = useMediaQuery("(pointer: fine)");
 
   const [countdown, setCountdown] = useState<CountdownValue>(() => getCountdown(EVENT_DATE));
+  const [loadedCount, setLoadedCount] = useState(0);
+  const loadedImages = useRef<Set<number>>(new Set());
+
+  const isReady = loadedCount >= IMAGES.length;
+
+  const handleImageLoaded = useCallback((idx: number) => {
+    if (loadedImages.current.has(idx)) return;
+
+    loadedImages.current.add(idx);
+    setLoadedCount(prev => prev + 1);
+  }, []);
 
   const parallaxRefs = useRef<(HTMLElement | null)[]>([]);
   const xTarget = useRef(0);
@@ -166,8 +177,8 @@ const Home = () => {
   const layerCount = useMemo(() => (isMobileLike ? 0 : IMAGES.length), [isMobileLike]);
 
   return (
-    <main className="home">
-      <div className="home-hero" ref={heroRef}>
+    <div className="home">
+      <div className={`home-hero ${isReady ? 'is-ready' : 'is-loading'}`}>
         {isMobileLike && (
           <img
             src={bgMobile}
@@ -178,6 +189,12 @@ const Home = () => {
         )}
 
         <div className="vignette" />
+
+        {!isReady && (
+          <div className="home-loader">
+            <span>Cargando PROXY...</span>
+          </div>
+        )}
 
         {!prefersReduceMotion && (
           <div className="shootingStars" aria-hidden="true">
@@ -203,6 +220,8 @@ const Home = () => {
               alt=""
               decoding="async"
               draggable={false}
+              onLoad={() => handleImageLoaded(idx)}
+              onError={() => handleImageLoaded(idx)}
             />
           ))}
 
@@ -270,17 +289,19 @@ const Home = () => {
           <div className="home-editorial__inner">
             <p className="home-editorial__eyebrow">CONGRESO PROXY</p>
 
-            <h2 className="home-editorial__title">Crea, conecta y conquista.</h2>
+            <h2 className="home-editorial__title">
+              Crea, conecta y conquista.
+            </h2>
 
             <p className="home-editorial__lead">
-              PROXY nace para acercar a los estudiantes al entorno profesional, crear diálogo
-              entre la academia y la industria, y mostrar cómo el conocimiento se transforma
-              en impacto real.
+              PROXY nace para acercar a los estudiantes al entorno profesional,
+              crear diálogo entre la academia y la industria, y mostrar cómo el
+              conocimiento se transforma en impacto real.
             </p>
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 };
 
