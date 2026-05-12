@@ -4,6 +4,7 @@ import MoreSpeakers from "../components/Speakers/MoreSpeakers";
 
 import kurtImg from "../assets/speakers/kurt.jpeg";
 import manuelImg from "../assets/speakers/manuel.jpeg";
+import yilenImg from '../assets/speakers/yilen.jpeg';
 
 type Speaker = {
     name: string;
@@ -97,7 +98,7 @@ export default function SpeakersSection() {
                 name: "Yilen Gómez Maqueo",
                 role: "",
                 company: "Conferencista",
-                img: avatarPlaceholder("Yilen Gómez Maqueo"),
+                img: yilenImg,
                 link: "#",
             },
             {
