@@ -1,4 +1,3 @@
-// src/components/Sponsors/SponsorsGrid.tsx
 import React from "react";
 import type { Sponsor } from "../../data/sponsors.data";
 
@@ -10,7 +9,7 @@ export default function SponsorsGrid({ sponsors }: Props) {
     return (
         <div className="sponsors__grid">
             {sponsors.map((s) => {
-                const isMcLogo = s.src.includes("mc.png");
+                const isMcLogo = s.id === "mc";
 
                 const Card = (
                     <div className={`sponsorCard ${isMcLogo ? "sponsorCard--mc" : ""}`} title={s.alt}>

@@ -12,14 +12,19 @@ import mc from '../assets/sponsors/mc.png'
 import graduaciones_sonora from '../assets/sponsors/graduaciones_sonora.png'
 
 export type Sponsor = {
+    id?: string;
     src: string;
     alt: string;
     href?: string;
-    tier?: 'platinum' | 'gold' | 'silver'; // opcional
+    tier?: 'platinum' | 'gold' | 'silver';
 };
-
 export const SPONSORS: Sponsor[] = [
-    { src: mc, alt: 'MC Soluciones Industriales y Tecnológicas', href: 'https://www.mconline.com.mx/' },
+    {
+        id: 'mc',
+        src: mc,
+        alt: 'MC Soluciones Industriales y Tecnológicas',
+        href: 'https://www.mconline.com.mx/'
+    },
     { src: aviada, alt: 'Aviada', href: 'https://aviada.mx/' },
     { src: cg, alt: 'CG Automatización', href: 'https://www.cgautomatizacion.com/' },
     { src: ford, alt: 'Ford', href: 'https://www.fordhermosillo.mx/' },

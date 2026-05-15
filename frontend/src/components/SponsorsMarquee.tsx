@@ -1,6 +1,7 @@
 import './SponsorsMarquee.css';
 
 type Sponsor = {
+    id?: string;
     src: string;
     alt: string;
 };
@@ -21,7 +22,7 @@ export default function SponsorsMarquee({ sponsors, speedSeconds = 28 }: Props) 
             <div className="marquee__track" aria-label="Patrocinadores">
                 {track.map((s, i) => (
                     <div
-                        className={`marquee__item ${s.src.includes('mc.png') ? 'marquee__item--mc' : ''}`}
+                        className={`marquee__item ${s.id === 'mc' ? 'marquee__item--mc' : ''}`}
                         key={i}
                     >
                         <img src={s.src} alt={s.alt} />
