@@ -19,13 +19,15 @@ export default function SponsorsMarquee({ sponsors, speedSeconds = 28 }: Props) 
             <div className="marquee__fade marquee__fade--right" />
 
             <div className="marquee__track" aria-label="Patrocinadores">
-            {track.map((s, i) => (
-                <div className="marquee__item" key={i}>
-                <img src={s.src} alt={s.alt} />
-                </div>
-            ))}
+                {track.map((s, i) => (
+                    <div
+                        className={`marquee__item ${s.src.includes('mc.png') ? 'marquee__item--mc' : ''}`}
+                        key={i}
+                    >
+                        <img src={s.src} alt={s.alt} />
+                    </div>
+                ))}
             </div>
         </div>
     );
 }
-

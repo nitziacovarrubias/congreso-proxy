@@ -10,10 +10,12 @@ export default function SponsorsGrid({ sponsors }: Props) {
     return (
         <div className="sponsors__grid">
             {sponsors.map((s) => {
+                const isMcLogo = s.src.includes("mc.png");
+
                 const Card = (
-                    <div className="sponsorCard" title={s.alt}>
+                    <div className={`sponsorCard ${isMcLogo ? "sponsorCard--mc" : ""}`} title={s.alt}>
                         <img
-                            className="sponsorCard__logo"
+                            className={`sponsorCard__logo ${isMcLogo ? "sponsorCard__logo--mc" : ""}`}
                             src={s.src}
                             alt={s.alt}
                             loading="lazy"
