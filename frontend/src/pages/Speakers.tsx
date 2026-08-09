@@ -20,14 +20,13 @@ export default function SpeakersSection() {
 
     
     const avatarPlaceholder = (name: string) =>
-    `data:image/svg+xml;utf8,${encodeURIComponent(`
-        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
-            <rect width="600" height="600" fill="#f3f0ff"/>
-            <circle cx="300" cy="220" r="92" fill="#d8ccff"/>
-            <rect x="140" y="340" width="320" height="150" rx="75" fill="#d8ccff"/>
-            <text x="300" y="560" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" fill="#4c1d95">${name}</text>
-        </svg>
-    `)}`;
+        `data:image/svg+xml;utf8,${encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+            <rect width="600" height="600" fill="#f1f6fc"/>
+            <circle cx="300" cy="220" r="92" fill="#c9ddec"/>
+            <rect x="140" y="340" width="320" height="150" rx="75" fill="#c9ddec"/>
+            </svg>
+        `)}`;
 
     const speakers = useMemo<Speaker[]>(
         () => [

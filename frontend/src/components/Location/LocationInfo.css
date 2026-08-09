@@ -88,8 +88,9 @@
     width: 8px;
     height: 8px;
     border-radius: 0;
-    background: rgba(112, 45, 219, .92);
-    box-shadow: 0 10px 24px rgba(112, 45, 219, .18);
+    /* Cambiado de morado a azul vibrante */
+    background: rgba(26, 143, 229, .92);
+    box-shadow: 0 10px 24px rgba(26, 143, 229, .18);
 }
 
 .locationInfo__actions {
@@ -111,8 +112,8 @@
     letter-spacing: .02em;
 
     color: #fff;
-    background: linear-gradient(135deg, #6d28d9, #8b5cf6);
-    box-shadow: 0 12px 22px rgba(109, 40, 217, 0.22);
+    background: linear-gradient(135deg, #103b90, #1a8fe5);
+    box-shadow: 0 12px 22px rgba(16, 59, 144, 0.22);
     transition: transform .16s ease, filter .16s ease;
 }
 
@@ -138,7 +139,6 @@
         border-left: 0;
         border-top: 1px solid rgba(16, 24, 40, .10);
         height: 220px;
-        /* foto abajo con alto fijo */
     }
 
     .locationInfo__main {

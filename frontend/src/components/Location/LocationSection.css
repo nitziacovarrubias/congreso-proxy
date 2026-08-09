@@ -1,10 +1,13 @@
 .location {
-    --accent: #702ddb;
+    /* Color de acento ajustado a la paleta principal */
+    --accent: #1a8fe5;
 
     background:
-        radial-gradient(900px 420px at 50% -10%, rgba(112, 45, 219, 0.08), transparent 60%),
-        radial-gradient(700px 320px at 10% 30%, rgba(255, 120, 180, 0.06), transparent 55%),
-        linear-gradient(180deg, #fbfaff 0%, #f5f2ff 55%, #eef1f6 100%);
+        /* Gradientes radiales suaves en azul y cian, idénticos a las luces de Packages */
+        radial-gradient(900px 420px at 50% -10%, rgba(34, 82, 180, 0.08), transparent 60%),
+        radial-gradient(700px 320px at 10% 30%, rgba(20, 135, 169, 0.06), transparent 55%),
+        /* Caída lineal a tonos fríos/celestes en lugar de rosados */
+        linear-gradient(180deg, #f7f9ff 0%, #edf2f9 55%, #e1ebf5 100%);
     color: rgba(17, 24, 39, .92);
     padding: 0 clamp(1.25rem, 5vw, 5.5rem) 4.5rem;
     position: relative;
@@ -13,14 +16,10 @@
 .location__inner {
     width: min(1600px, 100%);
     margin: 0 auto;
-
-    /* border-top: 1px solid rgba(16, 24, 40, .10); */
     padding: 4.5rem 0;
 }
 
 .location__mapWrap {
-    /* width: 100vw; */
-    /* margin-left: calc(50% - 50vw); */
     position: relative;
 }
 

@@ -1,12 +1,12 @@
-import idx_0 from '../assets/img/background.png'
+import idx_0 from '../assets/img/background.webp'
 import idx_1 from '../assets/img/sunlight-rays.png'
-import idx_2 from '../assets/img/idx_1.svg'
-import idx_3 from '../assets/img/idx_2.svg'
+import idx_2 from '../assets/img/idx_1.webp'
+import idx_3 from '../assets/img/idx_2.webp'
 import idx_4 from '../assets/img/idx_3.svg'
-import idx_5 from '../assets/img/idx_4.svg'
-import idx_6 from '../assets/img/idx_5.svg'
-import idx_7 from '../assets/img/idx_6.svg'
-import idx_8 from '../assets/img/clouds.svg'
+import idx_5 from '../assets/img/idx_4.webp'
+import idx_6 from '../assets/img/idx_5.webp'
+import idx_7 from '../assets/img/idx_6.webp'
+import idx_8 from '../assets/img/clouds.webp'
 
 export type ParallaxItem = {
     src: string;

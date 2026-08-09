@@ -34,7 +34,7 @@
 
 .idx-1 {
   position: absolute;
-  top: 95%;
+  top: 75%;
   left: calc(50% + 20px);
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -44,15 +44,15 @@
 .idx-2 {
   position: absolute;
   width: 1600px;
-  top: calc(100% - 130px);
-  left: 60%;
+  top: calc(100% - 450px);
+  left: 65%;
   z-index: 10;
 }
 
 .idx-3 {
   position: absolute;
   width: 1600px;
-  top: calc(100% - 180px);
+  top: calc(100% - 430px);
   left: 40%;
   z-index: 15;
 }
@@ -60,7 +60,7 @@
 .idx-4 {
   position: absolute;
   width: 1600px;
-  top: calc(100% - 190px);
+  top: calc(100% - 420px);
   left: 55%;
   z-index: 20;
 }
@@ -74,7 +74,7 @@
 
 .idx-5 {
   position: absolute;
-  top: calc(100% - 120px);
+  top: calc(100% - 220px);
   left: 55%;
   z-index: 25;
 }
@@ -82,15 +82,15 @@
 .idx-6 {
   position: absolute;
   width: 100vw;
-  top: calc(100% - 220px);
-  left: calc(50% + 350px);
+  top: calc(100% - 320px);
+  left: calc(50% + 150px);
   z-index: 30;
 }
 
 .idx-7 {
   position: absolute;
   width: 150vw;
-  top: calc(100% - 220px);
+  top: calc(100% - 320px);
   left: calc(45% - 80px);
   z-index: 65;
 }
@@ -159,9 +159,9 @@
 .deerWrap{
   position: absolute;
   left: 50%;
-  bottom: -35vh;
+  bottom: -38vh;
   transform: translateX(-50%);
-  z-index: 60;
+  z-index: 65;
   pointer-events: none;
 }
 
@@ -170,8 +170,8 @@
 }
 
 .proxy-deer{
-  height: 55vh;
-  max-height: 570px;
+  height: 59vh;
+  max-height: 900px;
   width: auto;
   display: block;
   user-select: none;
@@ -180,7 +180,7 @@
 .deerBoardUI{
   position: absolute;
   left: 50%;
-  top: 3.5%;
+  top: 12%;
   transform: translateX(-50%);
   width: 86%;
   height: 28%;
@@ -671,4 +671,523 @@
   color: rgba(235, 220, 245, 0.90);
   text-shadow: 0 10px 24px rgba(0,0,0,0.35);
   margin: 0;
+}
+
+/* ================================================================
+   TEMA VISUAL PROXY 2026 — azul nocturno / cian / violeta eléctrico
+   Solo modifica apariencia. No altera layout, tamaños ni posiciones.
+   ================================================================ */
+
+.home{
+  background-color: #020522;
+}
+
+.home-hero{
+  background:
+    radial-gradient(circle at 50% 58%, rgba(27, 116, 255, 0.32), transparent 36%),
+    radial-gradient(circle at 50% 82%, rgba(0, 220, 255, 0.16), transparent 34%),
+    linear-gradient(180deg, #01031a 0%, #06104f 52%, #0754c9 100%);
+}
+
+.text h1{
+  color: #f8fbff;
+  opacity: 1;
+  text-shadow:
+    0 0.055em 0 #dbe7ff,
+    0 0.105em 0 #596cff,
+    0 0.16em 0 #2536df,
+    0 0 0.14em rgba(42, 82, 255, 0.82),
+    0 0 0.34em rgba(38, 75, 255, 0.58);
+}
+
+.text .title-main,
+.text .title-year{
+  text-shadow:
+    0 0.055em 0 #dbe7ff,
+    0 0.105em 0 #596cff,
+    0 0.16em 0 #2536df,
+    0 0 0.14em rgba(42, 82, 255, 0.82),
+    0 0 0.34em rgba(38, 75, 255, 0.58);
+}
+
+.text h2{
+  color: #68eaff;
+  opacity: 0.96;
+  text-shadow:
+    0 0 0.12em rgba(34, 220, 255, 0.95),
+    0 0 0.42em rgba(38, 91, 255, 0.72);
+}
+
+::selection{
+  color: #ffffff;
+  background-color: rgba(83, 55, 255, 0.72);
+}
+
+.vignette{
+  background:
+    radial-gradient(ellipse at center, rgba(0, 8, 52, 0) 44%, rgba(0, 2, 25, 0.72) 100%),
+    linear-gradient(180deg, rgba(0, 1, 20, 0.22), transparent 38%, rgba(0, 2, 26, 0.18));
+}
+
+.board-eyebrow{
+  color: #f4f7ff;
+  text-shadow:
+    0 0 0.25em rgba(80, 111, 255, 0.82),
+    0 0.12em 0.4em rgba(0, 0, 18, 0.72);
+}
+
+.cd-num,
+.cd-label,
+.cd-sep{
+  color: #4eeaff;
+  text-shadow:
+    0 0 0.25em rgba(0, 229, 255, 0.82),
+    0 0.12em 0.45em rgba(0, 5, 45, 0.9);
+}
+
+.board-cta{
+  color: #ffffff;
+  background: linear-gradient(180deg, rgba(88, 73, 255, 0.96), rgba(36, 30, 185, 0.98));
+  border-color: #3fe8ff;
+  box-shadow:
+    0 0 0 2px rgba(8, 11, 72, 0.78) inset,
+    0 0 0.55em rgba(47, 229, 255, 0.9),
+    0 0 1.2em rgba(92, 39, 255, 0.72),
+    0 5px 0 rgba(4, 5, 48, 0.95),
+    0 16px 26px rgba(0, 2, 26, 0.5);
+}
+
+.board-cta:hover{
+  filter: brightness(1.16) saturate(1.08);
+  box-shadow:
+    0 0 0 2px rgba(8, 11, 72, 0.78) inset,
+    0 0 0.7em rgba(47, 229, 255, 1),
+    0 0 1.5em rgba(92, 39, 255, 0.88),
+    0 6px 0 rgba(4, 5, 48, 0.95),
+    0 20px 32px rgba(0, 2, 26, 0.62);
+}
+
+.board-cta:active{
+  filter: brightness(1.03);
+  box-shadow:
+    0 0 0 2px rgba(8, 11, 72, 0.78) inset,
+    0 0 0.45em rgba(47, 229, 255, 0.82),
+    0 0 1em rgba(92, 39, 255, 0.62),
+    0 3px 0 rgba(4, 5, 48, 0.95),
+    0 12px 18px rgba(0, 2, 26, 0.5);
+}
+
+.hero-meta{
+  color: rgba(82, 232, 255, 0.94);
+  text-shadow:
+    0 0 0.3em rgba(0, 214, 255, 0.78),
+    0 0.15em 0.7em rgba(0, 2, 30, 0.9);
+}
+
+.shootingStar{
+  background: linear-gradient(90deg, transparent, rgba(83, 226, 255, 0.82), transparent);
+  box-shadow: 0 0 0.55em rgba(46, 185, 255, 0.58);
+}
+
+.shootingStar::after{
+  background: #dffbff;
+  box-shadow:
+    0 0 0.65em rgba(108, 235, 255, 0.95),
+    0 0 1.35em rgba(67, 95, 255, 0.72);
+}
+
+.home-loader{
+  color: #65eaff;
+  text-shadow:
+    0 0 0.35em rgba(0, 224, 255, 0.82),
+    0 0 0.8em rgba(61, 62, 255, 0.62);
+}
+
+.home-spacer{
+  background: #020522;
+}
+
+.home-sponsors__title{
+  color: rgba(103, 232, 255, 0.94);
+  text-shadow: 0 0 0.55em rgba(29, 164, 255, 0.48);
+}
+
+.home-editorial{
+  background: linear-gradient(180deg, rgba(2, 5, 34, 0), rgba(3, 9, 54, 0.72));
+}
+
+.home-editorial::before{
+  opacity: 0.52;
+  background:
+    radial-gradient(700px 420px at 20% 40%, rgba(40, 91, 255, 0.38), transparent 60%),
+    radial-gradient(520px 320px at 75% 30%, rgba(0, 218, 255, 0.25), transparent 60%),
+    radial-gradient(580px 360px at 80% 75%, rgba(95, 38, 255, 0.28), transparent 62%);
+}
+
+.home-editorial__eyebrow{
+  color: rgba(84, 229, 255, 0.78);
+}
+
+.home-editorial__title{
+  color: rgba(247, 250, 255, 0.98);
+  text-shadow:
+    0 0 0.55em rgba(42, 77, 255, 0.3),
+    0 8px 24px rgba(0, 2, 28, 0.68);
+}
+
+.home-editorial__lead{
+  color: rgba(210, 225, 255, 0.9);
+  text-shadow: 0 10px 24px rgba(0, 2, 30, 0.48);
+}
+
+@media (max-width: 1024px){
+  .mc-title{
+    color: rgba(241, 247, 255, 0.95);
+    text-shadow:
+      0 0 0.3em rgba(55, 103, 255, 0.72),
+      0 2px 10px rgba(0, 2, 30, 0.72);
+  }
+
+  .mc-row{
+    background: rgba(2, 7, 48, 0.72);
+    border-color: rgba(58, 223, 255, 0.32);
+    box-shadow:
+      0 0 1.4em rgba(28, 67, 255, 0.18),
+      0 18px 40px rgba(0, 2, 28, 0.48),
+      inset 0 0 0 1px rgba(91, 113, 255, 0.14);
+  }
+
+  .mc-num,
+  .mc-label,
+  .mc-sep{
+    color: #4eeaff;
+    text-shadow:
+      0 0 0.3em rgba(0, 225, 255, 0.78),
+      0 2px 12px rgba(0, 2, 32, 0.72);
+  }
+
+  .mc-cta{
+    color: #ffffff;
+    background: linear-gradient(180deg, #5947ff, #2822ba);
+    border-color: #41e9ff;
+    box-shadow:
+      0 0 0.65em rgba(54, 225, 255, 0.72),
+      0 0 1.25em rgba(92, 42, 255, 0.5),
+      0 6px 0 #090747,
+      0 14px 28px rgba(0, 2, 30, 0.55);
+  }
+
+  .mc-cta:hover{
+    box-shadow:
+      0 0 0.8em rgba(54, 225, 255, 0.9),
+      0 0 1.5em rgba(92, 42, 255, 0.62),
+      0 7px 0 #090747,
+      0 18px 34px rgba(0, 2, 30, 0.65);
+  }
+
+  .mc-cta:active{
+    box-shadow:
+      0 0 0.48em rgba(54, 225, 255, 0.68),
+      0 3px 0 #090747,
+      0 10px 20px rgba(0, 2, 30, 0.55);
+  }
+}
+
+
+.home{
+  background-color: #03071d;
+}
+
+.home-hero{
+  background:
+    radial-gradient(
+      circle at 50% 58%,
+      rgba(34, 82, 180, 0.24),
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at 50% 82%,
+      rgba(18, 125, 170, 0.10),
+      transparent 36%
+    ),
+    linear-gradient(
+      180deg,
+      #02051a 0%,
+      #08143c 52%,
+      #0a3e85 100%
+    );
+}
+
+
+
+.text h1,
+.text .title-main,
+.text .title-year{
+  color: #f7f9ff;
+  opacity: 1;
+
+  text-shadow:
+    0 0.035em 0 #d6dff7,
+    0 0.085em 0 #5267c9,
+    0 0.145em 0 #1d2e85,
+    0 0.205em 0 rgba(5, 10, 43, 0.92),
+    0 0 0.18em rgba(55, 89, 200, 0.26);
+}
+
+
+
+.text h2{
+  color: #8ed9e8;
+  opacity: 0.9;
+
+  text-shadow:
+    0 0.08em 0 rgba(29, 89, 125, 0.7),
+    0 0 0.28em rgba(46, 154, 190, 0.28);
+}
+
+::selection{
+  color: #ffffff;
+  background-color: rgba(48, 73, 170, 0.78);
+}
+
+
+
+.vignette{
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(0, 5, 30, 0) 46%,
+      rgba(0, 2, 20, 0.72) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(0, 2, 18, 0.2),
+      transparent 40%,
+      rgba(0, 3, 24, 0.2)
+    );
+}
+
+
+
+.board-eyebrow{
+  color: #eef3ff;
+
+  text-shadow:
+    0 0.12em 0.3em rgba(4, 11, 42, 0.8),
+    0 0 0.18em rgba(70, 101, 180, 0.28);
+}
+
+
+
+.cd-num,
+.cd-label,
+.cd-sep{
+  color: #75d7e8;
+
+  text-shadow:
+    0 0.1em 0 rgba(12, 62, 88, 0.8),
+    0 0 0.22em rgba(49, 170, 196, 0.25);
+}
+
+
+
+.board-cta{
+  color: #ffffff;
+
+  background:
+    linear-gradient(
+      180deg,
+      #5367d8 0%,
+      #293b9d 55%,
+      #1b286f 100%
+    );
+
+  border-color: rgba(106, 207, 225, 0.72);
+
+  box-shadow:
+    0 0 0 2px rgba(6, 12, 51, 0.65) inset,
+    0 5px 0 #101841,
+    0 12px 22px rgba(0, 2, 25, 0.42),
+    0 0 0.45em rgba(66, 184, 207, 0.22);
+}
+
+.board-cta:hover{
+  filter: brightness(1.09);
+
+  box-shadow:
+    0 0 0 2px rgba(6, 12, 51, 0.65) inset,
+    0 6px 0 #101841,
+    0 16px 26px rgba(0, 2, 25, 0.5),
+    0 0 0.6em rgba(66, 184, 207, 0.32);
+}
+
+.board-cta:active{
+  filter: brightness(1.01);
+
+  box-shadow:
+    0 0 0 2px rgba(6, 12, 51, 0.65) inset,
+    0 3px 0 #101841,
+    0 9px 16px rgba(0, 2, 25, 0.42);
+}
+
+
+
+.hero-meta{
+  color: rgba(134, 211, 226, 0.88);
+
+  text-shadow:
+    0 0.15em 0.55em rgba(0, 2, 25, 0.85),
+    0 0 0.25em rgba(37, 132, 163, 0.24);
+}
+
+
+.shootingStar{
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      rgba(169, 225, 235, 0.58),
+      transparent
+    );
+
+  box-shadow: 0 0 0.35em rgba(88, 172, 200, 0.28);
+}
+
+.shootingStar::after{
+  background: #e2f6fa;
+
+  box-shadow:
+    0 0 0.4em rgba(134, 215, 228, 0.62),
+    0 0 0.8em rgba(69, 94, 185, 0.28);
+}
+
+
+
+.home-loader{
+  color: #8bd6e5;
+
+  text-shadow:
+    0 0 0.25em rgba(48, 153, 181, 0.34),
+    0 0.15em 0.6em rgba(0, 2, 27, 0.75);
+}
+
+
+
+.home-spacer{
+  background: #03071d;
+}
+
+.home-sponsors__title{
+  color: rgba(143, 213, 226, 0.9);
+  text-shadow: 0 0.15em 0.5em rgba(0, 3, 28, 0.7);
+}
+
+.home-editorial{
+  background:
+    linear-gradient(
+      180deg,
+      rgba(3, 7, 29, 0),
+      rgba(5, 13, 45, 0.76)
+    );
+}
+
+.home-editorial::before{
+  opacity: 0.32;
+
+  background:
+    radial-gradient(
+      700px 420px at 20% 40%,
+      rgba(38, 75, 176, 0.3),
+      transparent 60%
+    ),
+    radial-gradient(
+      520px 320px at 75% 30%,
+      rgba(24, 129, 160, 0.18),
+      transparent 60%
+    ),
+    radial-gradient(
+      580px 360px at 80% 75%,
+      rgba(63, 45, 148, 0.2),
+      transparent 62%
+    );
+}
+
+.home-editorial__eyebrow{
+  color: rgba(130, 204, 218, 0.78);
+}
+
+.home-editorial__title{
+  color: rgba(247, 249, 255, 0.98);
+
+  text-shadow:
+    0 0.12em 0.45em rgba(0, 3, 31, 0.82),
+    0 0 0.35em rgba(45, 75, 164, 0.16);
+}
+
+.home-editorial__lead{
+  color: rgba(211, 222, 242, 0.9);
+  text-shadow: 0 0.12em 0.5em rgba(0, 3, 29, 0.66);
+}
+
+/* Versión móvil */
+
+@media (max-width: 1024px){
+
+  .mc-title{
+    color: rgba(236, 242, 252, 0.94);
+
+    text-shadow:
+      0 0.12em 0.4em rgba(0, 3, 29, 0.78),
+      0 0 0.22em rgba(58, 99, 175, 0.22);
+  }
+
+  .mc-row{
+    background: rgba(5, 12, 43, 0.78);
+    border-color: rgba(93, 181, 200, 0.28);
+
+    box-shadow:
+      0 14px 34px rgba(0, 2, 25, 0.48),
+      inset 0 0 0 1px rgba(117, 145, 208, 0.1);
+  }
+
+  .mc-num,
+  .mc-label,
+  .mc-sep{
+    color: #78d2e2;
+
+    text-shadow:
+      0 0.1em 0 rgba(12, 56, 79, 0.8),
+      0 0 0.22em rgba(52, 164, 188, 0.24);
+  }
+
+  .mc-cta{
+    color: #ffffff;
+
+    background:
+      linear-gradient(
+        180deg,
+        #5368d6,
+        #26378f
+      );
+
+    border-color: rgba(105, 201, 219, 0.72);
+
+    box-shadow:
+      0 6px 0 #111945,
+      0 13px 25px rgba(0, 2, 27, 0.52),
+      0 0 0.45em rgba(61, 176, 198, 0.22);
+  }
+
+  .mc-cta:hover{
+    box-shadow:
+      0 7px 0 #111945,
+      0 17px 30px rgba(0, 2, 27, 0.58),
+      0 0 0.6em rgba(61, 176, 198, 0.32);
+  }
+
+  .mc-cta:active{
+    box-shadow:
+      0 3px 0 #111945,
+      0 9px 18px rgba(0, 2, 27, 0.48);
+  }
 }

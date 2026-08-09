@@ -55,14 +55,16 @@
     border-radius: inherit;
     pointer-events: none;
     opacity: 0;
-    background: linear-gradient(135deg, rgba(112, 45, 219, .35), rgba(255, 111, 177, .28));
+    /* Resplandor adaptado a tonos fríos/azules */
+    background: linear-gradient(135deg, rgba(16, 59, 144, .35), rgba(26, 143, 229, .28));
     transition: opacity .18s ease;
 }
 
 .locationMap__overlay:hover {
     transform: translateY(-2px);
     background: rgba(255, 255, 255, .88);
-    border-color: rgba(112, 45, 219, .22);
+    /* Borde en azul claro */
+    border-color: rgba(26, 143, 229, .22);
     box-shadow: 0 18px 44px rgba(16, 24, 40, .16);
 }
 

@@ -3,9 +3,11 @@
     padding: clamp(3.5rem, 6vw, 5.5rem) 1rem;
 
     background:
-        radial-gradient(900px 420px at 50% -10%, rgba(180, 120, 255, 0.14), transparent 60%),
-        radial-gradient(700px 320px at 10% 30%, rgba(255, 120, 180, 0.10), transparent 55%),
-        linear-gradient(to bottom, #140a1f, #0e0617);
+        /* Gradientes radiales en azul profundo y cian */
+        radial-gradient(900px 420px at 50% -10%, rgba(34, 82, 180, 0.14), transparent 60%),
+        radial-gradient(700px 320px at 10% 30%, rgba(20, 135, 169, 0.10), transparent 55%),
+        /* Fondo oscuro alineado con Packages.css */
+        linear-gradient(to bottom, #03071d, #020f21);
 
     color: rgba(255, 255, 255, 0.92);
 }
@@ -69,11 +71,13 @@
     padding: 1.35rem;
     overflow: hidden;
 
+    /* Tonos blanquecinos con un sutil tinte azulado */
     background: linear-gradient(180deg,
-            rgba(230, 226, 245, 0.88),
-            rgba(220, 214, 240, 0.84));
+            rgba(235, 240, 248, 0.88),
+            rgba(224, 232, 245, 0.84));
 
-    border: 1px solid rgba(124, 58, 237, 0.18);
+    /* Borde azul suave */
+    border: 1px solid rgba(26, 143, 229, 0.18);
 
     box-shadow:
         0 18px 40px rgba(0, 0, 0, 0.28),
@@ -84,7 +88,8 @@
     justify-content: center;
 
     transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
-    color: #1b0f2a;
+    /* Color de texto azul muy oscuro */
+    color: #0a1c38;
 
     height: 120px;
     box-sizing: border-box;
@@ -100,16 +105,18 @@
     filter: blur(18px);
     pointer-events: none;
     background:
-        radial-gradient(circle at 20% 0%, rgba(180, 120, 255, 0.35), transparent 55%),
-        radial-gradient(circle at 100% 60%, rgba(255, 111, 177, 0.22), transparent 55%);
+        /* Resplandores internos en azul y cian */
+        radial-gradient(circle at 20% 0%, rgba(26, 143, 229, 0.35), transparent 55%),
+        radial-gradient(circle at 100% 60%, rgba(20, 135, 169, 0.22), transparent 55%);
 }
 
 .sponsorCard:hover {
     transform: translateY(-4px);
-    border-color: rgba(124, 58, 237, 0.28);
+    /* Borde azul más marcado en hover */
+    border-color: rgba(26, 143, 229, 0.28);
     box-shadow:
         0 24px 55px rgba(0, 0, 0, 0.30),
-        inset 0 0 0 1px rgba(124, 58, 237, 0.10);
+        inset 0 0 0 1px rgba(26, 143, 229, 0.10);
 }
 
 .sponsorCard__logo {

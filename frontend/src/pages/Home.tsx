@@ -8,7 +8,7 @@ import { HOME_PARALLAX as IMAGES } from "../data/homeParallax.data";
 import { SPONSORS } from "../data/sponsors.data";
 import { EVENT_DATE } from "../config/event";
 
-import proxyDeerImg from "../assets/img/proxy_deer_5.png";
+import proxyDeerImg from "../assets/img/proxy_robot.webp";
 import bgMobile from "../assets/img/background_mobile.png";
 
 const useMediaQuery = (query: string) => {

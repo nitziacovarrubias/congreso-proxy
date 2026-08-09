@@ -1,65 +1,72 @@
-.faq{
-  --accent: #702ddb;
-  --ink: rgba(17,24,39,.92);
-  --muted: rgba(17,24,39,.65);
+.faq {
+  /* Acento cambiado a azul */
+  --accent: #1a8fe5;
+  --ink: rgba(17, 24, 39, .92);
+  --muted: rgba(17, 24, 39, .65);
 
   padding: 5.5rem clamp(1.25rem, 5vw, 5.5rem) 4.5rem;
-  background: linear-gradient(180deg, #fbfbfd 0%, #f6f7fb 60%, #eef1f6 100%);
+  /* Fondo con transición a tonos fríos/celestes en lugar de grises cálidos */
+  background: linear-gradient(180deg, #f7f9ff 0%, #edf2f9 60%, #e1ebf5 100%);
   color: var(--ink);
 }
 
-.faq__inner{
+.faq__inner {
   width: min(1250px, 100%);
   margin: 0 auto;
   padding: 3rem 0;
 }
 
-.faq__layout{
+.faq__layout {
   display: grid;
   grid-template-columns: 420px 1fr;
   gap: 3.5rem;
   align-items: start;
 }
 
-.faq__kicker{
+.faq__kicker {
   font-size: .85rem;
   font-weight: 800;
   letter-spacing: .14em;
   text-transform: uppercase;
-  color: rgba(17,24,39,.55);
+  color: rgba(17, 24, 39, .55);
   margin-bottom: 1rem;
 }
 
-.faq__mega{
+.faq__mega {
   margin: 0;
   font-size: clamp(3.2rem, 5vw, 4.3rem);
   letter-spacing: -0.04em;
   line-height: .95;
-  color: rgba(32,14,50,.95);
+  /* Título principal en azul muy oscuro */
+  color: #0a1c38;
 }
 
-.faq__subtitle{
+.faq__subtitle {
   margin: 1.2rem 0 0;
   max-width: 46ch;
   line-height: 1.6;
   color: var(--muted);
 }
 
-.faq__hint{
+.faq__hint {
   margin: 1.2rem 0 0;
-  color: rgba(17,24,39,.55);
+  color: rgba(17, 24, 39, .55);
   font-size: .98rem;
 }
 
-.faq__hint a{
-  color: rgba(112,45,219,.95);
+.faq__hint a {
+  /* Enlace en azul acento */
+  color: rgba(26, 143, 229, .95);
   text-decoration: none;
   font-weight: 800;
 }
-.faq__hint a:hover{ text-decoration: underline; }
 
-@media (max-width: 980px){
-  .faq__layout{
+.faq__hint a:hover { 
+  text-decoration: underline; 
+}
+
+@media (max-width: 980px) {
+  .faq__layout {
     grid-template-columns: 1fr;
     gap: 1.5rem;
   }

@@ -104,7 +104,7 @@ export default function GallerySection() {
     }, [activeIdx, items, total]);
 
     return (
-        <section id="galeria" className="gallery">
+        <section id="galeria" className="gallery custom-pattern">
             <div className="gallery__inner">
                 <header className="gallery__header">
                     <div className="gallery__kicker">Galería</div>

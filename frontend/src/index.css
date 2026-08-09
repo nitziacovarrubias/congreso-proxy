@@ -12,70 +12,152 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+html {
+  font-size: 110%;
+}
+
 body {
   font-family: var(--font-base);
+  color: #102d4b;
+  background-color: #ffffff;
 }
 
 h2 {
   font-size: clamp(2.4rem, 3.2vw, 3.4rem);
   font-weight: 700;
   letter-spacing: -0.03em;
-  color: rgba(17, 24, 39, .96);
+  color: rgba(16, 45, 75, 0.96);
 }
 
 section {
   padding: 5.5rem clamp(1.25rem, 5vw, 5.5rem) 4.5rem;
 }
 
-html {
-  font-size: 110%;
-}
+/* Acerca de */
 
 #acerca-de {
   background:
-    radial-gradient(1200px 520px at 12% 18%,
-      rgba(124, 58, 237, 0.06),
-      transparent 60%),
-    linear-gradient(180deg,
+    radial-gradient(
+      1200px 520px at 12% 18%,
+      rgba(37, 99, 168, 0.055),
+      transparent 60%
+    ),
+    linear-gradient(
+      180deg,
       #ffffff 0%,
       #ffffff 18%,
-      #faf7ff 55%,
-      #f4effc 100%);
+      #f8fbfe 55%,
+      #f1f6fc 100%
+    );
 }
+
+/* Galería */
 
 #galeria {
   background:
-    radial-gradient(900px 420px at 85% 18%, rgba(255, 111, 177, .06), transparent 62%),
-    linear-gradient(180deg, #ffffff 0%, #fbf8ff 58%, #f6f1fd 100%);
-  border-top: 1px solid rgba(124, 58, 237, 0.08);
+    /* Líneas diagonales azules sutiles */
+    repeating-linear-gradient(
+      45deg,
+      transparent 0,
+      transparent 31px,
+      rgba(26, 143, 229, 0.045) 31px,
+      rgba(26, 143, 229, 0.045) 32px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0,
+      transparent 31px,
+      rgba(26, 143, 229, 0.045) 31px,
+      rgba(26, 143, 229, 0.045) 32px
+    ),
+
+    /* Luz azul */
+    radial-gradient(
+      900px 420px at 85% 18%,
+      rgba(54, 137, 181, 0.055),
+      transparent 62%
+    ),
+
+    /* Fondo original */
+    linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #f8fbfe 58%,
+      #f1f6fc 100%
+    );
+
+  border-top: 1px solid rgba(37, 99, 168, 0.08);
 }
+
+/* Conferencistas */
 
 #conferencistas {
   background:
-    radial-gradient(1100px 520px at 50% -15%, rgba(168, 85, 247, .06), transparent 62%),
-    linear-gradient(180deg, #ffffff 0%, #fbfbff 55%, #f5f6ff 100%);
+    radial-gradient(
+      1100px 520px at 50% -15%,
+      rgba(52, 125, 178, 0.06),
+      transparent 62%
+    ),
+    linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #f9fbfe 55%,
+      #f2f7fc 100%
+    );
 }
 
-/* #agenda {
+/* Agenda */
+
+/*
+#agenda {
   background:
-    radial-gradient(1000px 520px at 18% 15%, rgba(124,58,237,0.06), transparent 62%),
-    linear-gradient(180deg, #ffffff 0%, #fbf8ff 58%, #f6f1fd 100%);
-} */
+    radial-gradient(
+      1000px 520px at 18% 15%,
+      rgba(37, 99, 168, 0.055),
+      transparent 62%
+    ),
+    linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #f8fbfe 58%,
+      #f1f6fc 100%
+    );
+}
+*/
+
+/* Ubicación */
 
 #ubicacion {
   background:
-    radial-gradient(980px 520px at 82% 18%, rgba(59,130,246,0.06), transparent 62%),
-    linear-gradient(180deg, #ffffff 0%, #f8fbff 58%, #f2f7ff 100%);
+    radial-gradient(
+      980px 520px at 82% 18%,
+      rgba(59, 130, 246, 0.06),
+      transparent 62%
+    ),
+    linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #f8fbff 58%,
+      #f1f6fc 100%
+    );
 }
+
+/* Preguntas frecuentes */
 
 #faq {
+  position: relative;
+
   background:
-    linear-gradient(180deg,
-      rgba(54,11,41,0.0) 0%,
+    radial-gradient(
+      900px 420px at 18% 50%,
+      rgba(37, 99, 168, 0.04),
+      transparent 65%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(241, 246, 252, 0) 0%,
       #ffffff 18%,
       #ffffff 82%,
-      rgba(54,11,41,0.0) 100%
+      rgba(241, 246, 252, 0) 100%
     );
-  position: relative;
 }
-
