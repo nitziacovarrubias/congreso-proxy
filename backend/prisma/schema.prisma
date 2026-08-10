@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -12,6 +6,317 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+// tablas
+
+enum AdminRole {
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum AcademicLevel {
+  HIGH_SCHOOL
+  UNIVERSITY
+  NOT_APPLICABLE
+}
+
+enum RegistrationStatus {
+  PENDING_CONTACT
+  PAYMENT_PENDING
+  PAYMENT_REVIEW
+  CONFIRMED
+  CANCELLED
+  REJECTED
+}
+
+enum RegistrationSource {
+  PUBLIC_FORM
+  ADMIN
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  OTHER
+}
+
+enum PaymentStatus {
+  PENDING
+  REPORTED
+  CONFIRMED
+  REJECTED
+  REFUNDED
+}
+
+enum BadgeStatus {
+  ACTIVE
+  REVOKED
+}
+
+enum AttendanceSessionStatus {
+  OPEN
+  CLOSED
+}
+
+enum AttendanceSource {
+  QR_CAMERA
+  MANUAL
+}
+
+enum DeliveryStatus {
+  LINK_READY
+  SENT
+  FAILED
+}
+
+enum ProtectedAction {
+  EDIT_REGISTRATION
+  CANCEL_REGISTRATION
+  DELETE_REGISTRATION
+  PAYMENT_OVERRIDE
+  REVOKE_BADGE
+  REGENERATE_BADGE
+}
+
+model Event {
+  id               String   @id @default(cuid())
+  name             String
+  edition          String
+  description      String?  @db.Text
+  startDate        DateTime
+  endDate          DateTime
+  location         String
+  timezone         String   @default("America/Hermosillo")
+  registrationOpen Boolean  @default(true)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  packages           Package[]
+  registrations      Registration[]
+  attendanceSessions AttendanceSession[]
+
+  @@index([isActive, startDate])
+}
+
+model Package {
+  id                  String   @id @default(cuid())
+  eventId             String
+  name                String
+  slug                String
+  description         String?  @db.Text
+  price               Decimal  @db.Decimal(10, 2)
+  currency            String   @default("MXN")
+  color               String
+  badgeBackgroundPath String
+  isActive            Boolean  @default(true)
+  displayOrder        Int      @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  registrations Registration[]
+
+  @@unique([eventId, slug])
+  @@index([eventId, isActive, displayOrder])
+}
+
+model Registration {
+  id                   String             @id @default(cuid())
+  folio                String             @unique
+  eventId              String
+  packageId            String
+  firstName            String
+  lastName             String
+  secondLastName       String?
+  email                String?
+  phone                String
+  isStudent            Boolean            @default(false)
+  academicLevel        AcademicLevel      @default(NOT_APPLICABLE)
+  isITHStudent         Boolean            @default(false)
+  controlNumber        String?
+  institutionName      String?
+  career               String?
+  semester             Int?
+  status               RegistrationStatus @default(PENDING_CONTACT)
+  source               RegistrationSource @default(PUBLIC_FORM)
+  packageNameSnapshot  String
+  packagePriceSnapshot Decimal            @db.Decimal(10, 2)
+  whatsappConsent      Boolean            @default(false)
+  privacyConsent       Boolean            @default(false)
+  notes                String?            @db.Text
+  submissionKey        String?            @unique
+  confirmedAt          DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  deletedAt            DateTime?
+
+  event              Event              @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  package            Package            @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  payments           Payment[]
+  badge              Badge?
+  attendanceRecords  AttendanceRecord[]
+  whatsappDeliveries WhatsAppDelivery[]
+
+  @@index([eventId, status, createdAt])
+  @@index([packageId, status])
+  @@index([email])
+  @@index([phone])
+  @@index([controlNumber])
+  @@index([deletedAt])
+}
+
+model Payment {
+  id                 String        @id @default(cuid())
+  registrationId     String
+  amount             Decimal       @db.Decimal(10, 2)
+  currency           String        @default("MXN")
+  method             PaymentMethod
+  status             PaymentStatus @default(PENDING)
+  reference          String?
+  notes              String?       @db.Text
+  confirmedByAdminId String?
+  confirmedAt        DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  registration     Registration @relation(fields: [registrationId], references: [id], onDelete: Restrict)
+  confirmedByAdmin AdminUser?   @relation("ConfirmedPayments", fields: [confirmedByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([registrationId, status, createdAt])
+  @@index([confirmedByAdminId])
+}
+
+model Badge {
+  id             String      @id @default(cuid())
+  registrationId String      @unique
+  qrToken        String      @unique
+  status         BadgeStatus @default(ACTIVE)
+  generatedAt    DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  registration      Registration       @relation(fields: [registrationId], references: [id], onDelete: Restrict)
+  attendanceRecords AttendanceRecord[]
+
+  @@index([status])
+}
+
+model AttendanceSession {
+  id               String                  @id @default(cuid())
+  eventId          String
+  name             String
+  description      String?                 @db.Text
+  status           AttendanceSessionStatus @default(OPEN)
+  startedAt        DateTime                @default(now())
+  endedAt          DateTime?
+  createdByAdminId String
+  closedByAdminId  String?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+
+  event          Event              @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  createdByAdmin AdminUser          @relation("CreatedAttendanceSessions", fields: [createdByAdminId], references: [id], onDelete: Restrict)
+  closedByAdmin  AdminUser?         @relation("ClosedAttendanceSessions", fields: [closedByAdminId], references: [id], onDelete: SetNull)
+  records        AttendanceRecord[]
+
+  @@index([eventId, status, startedAt])
+  @@index([createdByAdminId])
+  @@index([closedByAdminId])
+}
+
+model AttendanceRecord {
+  id                  String           @id @default(cuid())
+  attendanceSessionId String
+  registrationId      String
+  badgeId             String
+  scannedAt           DateTime         @default(now())
+  scannedByAdminId    String?
+  source              AttendanceSource @default(QR_CAMERA)
+  createdAt           DateTime         @default(now())
+
+  attendanceSession AttendanceSession @relation(fields: [attendanceSessionId], references: [id], onDelete: Restrict)
+  registration      Registration      @relation(fields: [registrationId], references: [id], onDelete: Restrict)
+  badge             Badge             @relation(fields: [badgeId], references: [id], onDelete: Restrict)
+  scannedByAdmin    AdminUser?        @relation("ScannedAttendanceRecords", fields: [scannedByAdminId], references: [id], onDelete: SetNull)
+
+  @@unique([attendanceSessionId, registrationId])
+  @@index([registrationId, scannedAt])
+  @@index([badgeId])
+  @@index([scannedByAdminId])
+}
+
+model AdminUser {
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  passwordHash        String
+  pinHash             String
+  role                AdminRole @default(ADMIN)
+  isActive            Boolean   @default(true)
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
+  lastLoginAt         DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  confirmedPayments         Payment[]             @relation("ConfirmedPayments")
+  createdAttendanceSessions AttendanceSession[]   @relation("CreatedAttendanceSessions")
+  closedAttendanceSessions  AttendanceSession[]   @relation("ClosedAttendanceSessions")
+  scannedAttendanceRecords  AttendanceRecord[]    @relation("ScannedAttendanceRecords")
+  auditLogs                 AuditLog[]
+  actionAuthorizations      ActionAuthorization[]
+
+  @@index([isActive])
+}
+
+model ActionAuthorization {
+  id         String          @id @default(cuid())
+  adminId    String
+  tokenHash  String          @unique
+  action     ProtectedAction
+  resourceId String
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime        @default(now())
+
+  admin AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId, action, resourceId, expiresAt])
+  @@index([expiresAt, usedAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  adminId    String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  admin AdminUser? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([adminId, createdAt])
+  @@index([entityType, entityId, createdAt])
+  @@index([action, createdAt])
+}
+
+model WhatsAppDelivery {
+  id             String         @id @default(cuid())
+  registrationId String
+  status         DeliveryStatus
+  providerMode   String
+  providerRef    String?
+  errorCode      String?
+  attemptedAt    DateTime       @default(now())
+  createdAt      DateTime       @default(now())
+
+  registration Registration @relation(fields: [registrationId], references: [id], onDelete: Restrict)
+
+  @@index([registrationId, attemptedAt])
+  @@index([status, attemptedAt])
+}
+
 
 enum Role {
   ADMIN
@@ -36,8 +341,8 @@ enum SessionType {
 }
 
 enum Career {
-  ING_SISTEMAS_COMPUTACIONALES // principal
-  ING_INFORMATICA //principal
+  ING_SISTEMAS_COMPUTACIONALES
+  ING_INFORMATICA
   ING_AERONAUTICA
   ING_BIOMEDICA
   ING_ELECTRICA
@@ -63,39 +368,31 @@ model User {
 }
 
 model Participant {
-  id       Int     @id @default(autoincrement())
-  fullName String
-  email    String  @unique
-  phone    String?
-
-  type ParticipantType @default(GENERAL)
-
-  // Solo si es ITH_STUDENT
-  controlNumber String? @unique
+  id            Int             @id @default(autoincrement())
+  fullName      String
+  email         String          @unique
+  phone         String?
+  type          ParticipantType @default(GENERAL)
+  controlNumber String?         @unique
   semester      Int?
-  career        Career? @default(ING_SISTEMAS_COMPUTACIONALES)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  ticket Ticket?
+  career        Career?         @default(ING_SISTEMAS_COMPUTACIONALES)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  ticket        Ticket?
 }
 
 model Ticket {
-  id            Int         @id @default(autoincrement())
-  participantId Int         @unique
-  participant   Participant @relation(fields: [participantId], references: [id])
-
-  folio    String  @unique
-  qrToken  String  @unique
-  isActive Boolean @default(true)
-
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
-  package   PackageTier @default(MEGABYTE)
-
-  attendance Attendance[]
-  checkIn    CheckIn?
+  id            Int          @id @default(autoincrement())
+  participantId Int          @unique
+  participant   Participant  @relation(fields: [participantId], references: [id])
+  folio         String       @unique
+  qrToken       String       @unique
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  package       PackageTier  @default(MEGABYTE)
+  attendance    Attendance[]
+  checkIn       CheckIn?
 }
 
 model Session {
@@ -116,8 +413,7 @@ model SessionAccess {
   id        Int         @id @default(autoincrement())
   sessionId Int
   package   PackageTier
-
-  session Session @relation(fields: [sessionId], references: [id])
+  session   Session     @relation(fields: [sessionId], references: [id])
 
   @@unique([sessionId, package])
 }
@@ -127,22 +423,19 @@ model CheckIn {
   ticketId  Int      @unique
   staffId   Int?
   scannedAt DateTime @default(now())
-
-  ticket Ticket @relation(fields: [ticketId], references: [id])
-  staff  User?  @relation(fields: [staffId], references: [id], name: "StaffCheckIns")
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+  staff     User?    @relation(fields: [staffId], references: [id], name: "StaffCheckIns")
 }
 
 model Attendance {
-  id        Int  @id @default(autoincrement())
+  id        Int      @id @default(autoincrement())
   ticketId  Int
   sessionId Int
   staffId   Int?
-
-  ticket  Ticket  @relation(fields: [ticketId], references: [id])
-  session Session @relation(fields: [sessionId], references: [id])
-  staff   User?   @relation(fields: [staffId], references: [id], name: "StaffScans")
-
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+  session   Session  @relation(fields: [sessionId], references: [id])
+  staff     User?    @relation(fields: [staffId], references: [id], name: "StaffScans")
   scannedAt DateTime @default(now())
 
-  @@unique([ticketId, sessionId]) // evita duplicados por sesión
+  @@unique([ticketId, sessionId])
 }
