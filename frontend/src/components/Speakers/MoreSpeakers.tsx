@@ -1,69 +1,57 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import "./MoreSpeakers.css";
-
+import { FaLinkedin } from "react-icons/fa6";
 type MoreSpeaker = {
     name: string; 
     role: string;
     company: string;
-    img: string;
-    link?: string;
+    initials: string;
 };
 
-type Props = {
-    onSelect?: (index: number) => void;
-};
-
-export default function MoreSpeakers({ onSelect }: Props) {
+export default function MoreSpeakers() {
     const moreSpeakers = useMemo<MoreSpeaker[]>(
         () => [
             {
                 name: "Loida Yahuaca",
                 role: "Storytelling Disruptivo",
                 company: "",
-                img: "",
-                link: "#",
+                initials: "LY",
             },
             {
                 name: "Alejandro Rivera",
                 role: "Storytelling Disruptivo",
                 company: "",
-                img: "",
-                link: "#",
+                initials: "AR",
             },
             {
                 name: "Tadeo Zamora",
                 role: "ReactJS",
                 company: "",
-                img: "",
-                link: "#",
+                initials: "TZ",
             },
             {
                 name: "Luis Altobeli",
                 role: "Sistemas Distribuidos AWS",
                 company: "",
-                img: "",
-                link: "#",
+                initials: "LA",
             },
             {
                 name: "Julio Waissman",
                 role: "Keras y Redes Neuronales",
                 company: "",
-                img: "",
-                link: "#",
+                initials: "JW",
             },
             {
                 name: "Mauricio Velázquez",
                 role: "Arquitectura de Decisiones",
                 company: "",
-                img: "",
-                link: "#",
+                initials: "MV",
             },
             {
                 name: "Eduardo Díaz Almada",
                 role: "Panel de egresados",
                 company: "",
-                img: "",
-                link: "#",
+                initials: "ED",
             },
         ],
         []
@@ -86,15 +74,9 @@ export default function MoreSpeakers({ onSelect }: Props) {
 
                     return (
                         <li key={`${sp.name}-${i}`} className="moreSpeakers__row">
-                            <button
-                                type="button"
-                                className="moreSpeakers__rowBtn"
-                                onClick={() => onSelect?.(i)}
-                            >
+                            <div className="moreSpeakers__rowBtn">
                                 <div className="moreSpeakers__left">
-                                    <span className="moreSpeakers__thumb" aria-hidden="true">
-                                        <img src={sp.img} alt="" loading="lazy" />
-                                    </span>
+                                    <span className="moreSpeakers__thumb" aria-hidden="true">{sp.initials}</span>
 
                                     <span className="moreSpeakers__name">
                                         <span className="moreSpeakers__first">{first}</span>{" "}
@@ -110,14 +92,15 @@ export default function MoreSpeakers({ onSelect }: Props) {
 
                                     <a
                                         className="moreSpeakers__in"
-                                        href={sp.link ?? "#"}
+                                        href={sp.link ?? "https://www.linkedin.com/in/..."}
                                         onClick={(e) => e.stopPropagation()}
                                         aria-label={`LinkedIn de ${sp.name}`}
+                                        target="_blank"
                                     >
-                                        in
+                                        <FaLinkedin />
                                     </a>
                                 </div>
-                            </button>
+                            </div>
                         </li>
                     );
                 })}

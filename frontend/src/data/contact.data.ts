@@ -1,6 +1,5 @@
 import type { IconType } from "react-icons";
-import { SiInstagram, SiFacebook, SiTiktok } from "react-icons/si";
-import { FaXTwitter } from "react-icons/fa6";
+import { SiInstagram, SiFacebook } from "react-icons/si";
 import { HiOutlineMail, HiOutlineLocationMarker } from "react-icons/hi";
 import { BsWhatsapp } from "react-icons/bs";
 
@@ -62,7 +61,7 @@ export const contactFooterData: ContactFooterData = {
         name: "CONGRESO PROXY",
         description: "Información oficial de la edición actual y canales de contacto.",
         ctaLabel: "Registrarse",
-        ctaHref: "#registro",
+        ctaHref: "/registro",
     },
 
     contactTitle: "Contacto",
@@ -79,7 +78,7 @@ export const contactFooterData: ContactFooterData = {
         {
             icon: BsWhatsapp,
             label: "+52 662 414 8395",
-            href: "",
+            href: "https://wa.me/526624148395",
             external: true,
         },
     ],
@@ -94,9 +93,9 @@ export const contactFooterData: ContactFooterData = {
 
     termsTitle: "Términos",
     terms: [
-        { label: "Términos y condiciones", href: "#" },
-        { label: "Privacidad", href: "#" },
-        { label: "Política de reembolsos", href: "#" },
+        { label: "Términos y condiciones", href: "/legal#terminos" },
+        { label: "Privacidad", href: "/legal#privacidad" },
+        { label: "Política de reembolsos", href: "/legal#reembolsos" },
     ],
 
     bottomLeft: "© 2026 PROXY",

@@ -1,7 +1,7 @@
-import React, { useMemo, useRef, useState, useEffect } from "react";
+import React, { useCallback, useMemo, useRef, useState, useEffect } from "react";
 import "../components/Speakers/Speakers.css";
 import MoreSpeakers from "../components/Speakers/MoreSpeakers";
-
+import { FaLinkedin } from "react-icons/fa6";
 import kurtImg from "../assets/speakers/kurt.jpeg";
 import manuelImg from "../assets/speakers/manuel.jpeg";
 import yilenImg from '../assets/speakers/yilen.jpeg';
@@ -15,16 +15,13 @@ type Speaker = {
 };
 
 export default function SpeakersSection() {
-    const wik = (fileName: string, width = 900) =>
-        `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(fileName)}?width=${width}`;
-
-    
     const avatarPlaceholder = (name: string) =>
         `data:image/svg+xml;utf8,${encodeURIComponent(`
             <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
             <rect width="600" height="600" fill="#f1f6fc"/>
             <circle cx="300" cy="220" r="92" fill="#c9ddec"/>
             <rect x="140" y="340" width="320" height="150" rx="75" fill="#c9ddec"/>
+            <text x="300" y="245" text-anchor="middle" font-family="Arial" font-size="64" font-weight="700" fill="#2563a8">${name.charAt(0)}</text>
             </svg>
         `)}`;
 
@@ -35,77 +32,28 @@ export default function SpeakersSection() {
                 role: "",
                 company: "Conferencista",
                 img: kurtImg,
-                link: "#",
+                link: "https://www.linkedin.com/in/...",
             },
-            // {
-            //     name: "Loida Yahuaca",
-            //     role: "Tallerista",
-            //     company: "Storytelling Disruptivo",
-            //     img: avatarPlaceholder("Loida Yahuaca"),
-            //     link: "#",
-            // },
-            // {
-            //     name: "Alejandro Rivera",
-            //     role: "Tallerista",
-            //     company: "Storytelling Disruptivo",
-            //     img: avatarPlaceholder("Alejandro Rivera"),
-            //     link: "#",
-            // },
-            // {
-            //     name: "Tadeo Zamora",
-            //     role: "Tallerista",
-            //     company: "ReactJS",
-            //     img: avatarPlaceholder("Tadeo Zamora"),
-            //     link: "#",
-            // },
-            // {
-            //     name: "Luis Altobeli",
-            //     role: "Tallerista",
-            //     company: "Sistemas Distribuidos AWS",
-            //     img: avatarPlaceholder("Luis Altobeli"),
-            //     link: "#",
-            // },
-            // {
-            //     name: "Julio Waissman",
-            //     role: "Tallerista",
-            //     company: "Keras y Redes Neuronales",
-            //     img: avatarPlaceholder("Julio Waissman"),
-            //     link: "#",
-            // },
-            // {
-            //     name: "Mauricio Velázquez",
-            //     role: "Tallerista",
-            //     company: "Arquitectura de Decisiones",
-            //     img: avatarPlaceholder("Mauricio Velázquez"),
-            //     link: "#",
-            // },
-            // {
-            //     name: "Eduardo Díaz Almada",
-            //     role: "Panelista",
-            //     company: "Panel de egresados",
-            //     img: avatarPlaceholder("Eduardo Díaz Almada"),
-            //     link: "#",
-            // },
             {
                 name: "Manuel Correa Martínez",
                 role: "",
                 company: "Conferencista",
                 img: manuelImg,
-                link: "#",
+                link: "https://www.linkedin.com/in/...",
             },
             {
                 name: "Yilen Gómez Maqueo",
                 role: "",
                 company: "Conferencista",
                 img: yilenImg,
-                link: "#",
+                link: "https://www.linkedin.com/in/...",
             },
             {
                 name: "Fernanda Ochoa",
                 role: "",
                 company: "Conferencista",
                 img: avatarPlaceholder("Fernanda Ochoa"),
-                link: "#",
+                link: "https://www.linkedin.com/in/...",
             },
         ],
         []
@@ -117,7 +65,10 @@ export default function SpeakersSection() {
 
     const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 
-    const go = (idx) => setActive(clamp(idx, 0, speakers.length - 1));
+    const go = useCallback(
+        (idx: number) => setActive(clamp(idx, 0, speakers.length - 1)),
+        [speakers.length],
+    );
 
     useEffect(() => {
         const onKey = (e) => {
@@ -126,7 +77,7 @@ export default function SpeakersSection() {
         };
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
-    }, [active]);
+    }, [active, go]);
 
     return (
         <section id="conferencistas" className="speakers">
@@ -204,9 +155,18 @@ export default function SpeakersSection() {
                                         <div className="speakerCard__role">{sp.role}</div>
                                     </div>
 
-                                    <a className="speakerCard__link" href={sp.link} onClick={(e) => e.stopPropagation()}>
-                                        in
-                                    </a>
+                                    {sp.link && (
+                                        <a
+                                            className="speakerCard__linkedin"
+                                            href={sp.link}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            onClick={(e) => e.stopPropagation()}
+                                            aria-label={`LinkedIn de ${sp.name}`}
+                                        >
+                                            <FaLinkedin />
+                                        </a>
+                                    )}
                                 </div>
                             </article>
 

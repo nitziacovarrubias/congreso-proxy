@@ -70,6 +70,9 @@
   opacity: 0;
   transform: translateX(-16px);
 
+  text-align: center;
+  line-height: 44px;
+
   transition:
     transform 0.22s ease,
     opacity 0.22s ease;
@@ -171,35 +174,22 @@
 }
 
 .moreSpeakers__in {
-  width: 36px;
-  height: 36px;
-
-  display: grid;
-  place-items: center;
-
-  border-radius: 999px;
+  display: inline-flex;
+  color: #6b7280;
   text-decoration: none;
-  font-weight: 800;
+  transition: color .2s ease, transform .2s ease;
+  margin-right: 2rem;
+}
 
-  color: #216da8;
-  background: #ffffff;
-  border: 1px solid rgba(33, 109, 168, 0.16);
-  box-shadow: 0 10px 22px rgba(16, 54, 89, 0.1);
-
-  transition:
-    transform 0.18s ease,
-    color 0.18s ease,
-    background 0.18s ease,
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
+.moreSpeakers__in svg {
+  width: 20px;
+  height: 20px;
 }
 
 .moreSpeakers__in:hover {
-  color: #174e80;
-  background: rgba(33, 109, 168, 0.09);
-  border-color: rgba(33, 109, 168, 0.24);
+  color: #0A66C2;
+  transform: translateY(-1px);
 }
-
 .moreSpeakers__rowBtn:hover .moreSpeakers__in {
   transform: translateY(-1px);
   box-shadow: 0 16px 32px rgba(16, 54, 89, 0.15);

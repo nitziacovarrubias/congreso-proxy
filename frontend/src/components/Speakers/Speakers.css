@@ -253,6 +253,27 @@
   border-top: 1px solid rgba(16,24,40,.06);
 }
 
+.speakerCard__linkedin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #6b7280;
+  text-decoration: none;
+
+  transition: color .2s ease, transform .2s ease;
+}
+
+.speakerCard__linkedin svg {
+  width: 20px;
+  height: 20px;
+}
+
+.speakerCard__linkedin:hover {
+  color: #0A66C2;
+  transform: translateY(-1px);
+}
+
 .speakerCard__company {
   font-size: 0.92rem;
   font-weight: 900;

@@ -130,7 +130,10 @@
   animation-play-state: paused;
 
   opacity: var(--overlay-opacity, 1);
-  background-image: url(/img/video-reveal-wave.png);
+  background:
+    radial-gradient(circle at 18% 20%, rgba(86, 220, 255, 0.62), transparent 34%),
+    radial-gradient(circle at 78% 68%, rgba(79, 70, 229, 0.5), transparent 42%),
+    linear-gradient(135deg, #08264b, #07142d 58%, #173f71);
   background-attachment: fixed;
   background-size: cover;
   background-position: center;

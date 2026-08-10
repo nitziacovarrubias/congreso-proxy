@@ -4,7 +4,7 @@ import "./LegalPage.css";
 export default function LegalPage() {
     return (
         <main className="legalPage">
-            <header><Link to="/">← Volver al Congreso PROXY</Link><img src="/logo.png" alt="PROXY" /></header>
+            <header><Link to="/">← Volver</Link><img src="/logo.png" alt="PROXY" /></header>
             <article>
                 <p className="legalPage__eyebrow">INFORMACIÓN LEGAL</p>
                 <h1>Aviso y condiciones de registro</h1>

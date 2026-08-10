@@ -1,4 +1,6 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
+import type { Package } from "../../data/packages.data";
 
 const CheckIcon = () => (
     <svg className="pkg__check" viewBox="0 0 20 20" aria-hidden="true">
@@ -6,7 +8,8 @@ const CheckIcon = () => (
     </svg>
 );
 
-export default function PackageCard({ pkg }) {
+export default function PackageCard({ pkg }: { pkg: Package }) {
+    const navigate = useNavigate();
     const className = [
         "pkg",
         pkg.featured ? "pkg--featured" : "",
@@ -70,7 +73,7 @@ export default function PackageCard({ pkg }) {
                 })}
             </ul>
 
-            <button className="pkg__cta" type="button">
+            <button className="pkg__cta" type="button" onClick={() => navigate(`/registro?package=${pkg.accent}`)}>
                 {pkg.cta}
             </button>
 

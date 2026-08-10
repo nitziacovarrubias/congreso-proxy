@@ -20,7 +20,12 @@ body {
   font-family: var(--font-base);
   color: #102d4b;
   background-color: #ffffff;
+  margin: 0;
 }
+
+*, *::before, *::after { box-sizing: border-box; }
+button, input, select, textarea { font: inherit; }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 h2 {
   font-size: clamp(2.4rem, 3.2vw, 3.4rem);

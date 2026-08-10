@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import './SponsorsMarquee.css';
 
 type Sponsor = {
@@ -15,7 +16,7 @@ export default function SponsorsMarquee({ sponsors, speedSeconds = 28 }: Props) 
     const track = [...sponsors, ...sponsors];
 
     return (
-        <div className="marquee" style={{ ['--speed' as any]: `${speedSeconds}s` }}>
+        <div className="marquee" style={{ '--speed': `${speedSeconds}s` } as CSSProperties}>
             <div className="marquee__fade marquee__fade--left" />
             <div className="marquee__fade marquee__fade--right" />
 
