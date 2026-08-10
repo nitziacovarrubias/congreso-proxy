@@ -1,0 +1,66 @@
+.legalPage {
+    min-height: 100vh;
+    background: #f4f8fc;
+    color: #173854;
+    padding-bottom: 70px
+}
+
+.legalPage header {
+    height: 72px;
+    padding: 0 clamp(20px, 6vw, 80px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border-bottom: 1px solid #dce7f0
+}
+
+.legalPage header a {
+    color: #1c6095;
+    text-decoration: none;
+    font-weight: 800
+}
+
+.legalPage header img {
+    width: 52px;
+    height: 52px;
+    object-fit: contain
+}
+
+.legalPage article {
+    width: min(760px, calc(100% - 36px));
+    margin: 56px auto;
+    background: #fff;
+    border: 1px solid #dbe6ef;
+    border-radius: 24px;
+    padding: clamp(26px, 6vw, 58px);
+    box-shadow: 0 24px 70px rgba(24, 66, 103, .09)
+}
+
+.legalPage__eyebrow {
+    font-size: .72rem;
+    font-weight: 950;
+    letter-spacing: .2em;
+    color: #2575ac
+}
+
+.legalPage h1 {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    letter-spacing: -.04em;
+    color: #0c3150
+}
+
+.legalPage section {
+    padding: 25px 0;
+    border-top: 1px solid #e2eaf1
+}
+
+.legalPage h2 {
+    font-size: 1.35rem;
+    color: #154e7a
+}
+
+.legalPage p {
+    line-height: 1.75;
+    color: #526d82
+}

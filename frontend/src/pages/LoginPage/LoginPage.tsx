@@ -1,110 +1,56 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { HiArrowRight, HiLockClosed, HiOutlineMail, HiShieldCheck } from "react-icons/hi";
+import { useAuth } from "../../context/AuthContext";
+import { ApiError } from "../../lib/apiClient";
 import "./LoginPage.css";
-import { setAuth } from "../../lib/auth";
-
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
-const LOGO_SRC = "/logo.png";
 
 export default function LoginPage() {
-    const nav = useNavigate();
+    const navigate = useNavigate();
+    const location = useLocation() as { state?: { from?: string } };
+    const { login } = useAuth();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [submitting, setSubmitting] = useState(false);
-    const [err, setErr] = useState<string | null>(null);
-    const [roleMsg, setRoleMsg] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
 
-    const onSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setErr(null);
-        setRoleMsg(null);
+    const submit = async (event: React.FormEvent) => {
+        event.preventDefault();
         setSubmitting(true);
-
+        setError(null);
         try {
-            const res = await fetch(`${API_URL}/auth/login`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
-            });
-
-            if (!res.ok) {
-                let msg = "No se pudo iniciar sesión";
-                try {
-                    const data = await res.json();
-                    msg = data?.message || msg;
-                } catch { }
-                throw new Error(msg);
-            }
-
-            const data = await res.json(); // { token, user: { id,email,role } }
-            setAuth(data.token, data.user);
-
-            const r = data.user.role === "ADMIN" ? "ADMIN" : "STAFF";
-            setRoleMsg(`Iniciaste como ${r}`);
-
-            nav(r === "ADMIN" ? "/admin" : "/staff", { replace: true });
-        } catch (e: any) {
-            setErr(e?.message || "Error al iniciar sesión");
+            await login(email.trim().toLowerCase(), password);
+            navigate(location.state?.from || "/admin", { replace: true });
+        } catch (reason) {
+            setError(reason instanceof ApiError ? reason.message : "No se pudo iniciar sesión.");
         } finally {
             setSubmitting(false);
         }
     };
 
     return (
-        <div className="portalShell">
-            <div className="portalCard">
+        <main className="portalShell">
+            <Link className="portalBack" to="/">← Volver a la landing</Link>
+            <section className="portalCard">
                 <div className="portalLeft">
-                    <div className="portalBrand">
-                        <img className="portalLogo" src={LOGO_SRC} alt="Proxy" />
-                        <div>
-                            <div className="portalTitle">PROXY 2026</div>
-                            <div className="portalSub">Portal de Admin / Staff</div>
-                        </div>
-                    </div>
-
-                    <div style={{ marginTop: 18, color: "rgba(255,255,255,.75)", fontSize: 14, lineHeight: 1.5 }}>
-                        Inicia sesión para crear participantes, generar gafetes y registrar accesos/asistencias.
-                    </div>
-
-                    {roleMsg && <div className="alert" style={{ marginTop: 14 }}>{roleMsg}</div>}
+                    <div className="portalBrand"><img className="portalLogo" src="/logo.png" alt="PROXY" /><div><div className="portalTitle">PROXY 2026</div><div className="portalSub">Operación del congreso</div></div></div>
+                    <div className="portalHeroIcon"><HiShieldCheck /></div>
+                    <h1>Panel administrativo</h1>
+                    <p>Registros, pagos, carnets y asistencias en un solo lugar.</p>
+                    <div className="portalSecurity"><HiLockClosed /><span>Sesión protegida mediante cookie segura y verificación CSRF.</span></div>
                 </div>
-
                 <div className="portalRight">
-                    <h3 className="h">Iniciar sesión</h3>
-                    <p className="p">El sistema detecta automáticamente si eres ADMIN o STAFF.</p>
-
-                    <form onSubmit={onSubmit}>
-                        <div className="field">
-                            <div className="label">Correo</div>
-                            <input
-                                className="input"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                placeholder="admin@proxy.com"
-                                autoComplete="email"
-                            />
-                        </div>
-
-                        <div className="field">
-                            <div className="label">Contraseña</div>
-                            <input
-                                className="input"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                placeholder="••••••••"
-                                type="password"
-                                autoComplete="current-password"
-                            />
-                        </div>
-
-                        <button className="btn" disabled={submitting}>
-                            {submitting ? "Ingresando..." : "Entrar"}
-                        </button>
-
-                        {err && <div className="alert">{err}</div>}
+                    <p className="portalEyebrow">ACCESO INTERNO</p>
+                    <h2>Iniciar sesión</h2>
+                    <p className="portalDescription">Usa las credenciales configuradas por el equipo organizador.</p>
+                    <form onSubmit={submit}>
+                        <label className="field"><span className="label"><HiOutlineMail /> Correo</span><input className="input" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="admin@proxy.com" type="email" autoComplete="email" required /></label>
+                        <label className="field"><span className="label"><HiLockClosed /> Contraseña</span><input className="input" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="••••••••••" type="password" autoComplete="current-password" required /></label>
+                        <button className="portalSubmit" disabled={submitting}>{submitting ? "Ingresando…" : <>Entrar <HiArrowRight /></>}</button>
+                        {error && <div className="portalAlert" role="alert">{error}</div>}
                     </form>
                 </div>
-            </div>
-        </div>
+            </section>
+        </main>
     );
 }

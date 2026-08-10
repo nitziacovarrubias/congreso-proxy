@@ -60,10 +60,10 @@ const Navbar = () => {
     }
   }, [location.pathname, pendingScroll]);
 
-  const goToPortal = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const goToRegistration = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     closeMenu();
-    navigate("/portal/login");
+    navigate("/registro");
   };
 
   useEffect(() => {
@@ -121,9 +121,9 @@ const Navbar = () => {
 
         <div className="nav-right">
           <a
-            href="/portal/login"
+            href="/registro"
             className="btn-register"
-            onClick={goToPortal}
+            onClick={goToRegistration}
           >
             Registrarse
           </a>
@@ -163,9 +163,9 @@ const Navbar = () => {
         </ul>
 
         <a
-          href="/portal/login"
+          href="/registro"
           className="btn-register btn-register--mobile"
-          onClick={goToPortal}
+          onClick={goToRegistration}
         >
           Registrarse
         </a>
