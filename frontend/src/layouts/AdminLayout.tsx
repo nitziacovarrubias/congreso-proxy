@@ -1,99 +1,49 @@
+import { useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { HiBadgeCheck, HiChartPie, HiLogout, HiMenu, HiOutlineCamera, HiOutlineClipboardList, HiOutlineUserAdd, HiUserGroup, HiX } from "react-icons/hi";
+import SidebarLink from "../components/Admin/SidebarLink";
+import { useAuth } from "../context/AuthContext";
 import "../pages/Admin/Admin.css";
-import SidebarLink from "../components/Admin/SidebarLink.tsx";
-import { clearAuth, getUser } from "../lib/auth";
 
-const LOGO_SRC = "logo.png";
-
-function usePageTitle() {
-    const { pathname } = useLocation();
-    if (pathname.startsWith("/admin/participants/new")) return "Nuevo participante";
-    if (pathname.startsWith("/admin/participants")) return "Participantes";
-    if (pathname.startsWith("/admin/sessions")) return "Sesiones";
-    if (pathname.startsWith("/admin/access")) return "Accesos por paquete";
-    return "Dashboard";
+function pageTitle(path: string) {
+    if (path.includes("participants/new")) return ["Nuevo participante", "Alta manual y pago"];
+    if (path.includes("participants")) return ["Registros", "Solicitudes y participantes"];
+    if (path.includes("scanner")) return ["Escáner QR", "Control de acceso en vivo"];
+    if (path.includes("sessions")) return ["Asistencias", "Apertura, cierre y consulta"];
+    if (path.includes("badges")) return ["Carnets", "Impresión y fondos por paquete"];
+    return ["Dashboard", "Resumen operativo"];
 }
 
 export default function AdminLayout() {
-    const nav = useNavigate();
-    const user = getUser();
-    const title = usePageTitle();
+    const { pathname } = useLocation();
+    const navigate = useNavigate();
+    const { user, logout } = useAuth();
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [title, subtitle] = pageTitle(pathname);
 
+    const close = () => setMenuOpen(false);
     return (
         <div className="adminApp">
-            <div className="adminShell">
-                <aside className="adminSidebar">
-                    <div className="brandRow">
-                        <img className="brandLogo" src={LOGO_SRC} alt="Proxy" />
-                        <div className="brandText">
-                            <div className="brandTitle">PROXY 2026</div>
-                            <div className="brandSub">Admin Panel · {user?.email}</div>
-                        </div>
-                    </div>
-
-                    <div className="navGroup">
-                        <div className="navTitle">Operación</div>
-
-                        <SidebarLink
-                            to="/admin"
-                            icon={<span style={{ fontWeight: 900 }}>◼</span>}
-                            label="Dashboard"
-                            hint="Resumen general"
-                        />
-                        <SidebarLink
-                            to="/admin/participants"
-                            icon={<span style={{ fontWeight: 900 }}>👥</span>}
-                            label="Participantes"
-                            hint="Altas, búsqueda, folios"
-                        />
-                        <SidebarLink
-                            to="/admin/sessions"
-                            icon={<span style={{ fontWeight: 900 }}>🗓</span>}
-                            label="Sesiones"
-                            hint="Conferencias y talleres"
-                        />
-                        <SidebarLink
-                            to="/admin/access"
-                            icon={<span style={{ fontWeight: 900 }}>🔒</span>}
-                            label="Accesos"
-                            hint="Paquetes → talleres"
-                        />
-                    </div>
-
-                    <div className="navGroup" style={{ marginTop: 12 }}>
-                        <div className="navTitle">Cuenta</div>
-
-                        <button
-                            className="btnGhost"
-                            style={{ width: "100%" }}
-                            onClick={() => {
-                                clearAuth();
-                                nav("/portal/login", { replace: true });
-                            }}
-                        >
-                            Cerrar sesión
-                        </button>
-                    </div>
-                </aside>
-
-                <main className="adminMain">
-                    <div className="topbar">
-                        <div className="topbarTitle">
-                            <h1>{title}</h1>
-                            <p>Congreso Proxy 2026 · Operación interna (Admin)</p>
-                        </div>
-
-                        <div className="topbarRight">
-                            <input className="search" placeholder="Buscar por folio, nombre, correo…" />
-                            <button className="btn" onClick={() => nav("/admin/participants/new")}>
-                                Nuevo
-                            </button>
-                        </div>
-                    </div>
-
-                    <Outlet />
-                </main>
-            </div>
+            <button type="button" className={`adminBackdrop ${menuOpen ? "is-open" : ""}`} aria-label="Cerrar navegación" onClick={close} />
+            <aside className={`adminSidebar ${menuOpen ? "is-open" : ""}`}>
+                <div className="brandRow"><img className="brandLogo" src="/logo.png" alt="PROXY" /><div className="brandText"><div className="brandTitle">PROXY 2026</div><div className="brandSub">{user?.email}</div></div><button className="sidebarClose iconButton" onClick={close} aria-label="Cerrar menú"><HiX /></button></div>
+                <nav className="navGroup" onClick={close}>
+                    <div className="navTitle">Operación</div>
+                    <SidebarLink to="/admin" icon={<HiChartPie />} label="Dashboard" hint="Resumen" />
+                    <SidebarLink to="/admin/participants" icon={<HiUserGroup />} label="Registros" hint="Solicitudes y pagos" />
+                    <SidebarLink to="/admin/sessions" icon={<HiOutlineClipboardList />} label="Asistencias" hint="Sesiones" />
+                    <SidebarLink to="/admin/scanner" icon={<HiOutlineCamera />} label="Escáner" hint="QR y folio" />
+                    <SidebarLink to="/admin/badges" icon={<HiBadgeCheck />} label="Carnets" hint="Descargas y fondos" />
+                </nav>
+                <div className="adminSidebar__footer"><span>Sesión protegida</span><button type="button" onClick={() => void logout().then(() => navigate("/admin/login", { replace: true }))}><HiLogout /> Cerrar sesión</button></div>
+            </aside>
+            <main className="adminMain">
+                <header className="topbar">
+                    <div className="topbarTitle"><button className="mobileMenu iconButton" onClick={() => setMenuOpen(true)} aria-label="Abrir menú"><HiMenu /></button><div><h1>{title}</h1><p>{subtitle}</p></div></div>
+                    <button className="adminButton" onClick={() => navigate("/admin/participants/new")}><HiOutlineUserAdd /> <span>Nuevo</span></button>
+                </header>
+                <Outlet />
+            </main>
         </div>
     );
 }
