@@ -1,0 +1,41 @@
+.statusBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 99px;
+    background: #eef3f7;
+    color: #526b7e;
+    font-size: .61rem;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.statusBadge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.statusBadge--pending {
+    background: #fff5dd;
+    color: #986718;
+}
+
+.statusBadge--review {
+    background: #edf4ff;
+    color: #376da3;
+}
+
+.statusBadge--confirmed {
+    background: #e5f7ed;
+    color: #17734a;
+}
+
+.statusBadge--cancelled,
+.statusBadge--rejected {
+    background: #fff0f1;
+    color: #a33e48;
+}

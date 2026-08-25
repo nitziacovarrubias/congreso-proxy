@@ -3,6 +3,7 @@ import { HiDownload, HiOutlineDocumentDownload, HiRefresh } from "react-icons/hi
 import { api, ApiError } from "../../lib/apiClient";
 import type { RegistrationDetail, RegistrationRow } from "../../lib/types";
 import Modal from "./Modal";
+import "./BadgeModal.css";
 
 export default function BadgeModal({ registration, onClose, onRegenerate }: {
     registration: RegistrationRow | RegistrationDetail | null;

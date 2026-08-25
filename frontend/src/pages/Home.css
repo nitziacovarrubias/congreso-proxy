@@ -12,8 +12,17 @@
   justify-content: center;
 
   background:
-    radial-gradient(circle at 50% 60%, rgba(255, 120, 180, 0.45), transparent 35%),
-    linear-gradient(180deg, #21002f 0%, #7d1a93 55%, #f06f8f 100%);
+    radial-gradient(
+      circle at 50% 60%,
+      rgba(55, 170, 255, 0.28),
+      transparent 38%
+    ),
+    linear-gradient(
+      180deg,
+      #02051a 0%,
+      #08194a 52%,
+      #0b4f9c 100%
+    );
 }
 
 .parallax{
@@ -36,11 +45,9 @@
   position: absolute;
   top: 75%;
   left: calc(50% + 20px);
-  transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 5;
 }
-
 .idx-2 {
   position: absolute;
   width: 1600px;
@@ -60,8 +67,8 @@
 .idx-4 {
   position: absolute;
   width: 1600px;
-  top: calc(100% - 420px);
-  left: 55%;
+  top: calc(100% - 330px);
+  left: 60%;
   z-index: 20;
 }
 
@@ -70,11 +77,13 @@
   top: calc(20% + 130px);
   left: 50%;
   z-index: 22;
+
+  opacity: 0.92;
 }
 
 .idx-5 {
   position: absolute;
-  top: calc(100% - 220px);
+  top: calc(100% - 320px);
   left: 55%;
   z-index: 25;
 }
@@ -82,7 +91,7 @@
 .idx-6 {
   position: absolute;
   width: 100vw;
-  top: calc(100% - 320px);
+  top: calc(100% - 350px);
   left: calc(50% + 150px);
   z-index: 30;
 }
@@ -90,7 +99,7 @@
 .idx-7 {
   position: absolute;
   width: 150vw;
-  top: calc(100% - 320px);
+  top: calc(100% - 360px);
   left: calc(45% - 80px);
   z-index: 65;
 }

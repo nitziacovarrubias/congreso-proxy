@@ -1,3 +1,5 @@
+import "./StatCard.css";
+
 export default function StatCard({
     title,
     value,
@@ -10,13 +12,13 @@ export default function StatCard({
     right?: React.ReactNode;
 }) {
     return (
-        <div className="card">
-            <div className="cardH">
-                <div className="cardT">{title}</div>
+        <div className="statCard">
+            <div className="statCard__header">
+                <div className="statCard__title">{title}</div>
                 {right}
             </div>
-            <div className="cardV">{value}</div>
-            <div className="cardS">{subtitle}</div>
+            <div className="statCard__value">{value}</div>
+            <div className="statCard__subtitle">{subtitle}</div>
         </div>
     );
 }

@@ -1,0 +1,1297 @@
+/* =========================================================
+   PAGE
+   ========================================================= */
+
+.adminParticipantNew {
+    padding-bottom: 44px;
+}
+
+
+.participantNewLayout {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        330px;
+
+    gap: 22px;
+
+    align-items: start;
+}
+
+
+/* =========================================================
+   MAIN FORM
+   ========================================================= */
+
+.participantNewMain {
+    position: relative;
+
+    overflow: hidden;
+
+    border:
+        1px solid
+        rgba(49, 116, 154, .11);
+
+    border-radius: 22px;
+
+    background:
+        linear-gradient(
+            180deg,
+            #ffffff 0%,
+            #fcfeff 100%
+        );
+
+    box-shadow:
+        0 1px 2px
+            rgba(13, 50, 73, .025),
+        0 12px 38px
+            rgba(17, 73, 108, .045);
+}
+
+
+.participantNewMain::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 3px;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(49, 151, 204, .55),
+            rgba(89, 187, 229, .35),
+            transparent
+        );
+}
+
+
+/* =========================================================
+   INTRO
+   ========================================================= */
+
+.participantNewIntro {
+    padding:
+        25px 28px 21px;
+
+    border-bottom:
+        1px solid
+        rgba(47, 104, 139, .07);
+}
+
+
+.participantNewIntro__eyebrow {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #3d8db7;
+
+    font-size: .57rem;
+    font-weight: 850;
+
+    letter-spacing: .15em;
+}
+
+
+.participantNewIntro h2 {
+    margin: 0;
+
+    color: #152d3d;
+
+    font-size: 1.15rem;
+    font-weight: 760;
+
+    letter-spacing: -.025em;
+}
+
+
+.participantNewIntro p {
+    margin: 6px 0 0;
+
+    color: #8298a7;
+
+    font-size: .67rem;
+
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   FORM SECTIONS
+   ========================================================= */
+
+.participantNewSection {
+    padding:
+        23px 28px 26px;
+
+    border-bottom:
+        1px solid
+        rgba(47, 104, 139, .07);
+}
+
+
+.participantNewSection--last {
+    border-bottom: 0;
+}
+
+
+.participantNewSection__header {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    margin-bottom: 20px;
+}
+
+
+.participantNewSection__icon {
+    width: 34px;
+    height: 34px;
+
+    flex: 0 0 34px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+
+    color: #397da4;
+
+    background:
+        rgba(51, 134, 181, .065);
+
+    border:
+        1px solid
+        rgba(54, 136, 180, .08);
+}
+
+
+.participantNewSection__icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+
+.participantNewSection__header h3 {
+    margin: 0;
+
+    color: #213747;
+
+    font-size: .77rem;
+    font-weight: 760;
+}
+
+
+.participantNewSection__header p {
+    margin: 3px 0 0;
+
+    color: #8ca0ad;
+
+    font-size: .59rem;
+}
+
+
+/* =========================================================
+   GRID
+   ========================================================= */
+
+.participantNewGrid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap:
+        18px 14px;
+}
+
+
+.participantField {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+}
+
+
+.participantField--wide {
+    grid-column:
+        1 / -1;
+}
+
+
+.participantField > span {
+    color: #4d626f;
+
+    font-size: .61rem;
+    font-weight: 650;
+}
+
+
+/* =========================================================
+   INPUTS
+   ========================================================= */
+
+.participantInputWrap {
+    position: relative;
+}
+
+
+.participantInputWrap > svg {
+    position: absolute;
+
+    left: 13px;
+    top: 50%;
+
+    width: 15px;
+    height: 15px;
+
+    transform:
+        translateY(-50%);
+
+    color: #9aabb5;
+
+    pointer-events: none;
+}
+
+
+.participantInput,
+.participantSelect,
+.participantTextarea {
+    width: 100%;
+
+    border:
+        1px solid
+        #dbe5eb;
+
+    outline: none;
+
+    color: #274151;
+
+    background: #fff;
+
+    font: inherit;
+
+    font-size: .68rem;
+
+    transition:
+        border-color .15s ease,
+        box-shadow .15s ease,
+        background .15s ease;
+}
+
+
+.participantInput {
+    height: 43px;
+
+    padding:
+        0 13px 0 38px;
+
+    border-radius: 10px;
+}
+
+
+.participantInput--plain {
+    padding:
+        0 13px;
+}
+
+
+.participantSelect {
+    height: 43px;
+
+    padding:
+        0 36px 0 12px;
+
+    border-radius: 10px;
+
+    cursor: pointer;
+}
+
+
+.participantTextarea {
+    min-height: 88px;
+
+    padding:
+        12px 13px;
+
+    resize: vertical;
+
+    border-radius: 10px;
+
+    line-height: 1.5;
+}
+
+
+.participantTextarea--small {
+    min-height: 70px;
+}
+
+
+.participantInput::placeholder,
+.participantTextarea::placeholder {
+    color: #a6b4bc;
+}
+
+
+.participantInput:focus,
+.participantSelect:focus,
+.participantTextarea:focus {
+    border-color:
+        rgba(45, 139, 191, .48);
+
+    box-shadow:
+        0 0 0 3px
+        rgba(44, 138, 190, .065);
+}
+
+
+/* =========================================================
+   SEGMENTED
+   ========================================================= */
+
+.participantSegmented {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, 1fr);
+
+    padding: 3px;
+
+    border:
+        1px solid
+        #dde6eb;
+
+    border-radius: 10px;
+
+    background: #f6f9fb;
+}
+
+
+.participantSegmented button {
+    min-height: 35px;
+
+    border: 0;
+
+    border-radius: 7px;
+
+    color: #778d9b;
+
+    background: transparent;
+
+    font: inherit;
+
+    font-size: .64rem;
+    font-weight: 650;
+
+    cursor: pointer;
+
+    transition:
+        background .15s ease,
+        color .15s ease,
+        box-shadow .15s ease;
+}
+
+
+.participantSegmented button.is-selected {
+    color: #246d97;
+
+    background: #fff;
+
+    box-shadow:
+        0 2px 7px
+        rgba(34, 88, 120, .07);
+}
+
+
+/* =========================================================
+   RIGHT ASIDE
+   ========================================================= */
+
+.participantNewAside {
+    position: sticky;
+
+    top: 88px;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 14px;
+}
+
+
+/* =========================================================
+   SIDE CARDS
+   ========================================================= */
+
+.participantSideCard {
+    position: relative;
+
+    overflow: hidden;
+
+    padding: 20px;
+
+    border:
+        1px solid
+        rgba(45, 112, 150, .11);
+
+    border-radius: 19px;
+
+    background:
+        linear-gradient(
+            155deg,
+            #ffffff 0%,
+            #fcfeff 70%,
+            #f8fcfe 100%
+        );
+
+    box-shadow:
+        0 1px 2px
+            rgba(18, 57, 78, .025),
+        0 10px 30px
+            rgba(19, 72, 103, .045);
+
+    transition:
+        border-color .18s ease,
+        box-shadow .18s ease,
+        transform .18s ease;
+}
+
+
+.participantSideCard::before {
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    top: 20px;
+    bottom: 20px;
+
+    width: 2px;
+
+    border-radius:
+        0 999px 999px 0;
+
+    background:
+        linear-gradient(
+            180deg,
+            #56b4dd,
+            rgba(49, 136, 181, .18)
+        );
+
+    opacity: .7;
+}
+
+.participantSideCard {
+    position: relative;
+
+    overflow: hidden;
+
+    padding: 20px;
+
+    border:
+        1px solid
+        rgba(45, 112, 150, .11);
+
+    border-radius: 19px;
+
+    background:
+        linear-gradient(
+            155deg,
+            #ffffff 0%,
+            #fcfeff 70%,
+            #f8fcfe 100%
+        );
+
+    box-shadow:
+        0 1px 2px
+            rgba(18, 57, 78, .025),
+        0 10px 30px
+            rgba(19, 72, 103, .045);
+
+    transition:
+        border-color .18s ease,
+        box-shadow .18s ease,
+        transform .18s ease;
+}
+
+
+.participantSideCard::before {
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    top: 20px;
+    bottom: 20px;
+
+    width: 2px;
+
+    border-radius:
+        0 999px 999px 0;
+
+    background:
+        linear-gradient(
+            180deg,
+            #56b4dd,
+            rgba(49, 136, 181, .18)
+        );
+
+    opacity: .7;
+}
+
+
+@media (hover: hover) and (pointer: fine) {
+
+    .participantSideCard:hover {
+        border-color:
+            rgba(48, 132, 176, .18);
+
+        box-shadow:
+            0 1px 2px
+                rgba(18, 57, 78, .025),
+            0 14px 34px
+                rgba(19, 72, 103, .06);
+    }
+
+}
+
+
+@media (hover: hover) and (pointer: fine) {
+
+    .participantSideCard:hover {
+        border-color:
+            rgba(48, 132, 176, .18);
+
+        box-shadow:
+            0 1px 2px
+                rgba(18, 57, 78, .025),
+            0 14px 34px
+                rgba(19, 72, 103, .06);
+    }
+
+}
+
+
+.participantSideCard__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 14px;
+
+    margin-bottom: 18px;
+}
+
+
+.participantSideCard__header span {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: #5792b2;
+
+    font-size: .51rem;
+    font-weight: 850;
+
+    letter-spacing: .14em;
+}
+
+
+.participantSideCard__header h3 {
+    margin: 0;
+
+    color: #1c3445;
+
+    font-size: .86rem;
+    font-weight: 760;
+}
+
+
+.participantSideCard__icon {
+    width: 34px;
+    height: 34px;
+
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    border-radius: 10px;
+
+    color: #4387ad;
+
+    background:
+        rgba(65, 145, 186, .065);
+}
+
+
+.participantSideCard__icon svg {
+    width: 17px;
+    height: 17px;
+}
+
+
+/* =========================================================
+   PACKAGE SUMMARY
+   ========================================================= */
+
+.participantPackageSummary {
+    margin-top: 16px;
+
+    padding: 13px 14px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    border:
+        1px solid
+        rgba(57, 127, 165, .075);
+
+    border-radius: 11px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(55, 146, 193, .045),
+            rgba(70, 169, 213, .02)
+        );
+}
+
+
+.participantPackageSummary > div {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+}
+
+
+.participantPackageSummary span {
+    color: #8ba1ae;
+
+    font-size: .53rem;
+
+    text-transform: uppercase;
+
+    letter-spacing: .06em;
+}
+
+
+.participantPackageSummary strong {
+    overflow: hidden;
+
+    color: #294a5c;
+
+    font-size: .68rem;
+    font-weight: 720;
+
+    white-space: nowrap;
+
+    text-overflow: ellipsis;
+}
+
+
+.participantPackageSummary__price {
+    flex-shrink: 0;
+
+    text-align: right;
+}
+
+
+.participantPackageSummary__price strong {
+    color: #247fac;
+
+    font-size: 1.05rem;
+    font-weight: 800;
+
+    letter-spacing: -.025em;
+}
+
+/* =========================================================
+   PAYMENT
+   ========================================================= */
+
+.participantPaymentGrid {
+    display: flex;
+    flex-direction: column;
+
+    gap: 14px;
+}
+
+
+.participantMoneyInput {
+    height: 43px;
+
+    display: flex;
+    align-items: center;
+
+    overflow: hidden;
+
+    border:
+        1px solid
+        #dbe5eb;
+
+    border-radius: 10px;
+
+    background: #fff;
+
+    transition:
+        border-color .15s ease,
+        box-shadow .15s ease;
+}
+
+
+.participantMoneyInput:focus-within {
+    border-color:
+        rgba(45, 139, 191, .48);
+
+    box-shadow:
+        0 0 0 3px
+        rgba(44, 138, 190, .065);
+}
+
+
+.participantMoneyInput > span {
+    height: 100%;
+
+    min-width: 40px;
+
+    display: grid;
+    place-items: center;
+
+    border-right:
+        1px solid
+        #e3ebef;
+
+    color: #5d8da7;
+
+    background: #f8fbfc;
+
+    font-size: .7rem;
+    font-weight: 700;
+}
+
+
+.participantMoneyInput input {
+    width: 100%;
+    height: 100%;
+
+    padding:
+        0 12px;
+
+    border: 0;
+    outline: 0;
+
+    color: #264656;
+
+    background: transparent;
+
+    font: inherit;
+
+    font-size: .69rem;
+}
+
+
+/* =========================================================
+   PAYMENT SUMMARY
+   ========================================================= */
+
+.participantPaymentSummary {
+    margin-top: 17px;
+
+    border-top:
+        1px solid
+        rgba(53, 108, 139, .07);
+
+    border-bottom:
+        1px solid
+        rgba(53, 108, 139, .07);
+}
+
+
+.participantPaymentSummary > div {
+    min-height: 47px;
+
+    display: grid;
+
+    grid-template-columns:
+        24px 1fr auto;
+
+    align-items: center;
+
+    gap: 8px;
+
+    border-bottom:
+        1px solid
+        rgba(53, 108, 139, .055);
+}
+
+
+.participantPaymentSummary > div:last-child {
+    border-bottom: 0;
+}
+
+
+.participantPaymentSummary svg {
+    width: 15px;
+    height: 15px;
+
+    color: #6e9bb2;
+}
+
+
+.participantPaymentSummary span {
+    color: #758d9b;
+
+    font-size: .59rem;
+}
+
+
+.participantPaymentSummary strong {
+    color: #364f5d;
+
+    font-size: .6rem;
+    font-weight: 700;
+}
+
+
+/* statuses */
+
+.participantPaymentStatus--confirmed {
+    color: #288363 !important;
+}
+
+
+.participantPaymentStatus--reported {
+    color: #a87426 !important;
+}
+
+
+.participantPaymentStatus--pending {
+    color: #9b7130 !important;
+}
+
+
+/* =========================================================
+   NOTICE
+   ========================================================= */
+
+.participantPaymentNotice {
+    margin-top: 14px;
+
+    padding: 11px;
+
+    display: flex;
+    align-items: flex-start;
+
+    gap: 8px;
+
+    border:
+        1px solid
+        rgba(48, 151, 115, .10);
+
+    border-radius: 10px;
+
+    background:
+        rgba(46, 153, 117, .045);
+
+    color: #43816c;
+}
+
+
+.participantPaymentNotice svg {
+    width: 15px;
+    height: 15px;
+
+    flex-shrink: 0;
+
+    margin-top: 1px;
+}
+
+
+.participantPaymentNotice p {
+    margin: 0;
+
+    font-size: .56rem;
+
+    line-height: 1.45;
+}
+
+
+/* =========================================================
+   ACTIONS
+   ========================================================= */
+
+.participantNewActions {
+    display: flex;
+    flex-direction: column;
+
+    gap: 9px;
+
+    padding-top: 2px;
+}
+
+
+/* SAVE */
+
+.participantSaveButton {
+    width: 100%;
+    min-height: 64px;
+
+    padding:
+        10px 16px;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 12px;
+
+    border:
+        1px solid
+        rgba(49, 151, 202, .15);
+
+    border-radius: 14px;
+
+    color: #ffffff;
+
+    background:
+        linear-gradient(
+            135deg,
+            #2387ba 0%,
+            #1e75a6 52%,
+            #1a6896 100%
+        );
+
+    box-shadow:
+        0 8px 22px
+            rgba(26, 105, 151, .17),
+        inset 0 1px 0
+            rgba(255, 255, 255, .12);
+
+    font: inherit;
+
+    cursor: pointer;
+
+    transition:
+        transform .14s ease,
+        box-shadow .16s ease,
+        filter .16s ease;
+}
+
+
+.participantSaveButton__icon {
+    width: 38px;
+    height: 38px;
+
+    flex: 0 0 38px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 11px;
+
+    color: #ffffff;
+
+    background:
+        rgba(255, 255, 255, .12);
+
+    border:
+        1px solid
+        rgba(255, 255, 255, .10);
+}
+
+
+.participantSaveButton__icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+
+.participantSaveButton__text {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 2px;
+
+    text-align: left;
+}
+
+
+.participantSaveButton__text strong {
+    font-size: .72rem;
+    font-weight: 800;
+
+    line-height: 1.2;
+}
+
+
+.participantSaveButton__text small {
+    color:
+        rgba(237, 249, 255, .68);
+
+    font-size: .54rem;
+    font-weight: 500;
+}
+
+
+@media (hover: hover) and (pointer: fine) {
+
+    .participantSaveButton:hover:not(:disabled) {
+        transform:
+            translateY(-1px);
+
+        filter:
+            brightness(1.04);
+
+        box-shadow:
+            0 12px 26px
+                rgba(26, 105, 151, .22),
+            inset 0 1px 0
+                rgba(255, 255, 255, .14);
+    }
+
+}
+
+
+.participantSaveButton:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+
+.participantSaveButton:disabled {
+    opacity: .43;
+
+    cursor: not-allowed;
+
+    box-shadow: none;
+}
+
+
+/* CANCEL */
+
+.participantCancelButton {
+    width: 100%;
+    min-height: 42px;
+
+    padding: 0 14px;
+
+    border:
+        1px solid
+        rgba(196, 72, 83, .16);
+
+    border-radius: 11px;
+
+    color: #b04b55;
+
+    background:
+        rgba(198, 67, 79, .045);
+
+    font: inherit;
+
+    font-size: .61rem;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background .15s ease,
+        color .15s ease,
+        border-color .15s ease;
+}
+
+
+@media (hover: hover) and (pointer: fine) {
+
+    .participantCancelButton:hover {
+        color: #9e3741;
+
+        border-color:
+            rgba(196, 72, 83, .23);
+
+        background:
+            rgba(198, 67, 79, .075);
+    }
+
+}
+
+
+/* DUPLICATE */
+
+.participantDuplicateButton {
+    width: 100%;
+    min-height: 42px;
+
+    padding: 0 14px;
+
+    border:
+        1px solid
+        rgba(196, 126, 58, .18);
+
+    border-radius: 11px;
+
+    color: #986525;
+
+    background:
+        rgba(198, 133, 68, .055);
+
+    font: inherit;
+
+    font-size: .6rem;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+
+.participantDuplicateButton:disabled {
+    opacity: .45;
+
+    cursor: not-allowed;
+}
+
+/* =========================================================
+   ALERTS
+   ========================================================= */
+
+.participantFormAlert {
+    margin-top: 14px;
+
+    padding:
+        12px 15px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+
+    border-radius: 11px;
+
+    font-size: .62rem;
+}
+
+
+.participantFormAlert--error {
+    color: #9b4e55;
+
+    border:
+        1px solid
+        rgba(190, 86, 95, .13);
+
+    background:
+        rgba(190, 86, 95, .05);
+}
+
+
+.participantFormAlert--warning {
+    color: #926b31;
+
+    border:
+        1px solid
+        rgba(195, 145, 63, .13);
+
+    background:
+        rgba(195, 145, 63, .055);
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1050px) {
+
+    .participantNewLayout {
+        grid-template-columns:
+            minmax(0, 1fr)
+            290px;
+    }
+
+}
+
+
+@media (max-width: 900px) {
+
+    .participantNewLayout {
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .participantNewAside {
+        position: static;
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        align-items: start;
+    }
+
+
+    .participantNewActions {
+        grid-column:
+            1 / -1;
+    }
+
+}
+
+
+@media (max-width: 650px) {
+
+    .participantNewIntro,
+    .participantNewSection {
+        padding:
+            20px 18px;
+    }
+
+
+    .participantNewGrid {
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .participantField--wide {
+        grid-column: auto;
+    }
+
+
+    .participantNewAside {
+        display: flex;
+    }
+
+
+    .participantNewActions {
+        display: flex;
+        flex-direction: column-reverse;
+    }
+
+
+    .participantCancelButton,
+    .participantSaveButton,
+    .participantDuplicateButton {
+        width: 100%;
+    }
+
+}

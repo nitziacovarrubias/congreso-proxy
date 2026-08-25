@@ -1,0 +1,15 @@
+.pinForm {
+    display: block;
+}
+
+.pinForm__icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 18px;
+    background: #e7f3fb;
+    color: #1769aa;
+    font-size: 1.7rem;
+}

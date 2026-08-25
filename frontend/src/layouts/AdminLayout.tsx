@@ -1,47 +1,199 @@
 import { useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { HiBadgeCheck, HiChartPie, HiLogout, HiMenu, HiOutlineCamera, HiOutlineClipboardList, HiOutlineUserAdd, HiUserGroup, HiX } from "react-icons/hi";
+import {
+    HiBadgeCheck,
+    HiChartPie,
+    HiLogout,
+    HiMenu,
+    HiOutlineCamera,
+    HiOutlineClipboardList,
+    HiOutlineUserAdd,
+    HiUserGroup,
+    HiX,
+} from "react-icons/hi";
+
 import SidebarLink from "../components/Admin/SidebarLink";
 import { useAuth } from "../context/AuthContext";
 import "../pages/Admin/Admin.css";
+import "./AdminLayout.css";
 
 function pageTitle(path: string) {
-    if (path.includes("participants/new")) return ["Nuevo participante", "Alta manual y pago"];
-    if (path.includes("participants")) return ["Registros", "Solicitudes y participantes"];
-    if (path.includes("scanner")) return ["Escáner QR", "Control de acceso en vivo"];
-    if (path.includes("sessions")) return ["Asistencias", "Apertura, cierre y consulta"];
-    if (path.includes("badges")) return ["Carnets", "Impresión y fondos por paquete"];
-    return ["Dashboard", "Resumen operativo"];
+    if (path.includes("participants/new")) {
+        return ["Nuevo participante", "Registro manual"];
+    }
+
+    if (path.includes("participants")) {
+        return ["Registros", "Participantes"];
+    }
+
+    if (path.includes("scanner")) {
+        return ["Escáner", "Control de acceso"];
+    }
+
+    if (path.includes("sessions")) {
+        return ["Asistencias", "Sesiones"];
+    }
+
+    if (path.includes("badges")) {
+        return ["Carnets", "Credenciales"];
+    }
+
+    return ["Dashboard", "Resumen"];
 }
 
 export default function AdminLayout() {
     const { pathname } = useLocation();
     const navigate = useNavigate();
-    const { user, logout } = useAuth();
+    const { logout } = useAuth();
+
     const [menuOpen, setMenuOpen] = useState(false);
+
     const [title, subtitle] = pageTitle(pathname);
 
-    const close = () => setMenuOpen(false);
+    const closeMenu = () => setMenuOpen(false);
+
+    const handleLogout = async () => {
+        await logout();
+        navigate("/admin/login", { replace: true });
+    };
+
     return (
         <div className="adminApp">
-            <button type="button" className={`adminBackdrop ${menuOpen ? "is-open" : ""}`} aria-label="Cerrar navegación" onClick={close} />
-            <aside className={`adminSidebar ${menuOpen ? "is-open" : ""}`}>
-                <div className="brandRow"><img className="brandLogo" src="/logo.png" alt="PROXY" /><div className="brandText"><div className="brandTitle">PROXY 2026</div><div className="brandSub">{user?.email}</div></div><button className="sidebarClose iconButton" onClick={close} aria-label="Cerrar menú"><HiX /></button></div>
-                <nav className="navGroup" onClick={close}>
-                    <div className="navTitle">Operación</div>
-                    <SidebarLink to="/admin" icon={<HiChartPie />} label="Dashboard" hint="Resumen" />
-                    <SidebarLink to="/admin/participants" icon={<HiUserGroup />} label="Registros" hint="Solicitudes y pagos" />
-                    <SidebarLink to="/admin/sessions" icon={<HiOutlineClipboardList />} label="Asistencias" hint="Sesiones" />
-                    <SidebarLink to="/admin/scanner" icon={<HiOutlineCamera />} label="Escáner" hint="QR y folio" />
-                    <SidebarLink to="/admin/badges" icon={<HiBadgeCheck />} label="Carnets" hint="Descargas y fondos" />
+            {/* Mobile backdrop */}
+            <button
+                type="button"
+                className={`adminBackdrop ${menuOpen ? "is-open" : ""}`}
+                aria-label="Cerrar navegación"
+                onClick={closeMenu}
+            />
+
+            {/* Sidebar */}
+            <aside
+                className={`adminSidebar ${menuOpen ? "is-open" : ""}`}
+                aria-label="Navegación principal"
+            >
+                {/* Brand */}
+                <div className="brandRow">
+                    <img
+                        className="brandLogo"
+                        src="/logo.png"
+                        alt="PROXY"
+                    />
+
+                    <div className="brandText">
+                        <div className="brandTitle">PROXY</div>
+                    </div>
+
+                    <button
+                        type="button"
+                        className="sidebarClose iconButton"
+                        onClick={closeMenu}
+                        aria-label="Cerrar menú"
+                    >
+                        <HiX />
+                    </button>
+                </div>
+
+                {/* Navigation */}
+                <nav
+                    className="adminSidebar__nav"
+                    aria-label="Secciones administrativas"
+                >
+                    <SidebarLink
+                        to="/admin"
+                        icon={<HiChartPie />}
+                        label="Dashboard"
+                        onClick={closeMenu}
+                    />
+
+                    <SidebarLink
+                        to="/admin/participants"
+                        icon={<HiUserGroup />}
+                        label="Registros"
+                        onClick={closeMenu}
+                    />
+
+                    <SidebarLink
+                        to="/admin/sessions"
+                        icon={<HiOutlineClipboardList />}
+                        label="Asistencias"
+                        onClick={closeMenu}
+                    />
+
+                    <SidebarLink
+                        to="/admin/scanner"
+                        icon={<HiOutlineCamera />}
+                        label="Escáner"
+                        onClick={closeMenu}
+                    />
+
+                    <SidebarLink
+                        to="/admin/badges"
+                        icon={<HiBadgeCheck />}
+                        label="Carnets"
+                        onClick={closeMenu}
+                    />
                 </nav>
-                <div className="adminSidebar__footer"><span>Sesión protegida</span><button type="button" onClick={() => void logout().then(() => navigate("/admin/login", { replace: true }))}><HiLogout /> Cerrar sesión</button></div>
+
+                {/* User actions */}
+                <div className="adminSidebar__footer">
+                    <button
+                        type="button"
+                        className="sidebarLogout"
+                        aria-label="Cerrar sesión"
+                        data-tooltip="Cerrar sesión"
+                        onClick={() => void handleLogout()}
+                    >
+                        <HiLogout />
+                        <span>Cerrar sesión</span>
+                    </button>
+                </div>
             </aside>
+
+            {/* Main */}
             <main className="adminMain">
-                <header className="topbar">
-                    <div className="topbarTitle"><button className="mobileMenu iconButton" onClick={() => setMenuOpen(true)} aria-label="Abrir menú"><HiMenu /></button><div><h1>{title}</h1><p>{subtitle}</p></div></div>
-                    <button className="adminButton" onClick={() => navigate("/admin/participants/new")}><HiOutlineUserAdd /> <span>Nuevo</span></button>
+                <header className="adminLayoutTopbar">
+                    <div className="adminLayoutTopbar__left">
+
+                        <button
+                            type="button"
+                            className="mobileMenu iconButton adminLayoutTopbar__menuButton"
+                            onClick={() => setMenuOpen(true)}
+                            aria-label="Abrir menú"
+                        >
+                            <HiMenu />
+                        </button>
+
+                        <div className="adminLayoutTopbar__titleBlock">
+                            <span className="adminLayoutTopbar__eyebrow">
+                                PANEL DE CONTROL
+                            </span>
+
+                            <h1 className="adminLayoutTopbar__title">
+                                {title}
+                            </h1>
+
+                            <p className="adminLayoutTopbar__subtitle">
+                                {subtitle}
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div className="adminLayoutTopbar__actions">
+                        <button
+                            type="button"
+                            className="adminLayoutTopbar__newButton"
+                            onClick={() =>
+                                navigate("/admin/participants/new")
+                            }
+                        >
+                            <HiOutlineUserAdd />
+                            <span>Nuevo participante</span>
+                        </button>
+                    </div>
                 </header>
+
                 <Outlet />
             </main>
         </div>

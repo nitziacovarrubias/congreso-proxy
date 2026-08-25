@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { HiX } from "react-icons/hi";
+import "./Modal.css";
 
 export default function Modal({
     open,

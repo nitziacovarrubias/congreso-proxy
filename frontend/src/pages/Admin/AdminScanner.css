@@ -1,0 +1,1477 @@
+/* =========================================================
+   PAGE
+   ========================================================= */
+
+.scannerPage {
+    display: flex;
+    justify-content: center;
+
+    padding-top: 22px;
+    padding-bottom: 38px;
+}
+
+
+/* =========================================================
+   MAIN CONSOLE
+   ========================================================= */
+
+.scannerConsole {
+    width: min(1080px, 100%);
+
+    display: grid;
+    grid-template-columns:
+        minmax(340px, .9fr)
+        minmax(440px, 1.1fr);
+
+    overflow: hidden;
+
+    border-radius: 28px;
+
+    border:
+        1px solid
+        rgba(130, 198, 235, .16);
+
+    background:
+        linear-gradient(
+            135deg,
+            #071a2e 0%,
+            #061426 42%,
+            #07172a 100%
+        );
+
+    box-shadow:
+        0 32px 80px
+            rgba(4, 24, 44, .18),
+        0 10px 30px
+            rgba(4, 25, 46, .10),
+        inset 0 1px 0
+            rgba(255, 255, 255, .035);
+}
+
+
+/* =========================================================
+   LEFT VISUAL SIDE
+   ========================================================= */
+
+.scannerVisual {
+    min-height: 620px;
+
+    padding: 28px 30px;
+
+    display: flex;
+    flex-direction: column;
+
+    background:
+        radial-gradient(
+            circle at 50% 35%,
+            rgba(22, 115, 167, .12),
+            transparent 42%
+        ),
+        linear-gradient(
+            180deg,
+            #08213a 0%,
+            #06192d 100%
+        );
+
+    border-right:
+        1px solid
+        rgba(159, 212, 241, .08);
+}
+
+
+.scannerVisual__top {
+    min-height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+
+.scannerVisual__eyebrow {
+    font-size: .62rem;
+    font-weight: 800;
+
+    letter-spacing: .16em;
+
+    color: #5c91b0;
+}
+
+
+/* =========================================================
+   SOUND BUTTON
+   ========================================================= */
+
+.scannerSoundToggle {
+    position: relative;
+
+    cursor: pointer;
+}
+
+
+.scannerSoundToggle input {
+    position: absolute;
+
+    opacity: 0;
+    pointer-events: none;
+}
+
+
+.scannerSoundToggle__control {
+    width: 34px;
+    height: 34px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+
+    color: #587d96;
+
+    background:
+        rgba(255, 255, 255, .025);
+
+    border:
+        1px solid
+        rgba(151, 203, 231, .08);
+
+    transition:
+        color .16s ease,
+        background .16s ease,
+        border-color .16s ease,
+        box-shadow .16s ease;
+}
+
+
+.scannerSoundToggle__control svg {
+    width: 17px;
+    height: 17px;
+}
+
+
+.scannerSoundToggle
+input:checked
++
+.scannerSoundToggle__control {
+    color: #8bdcff;
+
+    background:
+        rgba(65, 174, 225, .08);
+
+    border-color:
+        rgba(105, 201, 244, .16);
+
+    box-shadow:
+        0 0 18px
+        rgba(40, 163, 221, .08);
+}
+
+
+/* =========================================================
+   CAMERA VIEWPORT
+   ========================================================= */
+
+.scannerViewport {
+    position: relative;
+
+    width: min(360px, 100%);
+
+    aspect-ratio: 1;
+
+    margin:
+        auto auto 24px;
+
+    display: grid;
+    place-items: center;
+
+    overflow: hidden;
+
+    border-radius: 22px;
+
+    background:
+        radial-gradient(
+            circle at center,
+            #0a263f 0%,
+            #06192c 65%,
+            #051524 100%
+        );
+
+    border:
+        1px solid
+        rgba(120, 199, 238, .10);
+
+    box-shadow:
+        inset 0 0 50px
+        rgba(0, 0, 0, .26);
+}
+
+
+.scannerReader,
+.scannerViewport #qr-reader {
+    width: 100%;
+    height: 100%;
+
+    position: absolute;
+
+    inset: 0;
+
+    border: 0 !important;
+}
+
+
+/* html5-qrcode cleanup */
+
+.scannerViewport #qr-reader > div {
+    border: 0 !important;
+}
+
+
+.scannerViewport
+#qr-reader
+video {
+    width: 100% !important;
+    height: 100% !important;
+
+    object-fit: cover;
+
+    border-radius: 21px;
+}
+
+
+.scannerViewport
+#qr-reader
+img {
+    display: none;
+}
+
+
+/* =========================================================
+   IDLE CAMERA
+   ========================================================= */
+
+.scannerViewport__idle {
+    position: relative;
+
+    z-index: 2;
+
+    width: 100%;
+    height: 100%;
+
+    padding: 30px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+}
+
+
+.scannerIdleIcon {
+    width: 76px;
+    height: 76px;
+
+    margin-bottom: 18px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 22px;
+
+    color: #67c6ee;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(55, 160, 211, .12),
+            rgba(25, 106, 157, .05)
+        );
+
+    border:
+        1px solid
+        rgba(105, 196, 238, .12);
+
+    box-shadow:
+        0 18px 36px
+        rgba(0, 14, 30, .22);
+}
+
+
+.scannerIdleIcon svg {
+    width: 31px;
+    height: 31px;
+}
+
+
+.scannerViewport__idle h3 {
+    margin: 0;
+
+    font-size: 1rem;
+    font-weight: 750;
+
+    color: #f0f8fc;
+}
+
+
+.scannerViewport__idle p {
+    width: min(240px, 100%);
+
+    margin:
+        8px auto 20px;
+
+    color: #7092a7;
+
+    font-size: .72rem;
+    line-height: 1.55;
+}
+
+
+/* =========================================================
+   CAMERA BUTTON
+   ========================================================= */
+
+.scannerCameraButton {
+    min-height: 42px;
+
+    padding: 0 19px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    border: 1px solid
+        rgba(105, 203, 247, .22);
+
+    border-radius: 13px;
+
+    color: #e7f8ff;
+
+    background:
+        linear-gradient(
+            135deg,
+            #1874a9,
+            #145f91
+        );
+
+    box-shadow:
+        0 10px 28px
+        rgba(3, 53, 83, .24);
+
+    font: inherit;
+
+    font-size: .7rem;
+    font-weight: 750;
+
+    cursor: pointer;
+
+    transition:
+        transform .14s ease,
+        background .16s ease,
+        box-shadow .16s ease;
+}
+
+
+.scannerCameraButton:hover:not(:disabled) {
+    transform: translateY(-1px);
+
+    background:
+        linear-gradient(
+            135deg,
+            #1f86bd,
+            #176ca2
+        );
+
+    box-shadow:
+        0 13px 30px
+        rgba(4, 63, 100, .3);
+}
+
+
+.scannerCameraButton:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+
+/* =========================================================
+   SCAN FRAME
+   ========================================================= */
+
+.scannerFrame {
+    position: absolute;
+
+    z-index: 3;
+
+    left: 50%;
+    top: 50%;
+
+    width: 68%;
+    aspect-ratio: 1;
+
+    transform:
+        translate(-50%, -50%);
+
+    pointer-events: none;
+
+    border-radius: 8px;
+
+    box-shadow:
+        0 0 0 999px
+        rgba(2, 12, 24, .34);
+}
+
+
+.scannerCorner {
+    position: absolute;
+
+    width: 25px;
+    height: 25px;
+
+    border-color: #77d5f8;
+
+    filter:
+        drop-shadow(
+            0 0 5px
+            rgba(74, 194, 241, .28)
+        );
+}
+
+
+.scannerCorner--tl {
+    top: -1px;
+    left: -1px;
+
+    border-top: 3px solid;
+    border-left: 3px solid;
+}
+
+
+.scannerCorner--tr {
+    top: -1px;
+    right: -1px;
+
+    border-top: 3px solid;
+    border-right: 3px solid;
+}
+
+
+.scannerCorner--bl {
+    bottom: -1px;
+    left: -1px;
+
+    border-bottom: 3px solid;
+    border-left: 3px solid;
+}
+
+
+.scannerCorner--br {
+    right: -1px;
+    bottom: -1px;
+
+    border-right: 3px solid;
+    border-bottom: 3px solid;
+}
+
+
+/* animated scan line */
+
+.scannerLine {
+    position: absolute;
+
+    left: 4%;
+    right: 4%;
+
+    top: 15%;
+
+    height: 2px;
+
+    border-radius: 999px;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            #68d4ff 16%,
+            #a4e9ff 50%,
+            #68d4ff 84%,
+            transparent
+        );
+
+    box-shadow:
+        0 0 12px
+        rgba(74, 204, 255, .62);
+
+    animation:
+        scannerLineMove
+        2.4s ease-in-out infinite;
+}
+
+
+@keyframes scannerLineMove {
+
+    0%,
+    100% {
+        top: 12%;
+        opacity: .45;
+    }
+
+    50% {
+        top: 86%;
+        opacity: 1;
+    }
+}
+
+
+/* =========================================================
+   STOP CAMERA
+   ========================================================= */
+
+.scannerStopButton {
+    position: absolute;
+
+    right: 14px;
+    bottom: 14px;
+
+    z-index: 6;
+
+    width: 38px;
+    height: 38px;
+
+    display: grid;
+    place-items: center;
+
+    padding: 0;
+
+    border-radius: 12px;
+
+    border:
+        1px solid
+        rgba(255, 126, 138, .18);
+
+    background:
+        rgba(99, 27, 40, .72);
+
+    color: #ffb3bb;
+
+    cursor: pointer;
+
+    backdrop-filter:
+        blur(8px);
+}
+
+
+.scannerStopButton svg {
+    width: 19px;
+    height: 19px;
+}
+
+
+/* =========================================================
+   PROTOCOL LABEL
+   ========================================================= */
+
+.scannerProtocol {
+    text-align: center;
+
+    padding-top: 2px;
+}
+
+
+.scannerProtocol__line {
+    width: min(260px, 82%);
+    height: 2px;
+
+    margin:
+        0 auto 22px;
+
+    border-radius: 999px;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            #55bce8,
+            transparent
+        );
+
+    box-shadow:
+        0 0 12px
+        rgba(68, 181, 229, .24);
+}
+
+
+.scannerProtocol h3 {
+    margin: 0;
+
+    font-size: .95rem;
+
+    color: #eff8fc;
+}
+
+
+.scannerProtocol p {
+    width: min(250px, 90%);
+
+    margin:
+        7px auto 0;
+
+    color: #698da5;
+
+    font-size: .69rem;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   RIGHT CONTROL PANEL
+   ========================================================= */
+
+.scannerControl {
+    min-height: 620px;
+
+    padding:
+        40px 44px 34px;
+
+    display: flex;
+    flex-direction: column;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(7, 23, 41, .97),
+            rgba(5, 18, 34, .98)
+        );
+}
+
+
+.scannerControl__header {
+    margin-bottom: 30px;
+}
+
+
+.scannerControl__eyebrow {
+    display: block;
+
+    margin-bottom: 8px;
+
+    color: #4789ad;
+
+    font-size: .6rem;
+    font-weight: 850;
+
+    letter-spacing: .17em;
+}
+
+
+.scannerControl__header h2 {
+    margin: 0;
+
+    color: #f5fbff;
+
+    font-size:
+        clamp(
+            1.65rem,
+            3vw,
+            2.15rem
+        );
+
+    letter-spacing: -.04em;
+
+    line-height: 1.05;
+}
+
+
+.scannerControl__header p {
+    width: min(430px, 100%);
+
+    margin:
+        11px 0 0;
+
+    color: #7895a8;
+
+    font-size: .76rem;
+    line-height: 1.55;
+}
+
+
+/* =========================================================
+   BLOCKS
+   ========================================================= */
+
+.scannerBlock {
+    margin-bottom: 24px;
+}
+
+
+.scannerBlock__label {
+    margin-bottom: 9px;
+
+    color: #dcecf4;
+
+    font-size: .69rem;
+    font-weight: 750;
+}
+
+
+/* =========================================================
+   SESSION
+   ========================================================= */
+
+.scannerSession,
+.scannerNoSession {
+    min-height: 68px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 12px 14px;
+
+    border-radius: 15px;
+
+    border:
+        1px solid
+        rgba(139, 203, 236, .10);
+
+    background:
+        rgba(255, 255, 255, .025);
+
+    box-shadow:
+        inset 0 1px 0
+        rgba(255, 255, 255, .02);
+}
+
+
+.scannerSession__icon {
+    width: 42px;
+    height: 42px;
+
+    margin-right: 12px;
+
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    border-radius: 12px;
+
+    color: #78d0f1;
+
+    background:
+        rgba(64, 171, 220, .09);
+}
+
+
+.scannerSession__icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+
+.scannerSession__info {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+}
+
+
+.scannerSession__info strong {
+    overflow: hidden;
+
+    color: #eaf6fb;
+
+    font-size: .75rem;
+
+    white-space: nowrap;
+
+    text-overflow: ellipsis;
+}
+
+
+.scannerSession__info span {
+    color: #65879c;
+
+    font-size: .64rem;
+}
+
+
+.scannerSession__live {
+    margin-left: auto;
+
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+
+    color: #63cce7;
+
+    font-size: .56rem;
+    font-weight: 850;
+
+    letter-spacing: .08em;
+}
+
+
+.scannerSession__live > span {
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: #65dcf8;
+
+    box-shadow:
+        0 0 8px
+        rgba(70, 211, 241, .7);
+
+    animation:
+        scannerPulse
+        1.8s ease-in-out infinite;
+}
+
+
+@keyframes scannerPulse {
+    50% {
+        opacity: .35;
+        transform: scale(.8);
+    }
+}
+
+
+/* no session */
+
+.scannerNoSession {
+    gap: 12px;
+
+    color: #647f91;
+}
+
+
+.scannerNoSession > svg {
+    flex-shrink: 0;
+
+    width: 22px;
+    height: 22px;
+}
+
+
+.scannerNoSession div {
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+}
+
+
+.scannerNoSession strong {
+    color: #9cb3c1;
+
+    font-size: .72rem;
+}
+
+
+.scannerNoSession span {
+    color: #617d90;
+
+    font-size: .63rem;
+}
+
+
+/* =========================================================
+   MANUAL CODE CELLS
+   ========================================================= */
+
+.scannerManualForm {
+    display: flex;
+    flex-direction: column;
+
+    gap: 14px;
+}
+
+
+.scannerCodeEntry {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+}
+
+
+.scannerCodeGroup {
+    display: grid;
+    grid-template-columns: repeat(4, 48px);
+
+    gap: 8px;
+}
+
+
+.scannerCodeCell {
+    width: 48px;
+    height: 56px;
+
+    padding: 0;
+
+    border-radius: 13px;
+
+    border:
+        1px solid
+        rgba(126, 198, 235, .12);
+
+    outline: none;
+
+    text-align: center;
+
+    color: #a9e7ff;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(255, 255, 255, .045),
+            rgba(255, 255, 255, .025)
+        );
+
+    box-shadow:
+        inset 0 1px 0
+            rgba(255, 255, 255, .025),
+        0 8px 20px
+            rgba(0, 8, 18, .10);
+
+    font-family:
+        "SFMono-Regular",
+        Consolas,
+        "Liberation Mono",
+        monospace;
+
+    font-size: 1rem;
+    font-weight: 750;
+
+    line-height: 1;
+
+    text-transform: uppercase;
+
+    caret-color: #75d7ff;
+
+    transition:
+        border-color .16s ease,
+        background .16s ease,
+        box-shadow .16s ease,
+        transform .12s ease;
+}
+
+
+.scannerCodeCell::placeholder {
+    color: #476a80;
+
+    opacity: .65;
+}
+
+
+.scannerCodeCell:hover {
+    border-color:
+        rgba(101, 193, 235, .22);
+
+    background:
+        rgba(83, 176, 218, .055);
+}
+
+
+.scannerCodeCell:focus {
+    transform: translateY(-1px);
+
+    color: #d9f5ff;
+
+    border-color:
+        rgba(93, 202, 247, .55);
+
+    background:
+        rgba(70, 176, 225, .10);
+
+    box-shadow:
+        0 0 0 3px
+            rgba(56, 175, 226, .075),
+        0 0 18px
+            rgba(53, 180, 231, .09),
+        inset 0 1px 0
+            rgba(255, 255, 255, .04);
+}
+
+
+/*
+   PX26 precargado.
+   Un poco diferente visualmente para
+   distinguir el prefijo del número.
+*/
+
+.scannerCodeCell--prefix {
+    color: #72b7d7;
+
+    background:
+        rgba(39, 117, 155, .055);
+}
+
+
+.scannerCodeCell--prefix:focus {
+    color: #c4edff;
+}
+
+
+/* Guion central */
+
+.scannerCodeSeparator {
+    flex-shrink: 0;
+
+    color: #50788f;
+
+    font-family:
+        "SFMono-Regular",
+        Consolas,
+        monospace;
+
+    font-size: 1.2rem;
+    font-weight: 500;
+
+    user-select: none;
+}
+
+
+/* Preview inferior */
+
+.scannerCodePreview {
+    min-height: 25px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 3px;
+}
+
+
+.scannerCodePreview span {
+    color: #557589;
+
+    font-size: .59rem;
+}
+
+
+.scannerCodePreview strong {
+    color: #6c9bb4;
+
+    font-family:
+        "SFMono-Regular",
+        Consolas,
+        "Liberation Mono",
+        monospace;
+
+    font-size: .62rem;
+    font-weight: 600;
+
+    letter-spacing: .08em;
+}
+
+/* =========================================================
+   SUBMIT
+   ========================================================= */
+
+.scannerSubmitButton {
+    min-height: 50px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    border: 0;
+
+    border-radius: 15px;
+
+    color: #03101c;
+
+    background:
+        linear-gradient(
+            135deg,
+            #9be6ff,
+            #6dc9ef
+        );
+
+    box-shadow:
+        0 12px 30px
+        rgba(52, 161, 210, .16);
+
+    font: inherit;
+
+    font-size: .72rem;
+    font-weight: 850;
+
+    cursor: pointer;
+
+    transition:
+        transform .14s ease,
+        filter .14s ease,
+        box-shadow .14s ease;
+}
+
+
+.scannerSubmitButton svg {
+    width: 17px;
+    height: 17px;
+}
+
+
+.scannerSubmitButton:hover:not(:disabled) {
+    transform: translateY(-1px);
+
+    filter: brightness(1.05);
+
+    box-shadow:
+        0 15px 34px
+        rgba(55, 172, 222, .22);
+}
+
+
+.scannerSubmitButton:active:not(:disabled) {
+    transform:
+        translateY(0)
+        scale(.99);
+}
+
+
+.scannerSubmitButton:disabled {
+    opacity: .28;
+
+    cursor: not-allowed;
+
+    box-shadow: none;
+}
+
+
+/* =========================================================
+   WAITING
+   ========================================================= */
+
+.scannerWaiting {
+    margin-top: auto;
+
+    min-height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    border-top:
+        1px solid
+        rgba(143, 201, 232, .06);
+
+    color: #56788c;
+
+    font-size: .63rem;
+}
+
+
+.scannerWaiting__dot {
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: #4e9fc7;
+
+    box-shadow:
+        0 0 8px
+        rgba(56, 151, 197, .4);
+}
+
+
+/* =========================================================
+   RESULT
+   ========================================================= */
+
+.scanResult {
+    margin-top: auto;
+
+    min-height: 94px;
+
+    padding: 15px;
+
+    display: grid;
+
+    grid-template-columns:
+        auto 1fr auto;
+
+    align-items: center;
+
+    gap: 12px;
+
+    border-radius: 17px;
+
+    border: 1px solid transparent;
+}
+
+
+.scanResult__icon {
+    width: 42px;
+    height: 42px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 13px;
+}
+
+
+.scanResult__icon svg {
+    width: 23px;
+    height: 23px;
+}
+
+
+.scanResult__content {
+    min-width: 0;
+}
+
+
+.scanResult h3 {
+    margin: 0;
+
+    font-size: .72rem;
+}
+
+
+.scanResult p {
+    margin: 4px 0 0;
+
+    font-size: .62rem;
+    line-height: 1.4;
+}
+
+
+/* success */
+
+.scanResult--success {
+    color: #90e3cc;
+
+    border-color:
+        rgba(87, 208, 171, .15);
+
+    background:
+        rgba(34, 130, 104, .09);
+}
+
+
+.scanResult--success
+.scanResult__icon {
+    background:
+        rgba(76, 206, 167, .10);
+}
+
+
+/* warning */
+
+.scanResult--warning {
+    color: #f0cf8d;
+
+    border-color:
+        rgba(225, 179, 79, .15);
+
+    background:
+        rgba(167, 112, 30, .09);
+}
+
+
+.scanResult--warning
+.scanResult__icon {
+    background:
+        rgba(225, 170, 57, .10);
+}
+
+
+/* error */
+
+.scanResult--error {
+    color: #f0a9b3;
+
+    border-color:
+        rgba(226, 101, 118, .15);
+
+    background:
+        rgba(162, 55, 71, .10);
+}
+
+
+.scanResult--error
+.scanResult__icon {
+    background:
+        rgba(218, 83, 101, .10);
+}
+
+
+/* =========================================================
+   NEXT BUTTON
+   ========================================================= */
+
+.scanResult__nextButton {
+    min-height: 34px;
+
+    padding:
+        0 11px;
+
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+
+    border-radius: 10px;
+
+    border:
+        1px solid
+        currentColor;
+
+    color: inherit;
+
+    background:
+        rgba(255, 255, 255, .025);
+
+    font: inherit;
+
+    font-size: .59rem;
+    font-weight: 750;
+
+    cursor: pointer;
+
+    opacity: .8;
+}
+
+
+.scanResult__nextButton:hover {
+    opacity: 1;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1000px) {
+
+    .scannerConsole {
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .scannerVisual {
+        min-height: 560px;
+
+        border-right: 0;
+
+        border-bottom:
+            1px solid
+            rgba(159, 212, 241, .08);
+    }
+
+
+    .scannerControl {
+        min-height: auto;
+    }
+
+
+    .scannerWaiting,
+    .scanResult {
+        margin-top: 10px;
+    }
+}
+
+
+@media (max-width: 640px) {
+
+    .scannerPage {
+        padding-top: 10px;
+    }
+
+
+    .scannerConsole {
+        border-radius: 21px;
+    }
+
+
+    .scannerVisual {
+        min-height: 480px;
+
+        padding:
+            20px 18px;
+    }
+
+
+    .scannerViewport {
+        width: min(320px, 100%);
+    }
+
+
+    .scannerControl {
+        padding:
+            28px 20px;
+    }
+
+
+    .scannerControl__header {
+        margin-bottom: 24px;
+    }
+
+
+    .scannerControl__header h2 {
+        font-size: 1.55rem;
+    }
+
+
+    .scanResult {
+        grid-template-columns:
+            auto 1fr;
+    }
+
+
+    .scanResult__nextButton {
+        grid-column: 1 / -1;
+
+        width: 100%;
+
+        justify-content: center;
+    }
+
+    .scannerCodeEntry {
+        gap: 7px;
+    }
+
+
+    .scannerCodeGroup {
+        grid-template-columns:
+            repeat(4, minmax(37px, 44px));
+
+        gap: 5px;
+    }
+
+
+    .scannerCodeCell {
+        width: 100%;
+        height: 50px;
+
+        font-size: .86rem;
+
+        border-radius: 11px;
+    }
+
+
+    .scannerCodeSeparator {
+        font-size: .95rem;
+    }
+}

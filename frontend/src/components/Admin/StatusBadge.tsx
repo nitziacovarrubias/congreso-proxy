@@ -1,4 +1,5 @@
 import type { PaymentStatus, RegistrationStatus } from "../../lib/types";
+import "./StatusBadge.css";
 
 const labels: Record<RegistrationStatus | PaymentStatus, string> = {
     PENDING_CONTACT: "Por contactar",

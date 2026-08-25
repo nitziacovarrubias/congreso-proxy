@@ -1,0 +1,49 @@
+.adminBadges__toolbarMeta {
+    font-size: .7rem;
+    color: #6f8596;
+}
+
+.adminBadges__table {
+    margin-top: 14px;
+}
+
+.adminBadges__packagePanel {
+    margin-top: 16px;
+}
+
+.packageUploadGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.packageUpload {
+    border: 1px solid var(--admin-line);
+    border-top: 4px solid var(--package-color, var(--admin-blue));
+    border-radius: 14px;
+    padding: 14px;
+}
+
+.packageUpload h3 {
+    font-size: .76rem;
+    margin: 0;
+}
+
+.packageUpload p {
+    font-size: .65rem;
+    color: #758b9b;
+}
+
+.packageUpload__button {
+    cursor: pointer;
+}
+
+.packageUpload__button.is-uploading {
+    cursor: wait;
+}
+
+@media (max-width: 700px) {
+    .packageUploadGrid {
+        grid-template-columns: 1fr;
+    }
+}

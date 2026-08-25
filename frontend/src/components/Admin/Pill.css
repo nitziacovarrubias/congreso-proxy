@@ -1,0 +1,22 @@
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 28px;
+    padding: 0 10px;
+    border: 1px solid #d7e3ec;
+    border-radius: 999px;
+    background: #f8fbfd;
+    color: #4d6c82;
+    font-size: .65rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.pillDot {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 6px;
+    border-radius: 50%;
+    background: #2a8fbd;
+}

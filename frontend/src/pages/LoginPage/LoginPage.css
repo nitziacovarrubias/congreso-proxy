@@ -1,11 +1,21 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+* {
+    box-sizing: border-box;
+}
+
 .portalShell {
     min-height: 100vh;
     display: grid;
     place-items: center;
-    padding: 56px 20px;
+    /* padding: 56px 20px; */
     color: #eff8ff;
-    background: radial-gradient(850px 500px at 10% 5%, rgba(39, 123, 194, .25), transparent 65%), radial-gradient(700px 450px at 90% 90%, rgba(28, 167, 194, .13), transparent 65%), linear-gradient(145deg, #030b1d, #071c39 58%, #06152c);
-    position: relative
+    background: 
+        radial-gradient(850px 500px at 10% 5%, rgba(39, 123, 194, .25), transparent 65%), 
+        radial-gradient(700px 450px at 90% 90%, rgba(28, 167, 194, .13), transparent 65%), 
+        linear-gradient(145deg, #030b1d, #071c39 58%, #06152c);
+    position: relative;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .portalBack {
@@ -14,235 +24,432 @@
     top: 28px;
     color: #acd3ef;
     text-decoration: none;
-    font-weight: 800;
-    font-size: .84rem
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.portalBack:hover {
+    color: #65bce3;
+    transform: translateX(-3px);
 }
 
 .portalCard {
     width: min(980px, 100%);
+    max-width: 720px;
     display: grid;
-    grid-template-columns: 1.05fr .95fr;
-    border: 1px solid rgba(180, 221, 249, .18);
-    border-radius: 28px;
+    grid-template-columns: 1fr;
+    border: 1px solid rgba(204, 225, 235, 0.3);
+    border-radius: 24px;
     overflow: hidden;
-    box-shadow: 0 32px 120px rgba(0, 6, 18, .55);
-    background: rgba(4, 18, 38, .75);
-    backdrop-filter: blur(18px)
+    box-shadow: 
+        0 32px 120px rgba(0, 6, 18, .55),
+        inset 0 1px 0 rgba(255, 255, 255, .05);
+    background: rgba(4, 18, 38, .85);
+    backdrop-filter: blur(20px);
+    position: relative;
 }
 
-.portalLeft {
-    padding: clamp(30px, 5vw, 58px);
-    background: linear-gradient(145deg, rgba(24, 101, 163, .22), rgba(8, 31, 61, .28));
-    border-right: 1px solid rgba(180, 221, 249, .15)
+/* Logo en esquina superior izquierda */
+.portalCard::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #65bce3, transparent);
 }
 
 .portalBrand {
+    position: absolute;
+    top: 24px;
+    left: 28px;
     display: flex;
     align-items: center;
-    gap: 13px
+    gap: 12px;
+    z-index: 10;
 }
 
 .portalLogo {
-    width: 54px;
-    height: 54px;
-    object-fit: contain
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px rgba(101, 188, 227, 0.3));
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.portalLogo:hover {
+    transform: scale(1.05) rotate(2deg);
 }
 
 .portalTitle {
-    font-weight: 950;
-    letter-spacing: .15em
+    font-family: 'Press Start 2P', cursive;
+    font-weight: 400;
+    letter-spacing: 0.15em;
+    font-size: 0.65rem;
+    color: #65bce3;
+    line-height: 1.6;
+    text-shadow: 0 0 10px rgba(101, 188, 227, 0.4);
 }
 
 .portalSub {
     margin-top: 4px;
     color: #94bad6;
-    font-size: .78rem
+    font-size: 0.9rem;
 }
 
 .portalHeroIcon {
     width: 76px;
     height: 76px;
     margin-top: 58px;
-    border-radius: 24px;
+    border-radius: 20px;
     display: grid;
     place-items: center;
     font-size: 2.4rem;
-    background: linear-gradient(145deg, #1e73ae, #29a5ca);
-    box-shadow: 0 18px 45px rgba(21, 116, 174, .27)
+    background: linear-gradient(135deg, #1e73ae 0%, #29a5ca 100%);
+    box-shadow: 
+        0 18px 45px rgba(21, 116, 174, .27),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.portalHeroIcon::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    animation: shine 3s infinite;
+}
+
+@keyframes shine {
+    0% { left: -100%; }
+    100% { left: 100%; }
 }
 
 .portalLeft h1 {
-    font-size: clamp(2rem, 4vw, 3rem);
-    line-height: 1.05;
-    letter-spacing: -.04em;
-    margin: 22px 0 12px
+    font-family: 'Press Start 2P', cursive;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 22px 0 16px;
+    color: #f6fbff;
+    text-shadow: 
+        2px 2px 0px rgba(101, 188, 227, 0.3),
+        4px 4px 8px rgba(0, 0, 0, 0.3);
+    word-break: break-word;
 }
 
-.portalLeft>p {
+.portalLeft > p {
     color: #a6c2d8;
     line-height: 1.6;
-    margin: 0
+    margin: 0;
+    font-size: 0.95rem;
 }
 
 .portalSecurity {
     display: flex;
-    gap: 10px;
+    gap: 12px;
     align-items: flex-start;
-    margin-top: 34px;
-    padding: 13px;
-    border: 1px solid rgba(165, 211, 241, .15);
-    border-radius: 13px;
-    background: rgba(3, 14, 31, .28);
-    font-size: .76rem;
-    line-height: 1.45;
-    color: #a9c7dc
+    margin-top: 28px;
+    padding: 16px 16px;
+    border: 1px solid rgba(101, 188, 227, .25);
+    border-radius: 12px;
+    background: rgba(30, 115, 174, .08);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: #a9c7dc;
+    transition: all 0.3s ease;
+}
+
+.portalSecurity:hover {
+    background: rgba(30, 115, 174, .12);
+    border-color: rgba(101, 188, 227, .4);
+    transform: translateY(-2px);
 }
 
 .portalSecurity svg {
-    font-size: 1.1rem;
-    flex: 0 0 auto
+    font-size: 1.2rem;
+    flex: 0 0 auto;
+    color: #65bce3;
 }
 
 .portalRight {
-    padding: clamp(30px, 5vw, 58px);
+    padding: clamp(40px, 6vw, 58px);
     display: flex;
     flex-direction: column;
-    justify-content: center
+    justify-content: center;
+    min-height: 500px;
 }
 
 .portalEyebrow {
-    font-size: .68rem;
-    letter-spacing: .2em;
-    font-weight: 950;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    font-weight: 900;
     color: #65bce3;
-    margin: 0 0 10px
+    margin: 0 0 12px;
+    text-transform: uppercase;
+    opacity: 0.9;
 }
 
 .portalRight h2 {
+    font-family: 'Press Start 2P', cursive;
     color: #f6fbff;
-    font-size: 2rem;
-    margin: 0
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin: 0 0 2.5rem;
+    /* letter-spacing: 0.05em; */
+    text-shadow: 0 0 10px rgba(101, 188, 227, 0.2);
 }
 
 .portalDescription {
     color: #8faec6;
-    font-size: .84rem;
-    line-height: 1.5;
-    margin: 10px 0 28px
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin: 8px 0 32px;
 }
 
 .field {
     display: grid;
     gap: 8px;
-    margin-bottom: 16px
+    margin-bottom: 2rem;
 }
 
 .label {
-    font-size: .72rem;
-    font-weight: 850;
-    letter-spacing: .06em;
-    color: #b7d0e3
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #b7d0e3;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-transform: uppercase;
 }
 
 .label svg {
-    vertical-align: -2px;
-    margin-right: 5px
+    font-size: 1rem;
+    color: #65bce3;
 }
 
 .input {
     height: 48px;
-    padding: 0 14px;
-    border: 1px solid rgba(176, 216, 244, .18);
-    border-radius: 13px;
-    background: rgba(1, 10, 23, .48);
+    padding: 0 16px;
+    border: 2px solid rgba(176, 216, 244, .25);
+    border-radius: 12px;
+    background: rgba(1, 10, 23, .6);
     color: #f2f9ff;
     font: inherit;
-    outline: none
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+.input::placeholder {
+    color: rgba(161, 185, 205, 0.6);
+}
+
+.input:hover {
+    border-color: rgba(101, 188, 227, .4);
+    background: rgba(1, 10, 23, .7);
 }
 
 .input:focus {
-    border-color: #4aa8d3;
-    box-shadow: 0 0 0 3px rgba(58, 157, 205, .15)
+    border-color: #65bce3;
+    background: rgba(1, 10, 23, .8);
+    box-shadow: 
+        0 0 0 4px rgba(101, 188, 227, .15),
+        inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.input:focus::placeholder {
+    color: rgba(161, 185, 205, 0.4);
 }
 
 .portalSubmit {
     width: 100%;
     height: 48px;
     border: 0;
-    border-radius: 13px;
-    background: linear-gradient(135deg, #1769aa, #2da5c8);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1769aa 0%, #2da5c8 100%);
     color: #fff;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 9px;
-    font-weight: 900;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 0.9rem;
     cursor: pointer;
-    box-shadow: 0 15px 34px rgba(20, 108, 163, .25)
+    box-shadow: 
+        0 15px 34px rgba(20, 108, 163, .35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 0.05em;
+}
+
+.portalSubmit::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.portalSubmit:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 
+        0 20px 45px rgba(20, 108, 163, .45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.portalSubmit:hover:not(:disabled)::before {
+    left: 100%;
+}
+
+.portalSubmit:active:not(:disabled) {
+    transform: translateY(0);
 }
 
 .portalSubmit:disabled {
-    opacity: .55;
-    cursor: not-allowed
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.portalSubmit:focus {
+    outline: none;
+    box-shadow: 
+        0 0 0 4px rgba(20, 108, 163, .3),
+        0 15px 34px rgba(20, 108, 163, .35);
 }
 
 .portalAlert {
-    margin-top: 14px;
-    padding: 12px 14px;
-    border: 1px solid rgba(240, 137, 137, .3);
+    margin-top: 16px;
+    padding: 14px 16px;
+    border: 2px solid rgba(255, 150, 150, .4);
     border-radius: 12px;
-    background: rgba(126, 25, 34, .22);
-    color: #ffd7d7;
-    font-size: .8rem
+    background: rgba(200, 50, 50, .12);
+    color: #ffa6a6;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-@media(max-width:820px) {
+.portalAlert::before {
+    content: '⚠';
+    flex: 0 0 auto;
+    font-size: 1.1rem;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 820px) {
     .portalCard {
-        grid-template-columns: 1fr;
-        max-width: 560px
+        max-width: 560px;
     }
 
-    .portalLeft {
-        border-right: 0;
-        border-bottom: 1px solid rgba(180, 221, 249, .15)
+    .portalRight {
+        margin-top: 80px;
+        min-height: auto;
     }
 
-    .portalHeroIcon {
-        margin-top: 30px
+    .portalTitle {
+        font-size: 0.5rem;
     }
 
-    .portalLeft h1 {
-        font-size: 2rem
-    }
-
-    .portalSecurity {
-        margin-top: 24px
+    .portalRight h2 {
+        font-size: 1.4rem;
     }
 }
 
-@media(max-width:520px) {
+@media (max-width: 520px) {
     .portalShell {
-        padding: 74px 12px 24px
+        padding: 80px 12px 24px;
     }
 
-    .portalLeft,
+    .portalCard {
+        max-width: 100%;
+        border-radius: 20px;
+    }
+
+    .portalBrand {
+        top: 20px;
+        left: 20px;
+        gap: 10px;
+    }
+
+    .portalLogo {
+        width: 44px;
+        height: 44px;
+    }
+
+    .portalTitle {
+        font-size: 0.45rem;
+    }
+
     .portalRight {
-        padding: 26px 22px
+        padding: 24px 20px;
+        margin-top: 70px;
     }
 
-    .portalLeft>p,
-    .portalSecurity {
-        display: none
+    .portalRight h2 {
+        font-size: 1.2rem;
     }
 
-    .portalHeroIcon {
-        width: 58px;
-        height: 58px;
-        font-size: 1.8rem;
-        margin-top: 24px
+    .portalDescription {
+        font-size: 0.85rem;
     }
 
     .portalBack {
-        top: 22px
+        font-size: 0.8rem;
+    }
+
+    .input {
+        height: 44px;
+        font-size: 16px; /* Previene zoom en iOS */
+    }
+
+    .portalSubmit {
+        height: 44px;
+        font-size: 0.85rem;
+    }
+}
+
+/* Accesibilidad */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Dark mode natural (ya está implementado, pero aseguramos) */
+@media (prefers-color-scheme: dark) {
+    .portalShell {
+        color-scheme: dark;
     }
 }

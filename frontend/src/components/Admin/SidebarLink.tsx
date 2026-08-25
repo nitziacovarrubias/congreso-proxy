@@ -1,10 +1,10 @@
 import { NavLink } from "react-router-dom";
+import "./SidebarLink.css";
 
 export default function SidebarLink({
     to,
     icon,
     label,
-    hint,
 }: {
     to: string;
     icon: React.ReactNode;
@@ -14,16 +14,20 @@ export default function SidebarLink({
     return (
         <NavLink
             to={to}
-            className={({ isActive }) => `navLink ${isActive ? "navLink--active" : ""}`}
+            end={to === "/admin"}
+            aria-label={label}
+            data-tooltip={label}
+            className={({ isActive }) =>
+                `navLink ${isActive ? "navLink--active" : ""}`
+            }
         >
             <div className="navLeft">
                 <div className="navIcon">{icon}</div>
-                <div style={{ minWidth: 0 }}>
+
+                <div className="navText">
                     <div className="navLabel">{label}</div>
-                    {hint && <div className="navHint">{hint}</div>}
                 </div>
             </div>
-            <span style={{ opacity: 0.55 }}>›</span>
         </NavLink>
     );
 }

@@ -1,0 +1,49 @@
+.badgeModalMeta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.badgeModalMeta > div {
+    padding: 12px;
+    border: 1px solid var(--admin-line);
+    border-radius: 12px;
+    background: #f9fbfd;
+}
+
+.badgeModalMeta span {
+    display: block;
+    font-size: .61rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: #788d9d;
+}
+
+.badgeModalMeta b {
+    display: block;
+    font-size: .76rem;
+    margin-top: 4px;
+}
+
+.badgePreview {
+    width: min(390px, 100%);
+    aspect-ratio: 2 / 3;
+    margin: 0 auto 16px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #e8eef4;
+    box-shadow: 0 16px 40px rgba(18, 53, 82, .18);
+}
+
+.badgePreview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (max-width: 580px) {
+    .badgeModalMeta {
+        grid-template-columns: 1fr;
+    }
+}

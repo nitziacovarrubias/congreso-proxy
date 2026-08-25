@@ -92,7 +92,7 @@ export default function MoreSpeakers() {
 
                                     <a
                                         className="moreSpeakers__in"
-                                        href={sp.link ?? "https://www.linkedin.com/in/..."}
+                                        href={"https://www.linkedin.com/in/..."}
                                         onClick={(e) => e.stopPropagation()}
                                         aria-label={`LinkedIn de ${sp.name}`}
                                         target="_blank"

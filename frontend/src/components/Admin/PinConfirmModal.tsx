@@ -3,6 +3,7 @@ import { HiLockClosed } from "react-icons/hi";
 import { api, ApiError } from "../../lib/apiClient";
 import type { ProtectedAction } from "../../lib/types";
 import Modal from "./Modal";
+import "./PinConfirmModal.css";
 
 export type PinRequest = {
     action: ProtectedAction;
@@ -42,7 +43,7 @@ export default function PinConfirmModal({ request, onClose }: { request: PinRequ
         <Modal open={Boolean(request)} title={request?.title ?? "Confirmar acción"} description={request?.description} onClose={onClose}>
             <form onSubmit={submit} className="pinForm">
                 <div className="pinForm__icon"><HiLockClosed /></div>
-                <label className="adminField"><span>NIP administrativo</span><input type="password" inputMode="numeric" autoComplete="one-time-code" value={pin} onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 12))} autoFocus required minLength={4} /></label>
+                <label className="adminField"><span>NIP administrativo</span><input className="adminInput" type="password" inputMode="numeric" autoComplete="one-time-code" value={pin} onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 12))} autoFocus required minLength={4} /></label>
                 {error && <div className="adminAlert adminAlert--error" role="alert">{error}</div>}
                 <div className="adminFormActions"><button type="button" className="adminButton adminButton--ghost" onClick={onClose}>Cancelar</button><button className="adminButton" disabled={loading || pin.length < 4}>{loading ? "Verificando…" : "Autorizar"}</button></div>
             </form>
