@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { publicRegistrationSchema } from "../../src/validators/schemas.js";
-import { normalizeMexicanPhone } from "../../src/utils/phone.js";
+import { normalizeInternationalPhone } from "../../src/utils/phone.js";
 import { randomToken } from "../../src/utils/crypto.js";
 
 const valid = {
@@ -9,16 +9,15 @@ const valid = {
     lastName: "Covarrubias",
     secondLastName: null,
     email: "nitzia@example.com",
-    phone: "+52 662 123 4567",
+    phone: "+526621234567",
     isStudent: true,
     academicLevel: "UNIVERSITY" as const,
     isITHStudent: true,
     controlNumber: "23330494",
     institutionName: null,
     career: "Ingeniería en Sistemas Computacionales",
-    semester: 6,
+    semester: 5,
     privacyConsent: true as const,
-    whatsappConsent: true as const,
     website: "",
 };
 
@@ -49,13 +48,14 @@ describe("validación pública", () => {
 });
 
 describe("normalización y tokens", () => {
-    it("normaliza teléfonos mexicanos a E.164", () => {
-        expect(normalizeMexicanPhone("662 123 4567")).toBe("+526621234567");
-        expect(normalizeMexicanPhone("+52 (662) 123-4567")).toBe("+526621234567");
+    it("normaliza teléfonos internacionales a E.164", () => {
+        expect(normalizeInternationalPhone("662 123 4567")).toBe("+526621234567");
+        expect(normalizeInternationalPhone("+52 (662) 123-4567")).toBe("+526621234567");
+        expect(normalizeInternationalPhone("+1 (520) 555-0123")).toBe("+15205550123");
     });
 
     it("rechaza teléfonos inválidos", () => {
-        expect(() => normalizeMexicanPhone("123")).toThrow();
+        expect(() => normalizeInternationalPhone("123")).toThrow();
     });
 
     it("genera tokens aleatorios sin información personal", () => {

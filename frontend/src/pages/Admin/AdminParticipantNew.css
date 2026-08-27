@@ -264,6 +264,50 @@
     pointer-events: none;
 }
 
+.participantPhoneInput {
+    min-height: 46px;
+    display: grid;
+    grid-template-columns: auto minmax(150px, .8fr) minmax(180px, 1.2fr);
+    align-items: center;
+    overflow: hidden;
+    border: 1px solid #cfdee8;
+    border-radius: 12px;
+    background: #fbfdff;
+}
+
+.participantPhoneInput:focus-within {
+    border-color: #398ab9;
+    box-shadow: 0 0 0 3px rgba(57, 138, 185, .12);
+}
+
+.participantPhoneInput > svg {
+    margin-left: 13px;
+    color: #5e8aa5;
+}
+
+.participantPhoneInput select,
+.participantPhoneInput input {
+    width: 100%;
+    height: 46px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #1a4058;
+    font: inherit;
+    font-size: .68rem;
+}
+
+.participantPhoneInput select {
+    padding: 0 10px;
+    border-right: 1px solid #d8e5ed;
+    background: #eef6fb;
+    cursor: pointer;
+}
+
+.participantPhoneInput input {
+    padding: 0 13px;
+}
+
 
 .participantInput,
 .participantSelect,
@@ -933,6 +977,33 @@
     line-height: 1.45;
 }
 
+.participantInitialStatus {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #eed59d;
+    border-radius: 14px;
+    background: #fff8e7;
+}
+
+.participantInitialStatus span {
+    width: fit-content;
+    padding: 6px 9px;
+    border-radius: 999px;
+    background: #fbe8b7;
+    color: #8a5a0b;
+    font-size: .66rem;
+    font-weight: 950;
+    letter-spacing: .06em;
+}
+
+.participantInitialStatus p {
+    margin: 0;
+    color: #6d6044;
+    font-size: .72rem;
+    line-height: 1.55;
+}
+
 
 /* =========================================================
    ACTIONS
@@ -1258,6 +1329,20 @@
 
 
 @media (max-width: 650px) {
+
+    .participantPhoneInput {
+        grid-template-columns: auto 1fr;
+    }
+
+    .participantPhoneInput select {
+        grid-column: 2;
+        border-right: 0;
+    }
+
+    .participantPhoneInput input {
+        grid-column: 1 / -1;
+        border-top: 1px solid #d8e5ed;
+    }
 
     .participantNewIntro,
     .participantNewSection {

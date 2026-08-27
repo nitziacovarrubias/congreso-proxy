@@ -7,11 +7,6 @@ export function escapeXml(value: string) {
         .replaceAll("'", "&apos;");
 }
 
-export function csvCell(value: unknown) {
-    const text = value == null ? "" : String(value);
-    return `"${text.replaceAll('"', '""')}"`;
-}
-
 export function cleanOptional(value: unknown) {
     if (typeof value !== "string") return undefined;
     const clean = value.trim();

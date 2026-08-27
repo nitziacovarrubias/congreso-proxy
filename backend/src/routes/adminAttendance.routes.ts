@@ -3,8 +3,8 @@ import { prisma } from "../db/prisma.js";
 import { requireAdmin } from "../middleware/auth.js";
 import { requireCsrf } from "../middleware/csrf.js";
 import { closeAttendanceSession, openAttendanceSession, scanAttendance } from "../services/attendance.service.js";
+import { createStyledWorkbook } from "../services/excel.service.js";
 import { sendSuccess } from "../utils/api.js";
-import { csvCell } from "../utils/text.js";
 import { AppError, requiredParam } from "../utils/errors.js";
 import { attendanceScanSchema, attendanceSessionSchema, paginationSchema } from "../validators/schemas.js";
 
@@ -112,18 +112,31 @@ adminAttendanceRouter.get("/:id/records", async (req, res) => {
 
 adminAttendanceRouter.get("/:id/export", async (req, res) => {
     const id = requiredParam(req.params.id);
+    const session = await prisma.attendanceSession.findUnique({ where: { id } });
+    if (!session) throw new AppError(404, "ATTENDANCE_SESSION_NOT_FOUND", "No se encontró la asistencia.");
     const result = await attendanceRecords(id, undefined, 1, 10000);
-    const header = ["Folio", "Nombre", "Paquete", "Hora", "Origen", "Escaneado por"];
-    const rows = result.items.map((record) => [
-        record.registration.folio,
-        [record.registration.firstName, record.registration.lastName, record.registration.secondLastName].filter(Boolean).join(" "),
-        record.registration.packageNameSnapshot,
-        record.scannedAt.toISOString(),
-        record.source,
-        record.scannedByAdmin?.email,
-    ]);
-    const csv = `\uFEFF${[header, ...rows].map((row) => row.map(csvCell).join(",")).join("\n")}`;
-    res.setHeader("Content-Type", "text/csv; charset=utf-8");
-    res.setHeader("Content-Disposition", `attachment; filename="asistencia-${id}.csv"`);
-    return res.send(csv);
+    const buffer = await createStyledWorkbook({
+        title: session.name,
+        subtitle: `${session.startedAt.toLocaleString("es-MX", { timeZone: "America/Hermosillo" })} · ${result.items.length} asistencias`,
+        worksheetName: "Asistencia",
+        columns: [
+            { header: "Folio", key: "folio", width: 22 },
+            { header: "Participante", key: "name", width: 36 },
+            { header: "Paquete", key: "package", width: 20 },
+            { header: "Fecha y hora", key: "scannedAt", width: 22, format: "datetime" },
+            { header: "Registro", key: "source", width: 16 },
+            { header: "Registrado por", key: "admin", width: 30 },
+        ],
+        rows: result.items.map((record) => ({
+            folio: record.registration.folio,
+            name: [record.registration.firstName, record.registration.lastName, record.registration.secondLastName].filter(Boolean).join(" "),
+            package: record.registration.packageNameSnapshot,
+            scannedAt: record.scannedAt,
+            source: record.source === "MANUAL" ? "Manual" : "Código QR",
+            admin: record.scannedByAdmin?.email,
+        })),
+    });
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.setHeader("Content-Disposition", `attachment; filename="asistencia-${id}.xlsx"`);
+    return res.send(buffer);
 });

@@ -1,7 +1,6 @@
 import { Router } from "express";
 import { publicRegistrationSchema } from "../validators/schemas.js";
 import { createRegistration, getActiveEvent } from "../services/registration.service.js";
-import { buildWhatsAppLink, deliverWhatsApp } from "../services/whatsapp.service.js";
 import { registrationRateLimit } from "../middleware/rateLimits.js";
 import { sendSuccess } from "../utils/api.js";
 import { AppError, requiredParam } from "../utils/errors.js";
@@ -52,16 +51,11 @@ publicRouter.post("/registrations", registrationRateLimit, async (req, res) => {
         ipAddress: req.ip,
     });
 
-    const whatsapp = result.idempotent
-        ? { mode: "LINK" as const, status: "LINK_READY" as const, link: buildWhatsAppLink(result.registration) }
-        : await deliverWhatsApp(result.registration);
-
     return sendSuccess(
         res,
         {
             folio: result.registration.folio,
             status: result.registration.status,
-            whatsapp,
             idempotent: result.idempotent,
         },
         result.idempotent ? "Esta solicitud ya había sido recibida." : "Recibimos tu solicitud de registro.",

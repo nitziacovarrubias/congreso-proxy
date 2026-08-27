@@ -57,7 +57,6 @@ export type RegistrationFormData = {
     career?: string | null;
     semester?: number | null;
     privacyConsent: true;
-    whatsappConsent: true;
     website?: string;
 };
 
@@ -65,11 +64,6 @@ export type RegistrationSuccess = {
     folio: string;
     status: RegistrationStatus;
     idempotent: boolean;
-    whatsapp: {
-        mode: "LINK" | "CLOUD_API";
-        status: "LINK_READY" | "SENT" | "FAILED";
-        link: string | null;
-    };
 };
 
 export type PackageBrief = { id: string; name: string; slug: string; color: string };
@@ -130,7 +124,6 @@ export type RegistrationDetail = RegistrationRow & {
     confirmedAt?: string | null;
     attendanceRecords: AttendanceHistory[];
     audit: Array<{ id: string; action: string; metadata?: unknown; createdAt: string; admin?: { email: string } | null }>;
-    whatsappDeliveries: Array<{ id: string; status: string; providerMode: string; attemptedAt: string }>;
 };
 
 export type Pagination = { page: number; pageSize: number; total: number; totalPages: number };
@@ -153,15 +146,13 @@ export type AttendanceScanResult = {
     session: AttendanceSession;
 };
 
-export type DashboardSummary = {
-    totalRegistrations: number;
-    pendingContact: number;
-    paymentPending: number;
-    confirmed: number;
-    badges: number;
-    attendanceRecords: number;
-    openSession?: AttendanceSession | null;
-    packageDistribution: Array<{ packageId: string; name: string; color: string; count: number }>;
+export type PackageRegistrationSummary = {
+    packageId: string;
+    name: string;
+    slug: string;
+    color: string;
+    registered: number;
+    paid: number;
 };
 
 export type CareerValue = string;

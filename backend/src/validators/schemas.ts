@@ -2,6 +2,7 @@ import { z } from "zod";
 
 const name = z.string().trim().min(2, "Escribe al menos 2 caracteres").max(80);
 const optionalText = z.string().trim().max(500).optional().nullable();
+const availableSemesters = [1, 3, 5, 7, 9, 11] as const;
 
 export const loginSchema = z.object({
     email: z.string().trim().toLowerCase().email("Correo inválido"),
@@ -27,14 +28,19 @@ const registrationFields = z.object({
     lastName: name,
     secondLastName: z.string().trim().max(80).optional().nullable(),
     email: z.string().trim().toLowerCase().email("Correo inválido").optional().nullable(),
-    phone: z.string().trim().min(10, "Teléfono inválido").max(30),
+    phone: z.string().trim().regex(/^\+[1-9]\d{7,14}$/, "Ingresa un teléfono válido con lada internacional"),
     isStudent: z.boolean(),
     academicLevel: z.enum(["HIGH_SCHOOL", "UNIVERSITY", "NOT_APPLICABLE"]),
     isITHStudent: z.boolean(),
     controlNumber: z.string().trim().max(30).optional().nullable(),
     institutionName: z.string().trim().max(150).optional().nullable(),
     career: z.string().trim().max(150).optional().nullable(),
-    semester: z.coerce.number().int().min(1).max(20).optional().nullable(),
+    semester: z.coerce
+        .number()
+        .int()
+        .refine((value) => availableSemesters.includes(value as (typeof availableSemesters)[number]), "Selecciona un semestre disponible")
+        .optional()
+        .nullable(),
     notes: optionalText,
 });
 
@@ -75,35 +81,20 @@ export const publicRegistrationSchema = registrationFields
     .extend({
         email: z.string().trim().toLowerCase().email("Correo inválido"),
         privacyConsent: z.literal(true, { error: "Debes aceptar el aviso de privacidad" }),
-        whatsappConsent: z.literal(true, { error: "Autoriza el contacto por WhatsApp para continuar" }),
         website: z.string().max(0).optional(),
     })
     .superRefine(validateAcademicFields);
 
-export const adminRegistrationSchema = registrationFields
-    .extend({
-        payment: z
-            .object({
-                amount: z.coerce.number().nonnegative(),
-                currency: z.string().trim().length(3).default("MXN"),
-                method: z.enum(["CASH", "BANK_TRANSFER", "OTHER"]),
-                status: z.enum(["PENDING", "REPORTED", "CONFIRMED", "REJECTED", "REFUNDED"]),
-                reference: z.string().trim().max(120).optional().nullable(),
-                notes: optionalText,
-            })
-            .optional(),
-    })
-    .superRefine(validateAcademicFields);
+export const adminRegistrationSchema = registrationFields.superRefine(validateAcademicFields);
 
 export const registrationPatchSchema = registrationFields.partial();
 
-export const paymentSchema = z.object({
-    amount: z.coerce.number().nonnegative(),
-    currency: z.string().trim().length(3).default("MXN"),
-    method: z.enum(["CASH", "BANK_TRANSFER", "OTHER"]),
-    status: z.enum(["PENDING", "REPORTED", "CONFIRMED", "REJECTED", "REFUNDED"]),
-    reference: z.string().trim().max(120).optional().nullable(),
-    notes: optionalText,
+export const markPaidSchema = z.object({
+    amount: z.coerce.number().positive("La cantidad debe ser mayor a cero").max(999999.99),
+});
+
+export const packageSettingsSchema = z.object({
+    price: z.coerce.number().nonnegative("El precio no puede ser negativo").max(999999.99),
 });
 
 export const attendanceSessionSchema = z.object({
@@ -114,7 +105,7 @@ export const attendanceSessionSchema = z.object({
 export const attendanceScanSchema = z
     .object({
         qrToken: z.string().trim().min(10).max(500).optional(),
-        folio: z.string().trim().min(4).max(40).optional(),
+        folio: z.string().trim().regex(/^PX\d{2}-[A-F0-9]{10}$/i, "Escribe un folio con formato PX26-XXXXXXXXXX").optional(),
         source: z.enum(["QR_CAMERA", "MANUAL"]).default("QR_CAMERA"),
     })
     .refine((value) => Boolean(value.qrToken || value.folio), {

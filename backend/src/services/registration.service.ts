@@ -3,7 +3,7 @@ import { prisma } from "../db/prisma.js";
 import { AppError } from "../utils/errors.js";
 import { makeFolio, randomToken } from "../utils/crypto.js";
 import { cleanOptional } from "../utils/text.js";
-import { normalizeMexicanPhone } from "../utils/phone.js";
+import { normalizeInternationalPhone } from "../utils/phone.js";
 import { writeAudit } from "./audit.service.js";
 
 export type RegistrationInput = {
@@ -22,7 +22,6 @@ export type RegistrationInput = {
     semester?: number | null;
     notes?: string | null;
     privacyConsent?: boolean;
-    whatsappConsent?: boolean;
 };
 
 export async function getActiveEvent() {
@@ -76,7 +75,7 @@ export async function createRegistration(input: {
     const selectedPackage = event.packages.find((item) => item.id === input.data.packageId);
     if (!selectedPackage) throw new AppError(400, "INVALID_PACKAGE", "El paquete seleccionado no está disponible.");
 
-    const phone = normalizeMexicanPhone(input.data.phone);
+    const phone = normalizeInternationalPhone(input.data.phone);
     const email = input.data.email?.trim().toLowerCase() || null;
     const controlNumber = cleanOptional(input.data.controlNumber) ?? null;
     const duplicates = await findDuplicateRegistrations({ eventId: event.id, email, phone, controlNumber });
@@ -112,7 +111,6 @@ export async function createRegistration(input: {
                 source: input.source,
                 packageNameSnapshot: selectedPackage.name,
                 packagePriceSnapshot: selectedPackage.price,
-                whatsappConsent: input.data.whatsappConsent ?? input.source === "ADMIN",
                 privacyConsent: input.data.privacyConsent ?? input.source === "ADMIN",
                 notes: cleanOptional(input.data.notes) ?? null,
                 submissionKey: input.submissionKey ?? null,

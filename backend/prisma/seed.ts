@@ -22,7 +22,7 @@ const packages = [
         description: "Acceso esencial a la experiencia PROXY.",
         price: "1000.00",
         color: "#1769aa",
-        badgeBackgroundPath: "src/assets/badge-backgrounds/megabyte.svg",
+        badgeBackgroundPath: "src/assets/badge-background/megabyte.svg",
         displayOrder: 1,
     },
     {
@@ -31,7 +31,7 @@ const packages = [
         description: "Más aprendizaje con talleres incluidos.",
         price: "1150.00",
         color: "#168aad",
-        badgeBackgroundPath: "src/assets/badge-backgrounds/gigabyte.svg",
+        badgeBackgroundPath: "src/assets/badge-background/gigabyte.svg",
         displayOrder: 2,
     },
     {
@@ -40,7 +40,7 @@ const packages = [
         description: "La mejor relación valor/precio.",
         price: "1300.00",
         color: "#2f6fd0",
-        badgeBackgroundPath: "src/assets/badge-backgrounds/terabyte.svg",
+        badgeBackgroundPath: "src/assets/badge-background/terabyte.svg",
         displayOrder: 3,
     },
     {
@@ -49,7 +49,7 @@ const packages = [
         description: "La experiencia completa PROXY.",
         price: "1500.00",
         color: "#2444a7",
-        badgeBackgroundPath: "src/assets/badge-backgrounds/petabyte.svg",
+        badgeBackgroundPath: "src/assets/badge-background/petabyte.svg",
         displayOrder: 4,
     },
 ];
@@ -87,7 +87,13 @@ async function main() {
     for (const item of packages) {
         await prisma.package.upsert({
             where: { eventId_slug: { eventId: event.id, slug: item.slug } },
-            update: { ...item, isActive: true },
+            update: {
+                name: item.name,
+                description: item.description,
+                color: item.color,
+                displayOrder: item.displayOrder,
+                isActive: true,
+            },
             create: { ...item, eventId: event.id, currency: "MXN" },
         });
     }

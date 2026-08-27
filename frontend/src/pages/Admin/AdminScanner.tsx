@@ -24,6 +24,8 @@ type Feedback = {
     result?: AttendanceScanResult;
 };
 
+const FOLIO_SUFFIX_LENGTH = 10;
+
 const messages: Record<string, string> = {
     QR_NOT_FOUND:
         "El QR o folio no pertenece a un carnet válido.",
@@ -32,7 +34,7 @@ const messages: Record<string, string> = {
         "El carnet fue revocado.",
 
     REGISTRATION_NOT_CONFIRMED:
-        "El participante aún no está confirmado.",
+        "El participante no cuenta con un pago confirmado.",
 
     ATTENDANCE_CLOSED:
         "La asistencia ya fue finalizada.",
@@ -48,6 +50,11 @@ export default function AdminScanner() {
         queryKey: ["attendance-sessions"],
         queryFn: api.attendance.list,
         refetchInterval: 10_000,
+    });
+
+    const event = useQuery({
+        queryKey: ["public-event"],
+        queryFn: api.public.event,
     });
 
     const openSession = useMemo(
@@ -72,16 +79,9 @@ export default function AdminScanner() {
     const [starting, setStarting] =
         useState(false);
 
-    const [manualCells, setManualCells] = useState([
-        "P",
-        "X",
-        "2",
-        "6",
-        "",
-        "",
-        "",
-        "",
-    ]);
+    const [manualCells, setManualCells] = useState<string[]>(
+        () => Array.from({ length: FOLIO_SUFFIX_LENGTH }, () => "")
+    );
 
     const manualInputRefs = useRef<Array<HTMLInputElement | null>>([]);
 
@@ -91,26 +91,20 @@ export default function AdminScanner() {
     const [sound, setSound] =
         useState(true);
 
-    const manualCode = `${manualCells.slice(0, 4).join("")}-${manualCells
-        .slice(4)
-        .join("")}`;
+    const folioPrefix = useMemo(() => {
+        const edition = event.data?.edition.replace(/\D/g, "").slice(-2);
+        return `PX${edition || "26"}`;
+    }, [event.data?.edition]);
+
+    const manualCode = `${folioPrefix}-${manualCells.join("")}`;
 
     const manualComplete = manualCells.every((cell) => cell !== "");
 
     const resetManualCode = () => {
-        setManualCells([
-            "P",
-            "X",
-            "2",
-            "6",
-            "",
-            "",
-            "",
-            "",
-        ]);
+        setManualCells(Array.from({ length: FOLIO_SUFFIX_LENGTH }, () => ""));
 
         window.setTimeout(() => {
-            manualInputRefs.current[4]?.focus();
+            manualInputRefs.current[0]?.focus();
         }, 0);
     };
 
@@ -118,18 +112,10 @@ export default function AdminScanner() {
         index: number,
         value: string
     ) => {
-        let nextValue = value
+        const nextValue = value
             .toUpperCase()
-            .replace(/[^A-Z0-9]/g, "")
+            .replace(/[^A-F0-9]/g, "")
             .slice(-1);
-
-        /*
-        * Las últimas 4 posiciones corresponden
-        * al número del folio.
-        */
-        if (index >= 4) {
-            nextValue = nextValue.replace(/\D/g, "");
-        }
 
         if (!nextValue) {
             return;
@@ -143,7 +129,7 @@ export default function AdminScanner() {
             return next;
         });
 
-        if (index < 7) {
+        if (index < FOLIO_SUFFIX_LENGTH - 1) {
             window.setTimeout(() => {
                 manualInputRefs.current[index + 1]?.focus();
                 manualInputRefs.current[index + 1]?.select();
@@ -234,25 +220,23 @@ export default function AdminScanner() {
             return;
         }
 
-        const values = pasted.slice(0, 8).split("");
+        const suffix = pasted.startsWith(folioPrefix)
+            ? pasted.slice(folioPrefix.length)
+            : pasted;
+        const values = suffix
+            .replace(/[^A-F0-9]/g, "")
+            .slice(0, FOLIO_SUFFIX_LENGTH)
+            .split("");
 
         setManualCells((current) => {
             const next = [...current];
 
-            values.forEach((value, index) => {
-                if (index >= 4 && !/\d/.test(value)) {
-                    return;
-                }
-
-                next[index] = value;
-            });
+            values.forEach((value, index) => { next[index] = value; });
 
             return next;
         });
 
-        const nextEmptyIndex = values.length >= 8
-            ? 7
-            : values.length;
+        const nextEmptyIndex = Math.min(values.length, FOLIO_SUFFIX_LENGTH - 1);
 
         window.setTimeout(() => {
             manualInputRefs.current[nextEmptyIndex]?.focus();
@@ -376,28 +360,9 @@ export default function AdminScanner() {
 
             beep(!already);
 
-            /*
-            * Solo limpiamos automáticamente cuando
-            * realmente se registró una nueva asistencia.
-            */
-            if (!already) {
-                resetManualCode();
-            }
             resetManualCode();
 
-            await Promise.all([
-                queryClient.invalidateQueries({
-                    queryKey: [
-                        "attendance-sessions",
-                    ],
-                }),
-
-                queryClient.invalidateQueries({
-                    queryKey: [
-                        "dashboard-summary",
-                    ],
-                }),
-            ]);
+            await queryClient.invalidateQueries({ queryKey: ["attendance-sessions"] });
         } catch (reason) {
             const apiError =
                 reason instanceof ApiError
@@ -744,7 +709,7 @@ export default function AdminScanner() {
                     {/* Manual */}
                     <div className="scannerBlock">
                         <div className="scannerBlock__label">
-                            Código manual
+                            Folio manual
                         </div>
 
                         <form
@@ -761,44 +726,7 @@ export default function AdminScanner() {
                             }}
                         >
                             <div className="scannerCodeEntry">
-
-                                <div className="scannerCodeGroup">
-                                    {manualCells
-                                        .slice(0, 4)
-                                        .map((value, index) => (
-                                            <input
-                                                key={index}
-                                                ref={(element) => {
-                                                    manualInputRefs.current[index] =
-                                                        element;
-                                                }}
-                                                type="text"
-                                                maxLength={1}
-                                                className="scannerCodeCell scannerCodeCell--prefix"
-                                                value={value}
-                                                placeholder="#"
-                                                aria-label={`Carácter ${index + 1}`}
-                                                autoComplete="off"
-                                                spellCheck={false}
-                                                onChange={(event) =>
-                                                    handleManualCellChange(
-                                                        index,
-                                                        event.target.value
-                                                    )
-                                                }
-                                                onKeyDown={(event) =>
-                                                    handleManualKeyDown(
-                                                        index,
-                                                        event
-                                                    )
-                                                }
-                                                onPaste={handleManualPaste}
-                                                onFocus={(event) =>
-                                                    event.currentTarget.select()
-                                                }
-                                            />
-                                        ))}
-                                </div>
+                                <div className="scannerCodePrefix" aria-label={`Prefijo ${folioPrefix}`}>{folioPrefix}</div>
 
                                 <span
                                     className="scannerCodeSeparator"
@@ -807,47 +735,25 @@ export default function AdminScanner() {
                                     −
                                 </span>
 
-                                <div className="scannerCodeGroup">
-                                    {manualCells
-                                        .slice(4)
-                                        .map((value, relativeIndex) => {
-                                            const index =
-                                                relativeIndex + 4;
-
-                                            return (
-                                                <input
-                                                    key={index}
-                                                    ref={(element) => {
-                                                        manualInputRefs.current[index] =
-                                                            element;
-                                                    }}
-                                                    type="text"
-                                                    inputMode="numeric"
-                                                    maxLength={1}
-                                                    className="scannerCodeCell"
-                                                    value={value}
-                                                    placeholder="#"
-                                                    aria-label={`Número ${relativeIndex + 1}`}
-                                                    autoComplete="off"
-                                                    onChange={(event) =>
-                                                        handleManualCellChange(
-                                                            index,
-                                                            event.target.value
-                                                        )
-                                                    }
-                                                    onKeyDown={(event) =>
-                                                        handleManualKeyDown(
-                                                            index,
-                                                            event
-                                                        )
-                                                    }
-                                                    onPaste={handleManualPaste}
-                                                    onFocus={(event) =>
-                                                        event.currentTarget.select()
-                                                    }
-                                                />
-                                            );
-                                        })}
+                                <div className="scannerCodeGroup scannerCodeGroup--folio">
+                                    {manualCells.map((value, index) => (
+                                        <input
+                                            key={index}
+                                            ref={(element) => { manualInputRefs.current[index] = element; }}
+                                            type="text"
+                                            maxLength={1}
+                                            className="scannerCodeCell"
+                                            value={value}
+                                            placeholder="·"
+                                            aria-label={`Carácter del folio ${index + 1}`}
+                                            autoComplete="off"
+                                            spellCheck={false}
+                                            onChange={(event) => handleManualCellChange(index, event.target.value)}
+                                            onKeyDown={(event) => handleManualKeyDown(index, event)}
+                                            onPaste={handleManualPaste}
+                                            onFocus={(event) => event.currentTarget.select()}
+                                        />
+                                    ))}
                                 </div>
                             </div>
 
@@ -855,15 +761,7 @@ export default function AdminScanner() {
                                 <span>Folio</span>
 
                                 <strong>
-                                    {manualCells
-                                        .slice(0, 4)
-                                        .map((value) => value || "•")
-                                        .join("")}
-                                    -
-                                    {manualCells
-                                        .slice(4)
-                                        .map((value) => value || "•")
-                                        .join("")}
+                                    {folioPrefix}-{manualCells.map((value) => value || "•").join("")}
                                 </strong>
                             </div>
 
@@ -877,7 +775,7 @@ export default function AdminScanner() {
                                 }
                             >
                                 <HiCheckCircle />
-                                Registrar acceso
+                                Registrar asistencia
                             </button>
                         </form>
                     </div>

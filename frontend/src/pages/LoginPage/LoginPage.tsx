@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { HiArrowRight, HiLockClosed, HiOutlineMail, HiCheckCircle } from "react-icons/hi";
+import { HiArrowRight, HiLockClosed, HiOutlineMail } from "react-icons/hi";
 import { useAuth } from "../../context/AuthContext";
 import { ApiError } from "../../lib/apiClient";
 import "./LoginPage.css";

@@ -901,21 +901,48 @@ img {
     align-items: center;
     justify-content: center;
 
-    gap: 12px;
+    gap: 9px;
 }
 
 
 .scannerCodeGroup {
     display: grid;
-    grid-template-columns: repeat(4, 48px);
+    grid-template-columns: repeat(10, 36px);
 
-    gap: 8px;
+    gap: 5px;
+}
+
+
+.scannerCodePrefix {
+    min-width: 74px;
+    height: 52px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 12px;
+
+    border: 1px solid rgba(126, 198, 235, .12);
+    border-radius: 13px;
+
+    color: #8bcbe7;
+    background: rgba(39, 117, 155, .07);
+
+    font-family:
+        "SFMono-Regular",
+        Consolas,
+        "Liberation Mono",
+        monospace;
+    font-size: .86rem;
+    font-weight: 800;
+    letter-spacing: .04em;
 }
 
 
 .scannerCodeCell {
-    width: 48px;
-    height: 56px;
+    width: 36px;
+    height: 52px;
 
     padding: 0;
 
@@ -1001,25 +1028,6 @@ img {
             rgba(53, 180, 231, .09),
         inset 0 1px 0
             rgba(255, 255, 255, .04);
-}
-
-
-/*
-   PX26 precargado.
-   Un poco diferente visualmente para
-   distinguir el prefijo del número.
-*/
-
-.scannerCodeCell--prefix {
-    color: #72b7d7;
-
-    background:
-        rgba(39, 117, 155, .055);
-}
-
-
-.scannerCodeCell--prefix:focus {
-    color: #c4edff;
 }
 
 
@@ -1449,15 +1457,24 @@ img {
     }
 
     .scannerCodeEntry {
+        flex-wrap: wrap;
+
         gap: 7px;
     }
 
 
     .scannerCodeGroup {
         grid-template-columns:
-            repeat(4, minmax(37px, 44px));
+            repeat(5, minmax(38px, 1fr));
 
         gap: 5px;
+
+        width: 100%;
+    }
+
+
+    .scannerCodePrefix {
+        height: 48px;
     }
 
 

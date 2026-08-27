@@ -354,15 +354,21 @@
     box-shadow: 0 0 0 3px rgba(45, 128, 187, .13)
 }
 
-.phoneInput b {
-    display: grid;
-    place-items: center;
-    padding: 0 14px;
+.phoneInput select {
+    width: min(245px, 44%);
+    flex: 0 0 auto;
+    border: 0 !important;
+    border-right: 1px solid #cad9e5 !important;
+    border-radius: 0 !important;
     background: #e9f3fb;
-    color: #285d85
+    color: #285d85;
+    box-shadow: none !important;
+    cursor: pointer
 }
 
 .phoneInput input {
+    min-width: 0;
+    flex: 1 1 auto;
     border: 0 !important;
     box-shadow: none !important
 }
@@ -586,21 +592,16 @@
     margin-top: 28px
 }
 
-.registrationButton--whatsapp {
-    background: #168d56
-}
-
-.registrationSuccess__sent {
-    padding: 13px;
-    border-radius: 13px;
-    background: #e7f8ef;
-    color: #137144;
-    font-weight: 800
-}
-
-.registrationSuccess__notice {
-    margin: 0 !important;
-    font-size: .8rem
+.registrationSuccess__contactNotice {
+    margin-top: 24px;
+    padding: 18px 20px;
+    border: 1px solid #c8deec;
+    border-radius: 16px;
+    background: #eef7fc;
+    color: #245b7d;
+    font-size: .9rem;
+    font-weight: 750;
+    line-height: 1.55
 }
 
 .registrationTopbar,
@@ -677,6 +678,29 @@
 
     .registrationIntro h1 {
         font-size: 1.9rem
+    }
+
+    .phoneInput {
+        height: auto;
+        flex-direction: column;
+        overflow: visible;
+        border: 0;
+        background: transparent;
+        gap: 8px
+    }
+
+    .phoneInput select {
+        width: 100%;
+        height: 48px;
+        border: 1px solid #cad9e5 !important;
+        border-radius: 13px !important
+    }
+
+    .phoneInput input {
+        height: 48px;
+        border: 1px solid #cad9e5 !important;
+        border-radius: 13px !important;
+        background: #fbfdff
     }
 
     .registrationIntro>p:not(.registrationEyebrow) {

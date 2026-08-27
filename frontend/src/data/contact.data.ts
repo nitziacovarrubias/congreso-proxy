@@ -1,7 +1,6 @@
 import type { IconType } from "react-icons";
 import { SiInstagram, SiFacebook } from "react-icons/si";
 import { HiOutlineMail, HiOutlineLocationMarker } from "react-icons/hi";
-import { BsWhatsapp } from "react-icons/bs";
 
 export type FooterLink = {
     label: string;
@@ -75,20 +74,12 @@ export const contactFooterData: ContactFooterData = {
             label: "congresoproxy@gmail.com",
             href: "mailto:congresoproxy@gmail.com",
         },
-        {
-            icon: BsWhatsapp,
-            label: "+52 662 414 8395",
-            href: "https://wa.me/526624148395",
-            external: true,
-        },
     ],
 
     socialsTitle: "Síguenos",
     socials: [
         { icon: SiInstagram, label: "Instagram", href: "https://www.instagram.com/congresoproxy/" },
         { icon: SiFacebook, label: "Facebook", href: "https://www.facebook.com/congresoproxy/" },
-        // { icon: FaXTwitter, label: "X", href: "https://x.com/congreso_proxy?lang=es" },
-        // { icon: SiTiktok, label: "TikTok", href: "#" },
     ],
 
     termsTitle: "Términos",

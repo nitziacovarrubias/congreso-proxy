@@ -238,7 +238,7 @@ const Home = () => {
                 variant="mobile"
                 countdown={countdown}
                 title="TIEMPO RESTANTE"
-                ctaHref="#reservaciones"
+                ctaHref="/registro"
                 ctaLabel="REGISTRARSE"
               />
             </div>
@@ -268,7 +268,7 @@ const Home = () => {
                 variant="board"
                 countdown={countdown}
                 title="TIEMPO RESTANTE"
-                ctaHref="#registro"
+                ctaHref="/registro"
                 ctaLabel="REGISTRARSE"
               />
             </div>

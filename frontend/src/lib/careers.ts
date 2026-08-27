@@ -1,16 +1,18 @@
 export const CAREERS = [
-    { value: "ING_SISTEMAS_COMPUTACIONALES", label: "Ing. en Sistemas Computacionales" },
-    { value: "ING_INFORMATICA", label: "Ing. Informática" },
-    { value: "ING_AERONAUTICA", label: "Ing. Aeronáutica" },
-    { value: "ING_BIOMEDICA", label: "Ing. Biomédica" },
-    { value: "ING_ELECTRICA", label: "Ing. Eléctrica" },
-    { value: "ING_ELECTRONICA", label: "Ing. Electrónica" },
-    { value: "ING_EN_GESTION_EMPRESARIAL", label: "Ing. en Gestión Empresarial" },
-    { value: "ING_INDUSTRIAL", label: "Ing. Industrial" },
-    { value: "ING_MECANICA", label: "Ing. Mecánica" },
-    { value: "ING_MECATRONICA", label: "Ing. Mecatrónica" },
-    { value: "LIC_EN_ADMINISTRACION", label: "Lic. en Administración" },
-    { value: "ING_INDUSTRIAL_100_INGLES", label: "Ing. Industrial (100% Inglés)" },
+    { value: "Ingeniería en Sistemas Computacionales", label: "Ingeniería en Sistemas Computacionales" },
+    { value: "Ingeniería Informática", label: "Ingeniería Informática" },
+    { value: "Ingeniería Aeronáutica", label: "Ingeniería Aeronáutica" },
+    { value: "Ingeniería Biomédica", label: "Ingeniería Biomédica" },
+    { value: "Ingeniería Eléctrica", label: "Ingeniería Eléctrica" },
+    { value: "Ingeniería Electrónica", label: "Ingeniería Electrónica" },
+    { value: "Ingeniería en Gestión Empresarial", label: "Ingeniería en Gestión Empresarial" },
+    { value: "Ingeniería Industrial", label: "Ingeniería Industrial" },
+    { value: "Ingeniería Mecánica", label: "Ingeniería Mecánica" },
+    { value: "Ingeniería Mecatrónica", label: "Ingeniería Mecatrónica" },
+    { value: "Licenciatura en Administración", label: "Licenciatura en Administración" },
+    { value: "Ingeniería Industrial (100% Inglés)", label: "Ingeniería Industrial (100% Inglés)" },
 ] as const;
 
 export type CareerValue = typeof CAREERS[number]["value"];
+
+export const AVAILABLE_SEMESTERS = [1, 3, 5, 7, 9, 11] as const;

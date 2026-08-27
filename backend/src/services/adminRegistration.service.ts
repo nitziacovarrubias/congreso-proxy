@@ -1,18 +1,16 @@
 import {
     Prisma,
     type AcademicLevel,
-    type PaymentMethod,
-    type PaymentStatus,
     type ProtectedAction,
     type RegistrationStatus,
 } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import { AppError } from "../utils/errors.js";
 import { cleanOptional } from "../utils/text.js";
-import { normalizeMexicanPhone } from "../utils/phone.js";
+import { normalizeInternationalPhone } from "../utils/phone.js";
 import { consumeProtectedAction } from "./actionAuthorization.service.js";
 import { writeAudit } from "./audit.service.js";
-import { ensureBadge } from "./registration.service.js";
+import { ensureBadge, getActiveEvent } from "./registration.service.js";
 
 export async function listRegistrations(query: {
     page: number;
@@ -20,7 +18,7 @@ export async function listRegistrations(query: {
     q?: string;
     status?: RegistrationStatus;
     packageId?: string;
-    paymentStatus?: PaymentStatus;
+    paid?: boolean;
     institution?: string;
     sort?: string;
     direction?: "asc" | "desc";
@@ -29,7 +27,8 @@ export async function listRegistrations(query: {
         deletedAt: null,
         ...(query.status ? { status: query.status } : {}),
         ...(query.packageId ? { packageId: query.packageId } : {}),
-        ...(query.paymentStatus ? { payments: { some: { status: query.paymentStatus } } } : {}),
+        ...(query.paid === true ? { payments: { some: { status: "CONFIRMED" } } } : {}),
+        ...(query.paid === false ? { payments: { none: { status: "CONFIRMED" } } } : {}),
         ...(query.institution ? { institutionName: { contains: query.institution, mode: "insensitive" } } : {}),
     };
     if (query.q?.trim()) {
@@ -58,12 +57,42 @@ export async function listRegistrations(query: {
             include: {
                 package: { select: { id: true, name: true, slug: true, color: true } },
                 badge: { select: { id: true, status: true, generatedAt: true } },
-                payments: { orderBy: { createdAt: "desc" }, take: 1 },
+                payments: { where: { status: "CONFIRMED" }, orderBy: { createdAt: "desc" }, take: 1 },
                 _count: { select: { attendanceRecords: true } },
             },
         }),
     ]);
     return { items, pagination: { page: query.page, pageSize: query.pageSize, total, totalPages: Math.ceil(total / query.pageSize) } };
+}
+
+export async function packageRegistrationSummary() {
+    const event = await getActiveEvent();
+    return Promise.all(
+        event.packages.map(async (pkg) => {
+            const baseWhere: Prisma.RegistrationWhereInput = {
+                eventId: event.id,
+                packageId: pkg.id,
+                deletedAt: null,
+            };
+            const [registered, paid] = await prisma.$transaction([
+                prisma.registration.count({ where: baseWhere }),
+                prisma.registration.count({
+                    where: {
+                        ...baseWhere,
+                        payments: { some: { status: "CONFIRMED" } },
+                    },
+                }),
+            ]);
+            return {
+                packageId: pkg.id,
+                name: pkg.name,
+                slug: pkg.slug,
+                color: pkg.color,
+                registered,
+                paid,
+            };
+        }),
+    );
 }
 
 export async function registrationDetail(id: string) {
@@ -78,7 +107,6 @@ export async function registrationDetail(id: string) {
                 orderBy: { scannedAt: "desc" },
                 include: { attendanceSession: { select: { id: true, name: true, startedAt: true, endedAt: true, status: true } } },
             },
-            whatsappDeliveries: { orderBy: { attemptedAt: "desc" }, take: 10 },
         },
     });
     if (!registration) throw new AppError(404, "REGISTRATION_NOT_FOUND", "No se encontró el registro.");
@@ -135,7 +163,7 @@ export async function updateRegistration(input: {
         ...(typeof input.data.lastName === "string" ? { lastName: input.data.lastName.trim() } : {}),
         ...(Object.hasOwn(input.data, "secondLastName") ? { secondLastName: cleanOptional(input.data.secondLastName) ?? null } : {}),
         ...(Object.hasOwn(input.data, "email") ? { email: cleanOptional(input.data.email)?.toLowerCase() ?? null } : {}),
-        ...(typeof input.data.phone === "string" ? { phone: normalizeMexicanPhone(input.data.phone) } : {}),
+        ...(typeof input.data.phone === "string" ? { phone: normalizeInternationalPhone(input.data.phone) } : {}),
         isStudent,
         academicLevel: academicLevel as AcademicLevel,
         isITHStudent,
@@ -160,80 +188,71 @@ export async function updateRegistration(input: {
     });
 }
 
-export async function recordPayment(input: {
+export async function markRegistrationPaid(input: {
     registrationId: string;
-    data: {
-        amount: number;
-        currency: string;
-        method: PaymentMethod;
-        status: PaymentStatus;
-        reference?: string | null;
-        notes?: string | null;
-    };
+    amount: number;
     adminId: string;
     authorization?: string;
     ipAddress?: string;
 }) {
+    await consumeProtectedAction({
+        token: input.authorization,
+        adminId: input.adminId,
+        action: "PAYMENT_OVERRIDE",
+        resourceId: input.registrationId,
+    });
+
     const registration = await prisma.registration.findFirst({ where: { id: input.registrationId, deletedAt: null } });
     if (!registration) throw new AppError(404, "REGISTRATION_NOT_FOUND", "No se encontró el registro.");
-    const confirmedPayment = await prisma.payment.findFirst({ where: { registrationId: input.registrationId, status: "CONFIRMED" } });
-    if (confirmedPayment) {
-        await consumeProtectedAction({
-            token: input.authorization,
-            adminId: input.adminId,
-            action: "PAYMENT_OVERRIDE",
-            resourceId: input.registrationId,
-        });
-    }
 
     return prisma.$transaction(async (tx) => {
-        const payment = await tx.payment.create({
+        const currentPayment = await tx.payment.findFirst({
+            where: { registrationId: input.registrationId, status: "CONFIRMED" },
+            orderBy: { createdAt: "desc" },
+        });
+
+        const paymentData = {
+            amount: new Prisma.Decimal(input.amount),
+            currency: "MXN",
+            method: "OTHER" as const,
+            status: "CONFIRMED" as const,
+            reference: null,
+            notes: null,
+            confirmedByAdminId: input.adminId,
+            confirmedAt: new Date(),
+        };
+
+        const payment = currentPayment
+            ? await tx.payment.update({ where: { id: currentPayment.id }, data: paymentData })
+            : await tx.payment.create({
+                data: {
+                    registrationId: input.registrationId,
+                    ...paymentData,
+                },
+            });
+
+        const updatedRegistration = await tx.registration.update({
+            where: { id: input.registrationId },
             data: {
-                registrationId: input.registrationId,
-                amount: new Prisma.Decimal(input.data.amount),
-                currency: input.data.currency.toUpperCase(),
-                method: input.data.method,
-                status: input.data.status,
-                reference: cleanOptional(input.data.reference) ?? null,
-                notes: cleanOptional(input.data.notes) ?? null,
-                confirmedByAdminId: input.data.status === "CONFIRMED" ? input.adminId : null,
-                confirmedAt: input.data.status === "CONFIRMED" ? new Date() : null,
+                status: "CONFIRMED",
+                confirmedAt: registration.confirmedAt ?? new Date(),
             },
         });
-        const registrationStatus = input.data.status === "CONFIRMED" ? "PAYMENT_REVIEW" : "PAYMENT_PENDING";
-        await tx.registration.update({ where: { id: input.registrationId }, data: { status: registrationStatus } });
+        const badge = await ensureBadge(tx, input.registrationId);
+
         await writeAudit(tx, {
             adminId: input.adminId,
-            action: input.data.status === "CONFIRMED" ? "PAYMENT_CONFIRMED" : "PAYMENT_RECORDED",
+            action: currentPayment ? "PAYMENT_UPDATED" : "PAYMENT_CONFIRMED",
             entityType: "Registration",
             entityId: input.registrationId,
-            metadata: { paymentId: payment.id, amount: String(payment.amount), method: payment.method, status: payment.status },
+            metadata: { paymentId: payment.id, amount: String(payment.amount), badgeId: badge.id },
             ipAddress: input.ipAddress,
         });
-        return payment;
-    });
-}
-
-export async function confirmRegistration(input: { id: string; adminId: string; ipAddress?: string }) {
-    return prisma.$transaction(async (tx) => {
-        const registration = await tx.registration.findFirst({ where: { id: input.id, deletedAt: null } });
-        if (!registration) throw new AppError(404, "REGISTRATION_NOT_FOUND", "No se encontró el registro.");
-        const payment = await tx.payment.findFirst({ where: { registrationId: input.id, status: "CONFIRMED" } });
-        if (!payment) throw new AppError(409, "PAYMENT_NOT_CONFIRMED", "Confirma un pago antes de confirmar al participante.");
-        const updated = await tx.registration.update({
-            where: { id: input.id },
-            data: { status: "CONFIRMED", confirmedAt: registration.confirmedAt ?? new Date() },
-        });
-        const badge = await ensureBadge(tx, input.id);
-        await writeAudit(tx, {
-            adminId: input.adminId,
-            action: "REGISTRATION_CONFIRMED",
-            entityType: "Registration",
-            entityId: input.id,
-            metadata: { badgeId: badge.id },
-            ipAddress: input.ipAddress,
-        });
-        return { registration: updated, badge: { id: badge.id, status: badge.status, generatedAt: badge.generatedAt } };
+        return {
+            payment,
+            registration: updatedRegistration,
+            badge: { id: badge.id, status: badge.status, generatedAt: badge.generatedAt },
+        };
     });
 }
 

@@ -1,11 +1,21 @@
-#!/usr/bin/env bash
 set -euo pipefail
 
 proxy_instance="proxy-integration-$$"
 proxy_test_password="Integration-${proxy_instance}-Aa!"
 proxy_jwt_secret="integration-only-jwt-secret-${proxy_instance}-at-least-32-characters"
 proxy_node_options="--require=$PWD/scripts/node-network-loopback.cjs"
+proxy_npm_cache="/tmp/${proxy_instance}-npm-cache"
+proxy_xdg_data="/tmp/${proxy_instance}-data"
+proxy_xdg_config="/tmp/${proxy_instance}-config"
+proxy_xdg_cache="/tmp/${proxy_instance}-cache"
 printf -v proxy_test_pin '%04d' "$((1000 + $$ % 9000))"
+
+# Prisma carga la configuración antes de iniciar la base efímera.
+export DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:5432/postgres?schema=public"
+export npm_config_cache="$proxy_npm_cache"
+export XDG_DATA_HOME="$proxy_xdg_data"
+export XDG_CONFIG_HOME="$proxy_xdg_config"
+export XDG_CACHE_HOME="$proxy_xdg_cache"
 
 cleanup_proxy_database() {
   NODE_OPTIONS="$proxy_node_options" CHECKPOINT_DISABLE=1 PRISMA_HIDE_UPDATE_MESSAGE=1 ./node_modules/.bin/prisma dev rm "$proxy_instance" --force >/dev/null 2>&1 || true
@@ -31,8 +41,6 @@ export ADMIN_SEED_PASSWORD="$proxy_test_password"
 export ADMIN_CONFIRMATION_PIN="$proxy_test_pin"
 export TEST_ADMIN_PASSWORD="$proxy_test_password"
 export TEST_ADMIN_PIN="$proxy_test_pin"
-export WHATSAPP_MODE=LINK
-export WHATSAPP_PHONE=526624148395
 
 CHECKPOINT_DISABLE=1 PRISMA_HIDE_UPDATE_MESSAGE=1 ./node_modules/.bin/prisma migrate deploy
 CHECKPOINT_DISABLE=1 PRISMA_HIDE_UPDATE_MESSAGE=1 ./node_modules/.bin/prisma db seed

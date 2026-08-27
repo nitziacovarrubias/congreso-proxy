@@ -8,11 +8,11 @@ import { requireCsrf } from "../middleware/csrf.js";
 import { consumeProtectedAction } from "../services/actionAuthorization.service.js";
 import { writeAudit } from "../services/audit.service.js";
 import { renderBadgePdf, renderBadgePng, renderBatchBadgePdf } from "../services/badge.service.js";
-import { saveBadgeBackground } from "../services/storage.service.js";
+import { readAsset, saveBadgeBackground } from "../services/storage.service.js";
 import { sendSuccess } from "../utils/api.js";
 import { AppError, requiredParam } from "../utils/errors.js";
 import { randomToken } from "../utils/crypto.js";
-import { batchBadgeSchema } from "../validators/schemas.js";
+import { batchBadgeSchema, packageSettingsSchema } from "../validators/schemas.js";
 
 export const adminBadgesRouter = Router();
 adminBadgesRouter.use(requireAdmin);
@@ -21,9 +21,9 @@ const upload = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: 5 * 1024 * 1024, files: 1 },
     fileFilter: (_req, file, callback) => {
-        const allowed = new Set(["image/png", "image/jpeg", "image/webp", "image/svg+xml"]);
+        const allowed = new Set(["image/png", "image/jpeg", "image/webp"]);
         if (allowed.has(file.mimetype)) callback(null, true);
-        else callback(new AppError(400, "INVALID_IMAGE_TYPE", "Usa PNG, JPG, WebP o SVG."));
+        else callback(new AppError(400, "INVALID_IMAGE_TYPE", "Usa una imagen PNG, JPG o WebP."));
     },
 });
 
@@ -114,6 +114,38 @@ adminBadgesRouter.post("/:registrationId/revoke", requireCsrf, async (req, res) 
     return sendSuccess(res, result, "Carnet revocado.");
 });
 
+adminBadgesRouter.patch("/packages/:packageId", requireCsrf, async (req, res) => {
+    const packageId = requiredParam(req.params.packageId, "packageId");
+    const input = packageSettingsSchema.parse(req.body);
+    const pkg = await prisma.package.update({
+        where: { id: packageId },
+        data: { price: input.price },
+        select: { id: true, name: true, slug: true, price: true, currency: true, color: true, displayOrder: true },
+    });
+    await writeAudit(prisma, {
+        adminId: req.admin!.id,
+        action: "PACKAGE_PRICE_UPDATED",
+        entityType: "Package",
+        entityId: pkg.id,
+        metadata: { price: String(pkg.price), currency: pkg.currency },
+        ipAddress: req.ip,
+    });
+    return sendSuccess(res, { ...pkg, price: Number(pkg.price) }, "Precio actualizado.");
+});
+
+adminBadgesRouter.get("/templates/:packageId/background", async (req, res) => {
+    const packageId = requiredParam(req.params.packageId, "packageId");
+    const pkg = await prisma.package.findUnique({
+        where: { id: packageId },
+        select: { badgeBackgroundPath: true },
+    });
+    if (!pkg) throw new AppError(404, "PACKAGE_NOT_FOUND", "No se encontró el paquete.");
+    const buffer = await readAsset(pkg.badgeBackgroundPath);
+    res.type(path.extname(pkg.badgeBackgroundPath));
+    res.setHeader("Cache-Control", "private, no-cache");
+    return res.send(buffer);
+});
+
 adminBadgesRouter.patch("/templates/:packageId", requireCsrf, upload.single("background"), async (req, res) => {
     const packageId = requiredParam(req.params.packageId, "packageId");
     if (!req.file) throw new AppError(400, "IMAGE_REQUIRED", "Selecciona una imagen de fondo.");
@@ -130,7 +162,6 @@ adminBadgesRouter.patch("/templates/:packageId", requireCsrf, upload.single("bac
         "image/png": "png",
         "image/jpeg": "jpg",
         "image/webp": "webp",
-        "image/svg+xml": "svg",
     };
     const extension = extensionByMime[req.file.mimetype] ?? path.extname(req.file.originalname).slice(1);
     const storedPath = await saveBadgeBackground(packageId, extension, req.file.buffer);

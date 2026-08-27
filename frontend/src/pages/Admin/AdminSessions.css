@@ -12,10 +12,56 @@
     margin-top: 16px;
 }
 
+.sessionDayList {
+    display: grid;
+    gap: 16px;
+}
+
+.sessionDayRow {
+    overflow: hidden;
+    border: 1px solid var(--admin-line);
+    border-radius: 16px;
+    background: #f8fbfd;
+}
+
+.sessionDayRow__header {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #dce8ef;
+    background: linear-gradient(90deg, #eaf4fa, #f7fbfd);
+}
+
+.sessionDayRow__header div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #285d7b;
+    font-size: .7rem;
+    font-weight: 900;
+}
+
+.sessionDayRow__header svg {
+    color: #2b83b3;
+    font-size: 1rem;
+}
+
+.sessionDayRow__header > b {
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: #fff;
+    color: #6d8494;
+    font-size: .6rem;
+}
+
 .sessionGrid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     gap: 12px;
+    padding: 12px;
 }
 
 .sessionCard {
@@ -68,7 +114,7 @@
 
 @media (max-width: 1100px) {
     .sessionGrid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
     }
 }
 

@@ -11,6 +11,7 @@ export const openApiDocument = {
         { name: "Autenticación" },
         { name: "Registros" },
         { name: "Carnets" },
+        { name: "Configuración" },
         { name: "Asistencias" },
     ],
     paths: {
@@ -32,7 +33,12 @@ export const openApiDocument = {
             get: { tags: ["Registros"], summary: "Listar registros paginados", responses: { "200": { description: "Registros" } } },
             post: { tags: ["Registros"], summary: "Registro manual", responses: { "201": { description: "Participante creado" } } },
         },
+        "/api/admin/registrations/export": { get: { tags: ["Registros"], summary: "Exportar registros en Excel", responses: { "200": { description: "Archivo XLSX" } } } },
+        "/api/admin/registrations/package-summary": { get: { tags: ["Registros"], summary: "Contadores por paquete", responses: { "200": { description: "Resumen" } } } },
+        "/api/admin/registrations/{id}/mark-paid": { post: { tags: ["Registros"], summary: "Confirmar pago y generar carnet", responses: { "200": { description: "Pago confirmado" } } } },
         "/api/admin/badges/batch-pdf": { post: { tags: ["Carnets"], summary: "PDF carta de carnets", responses: { "200": { description: "PDF" } } } },
+        "/api/admin/badges/packages/{packageId}": { patch: { tags: ["Configuración"], summary: "Actualizar precio del paquete", responses: { "200": { description: "Paquete actualizado" } } } },
+        "/api/admin/badges/templates/{packageId}": { patch: { tags: ["Configuración"], summary: "Actualizar fondo del carnet", responses: { "200": { description: "Fondo actualizado" } } } },
         "/api/admin/attendance-sessions": {
             get: { tags: ["Asistencias"], summary: "Listar asistencias", responses: { "200": { description: "Sesiones" } } },
             post: { tags: ["Asistencias"], summary: "Abrir asistencia", responses: { "201": { description: "Sesión abierta" } } },

@@ -5,11 +5,13 @@ export default function SidebarLink({
     to,
     icon,
     label,
+    onClick,
 }: {
     to: string;
     icon: React.ReactNode;
     label: string;
     hint?: string;
+    onClick?: () => void;
 }) {
     return (
         <NavLink
@@ -17,6 +19,7 @@ export default function SidebarLink({
             end={to === "/admin"}
             aria-label={label}
             data-tooltip={label}
+            onClick={onClick}
             className={({ isActive }) =>
                 `navLink ${isActive ? "navLink--active" : ""}`
             }

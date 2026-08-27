@@ -12,8 +12,9 @@ import {
     HiOutlineMail,
     HiOutlinePhone,
 } from "react-icons/hi";
-import { BsWhatsapp } from "react-icons/bs";
 import { api, ApiError } from "../../lib/apiClient";
+import { AVAILABLE_SEMESTERS, CAREERS } from "../../lib/careers";
+import { COUNTRY_CODES, countryByIso, nationalDigits } from "../../lib/countryCodes";
 import type { AcademicLevel, RegistrationFormData, RegistrationSuccess } from "../../lib/types";
 import "./RegistrationPage.css";
 
@@ -23,6 +24,7 @@ type FormState = {
     lastName: string;
     secondLastName: string;
     email: string;
+    countryIso: string;
     phone: string;
     isStudent: boolean | null;
     academicLevel: AcademicLevel;
@@ -32,7 +34,6 @@ type FormState = {
     career: string;
     semester: string;
     privacyConsent: boolean;
-    whatsappConsent: boolean;
     website: string;
 };
 
@@ -42,16 +43,16 @@ const initialForm: FormState = {
     lastName: "",
     secondLastName: "",
     email: "",
+    countryIso: "MX",
     phone: "",
     isStudent: null,
     academicLevel: "NOT_APPLICABLE",
     isITHStudent: false,
     controlNumber: "",
     institutionName: "",
-    career: "Ingeniería en Sistemas Computacionales",
-    semester: "1",
+    career: CAREERS[0].value,
+    semester: String(AVAILABLE_SEMESTERS[0]),
     privacyConsent: false,
-    whatsappConsent: false,
     website: "",
 };
 
@@ -61,10 +62,6 @@ const steps = [
     { label: "Estudios", icon: HiOutlineAcademicCap },
     { label: "Confirmar", icon: HiOutlineBadgeCheck },
 ];
-
-function digits(value: string) {
-    return value.replace(/\D/g, "").slice(0, 10);
-}
 
 export default function RegistrationPage() {
     const [searchParams] = useSearchParams();
@@ -85,6 +82,7 @@ export default function RegistrationPage() {
     }, [searchParams, packagesQuery.data, form.packageId]);
 
     const selectedPackage = packagesQuery.data?.find((item) => item.id === form.packageId);
+    const selectedCountry = countryByIso(form.countryIso);
     const fullName = [form.firstName, form.lastName, form.secondLastName].filter(Boolean).join(" ");
 
     const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
@@ -92,25 +90,34 @@ export default function RegistrationPage() {
         setForm((current) => ({ ...current, [key]: value }));
     };
 
+    const changeCountry = (iso: string) => {
+        const country = countryByIso(iso);
+        setError(null);
+        setForm((current) => ({
+            ...current,
+            countryIso: iso,
+            phone: nationalDigits(current.phone, country.maxDigits),
+        }));
+    };
+
     const validateStep = () => {
-        if (step === 1 && !form.packageId) return "Selecciona uno de los cuatro paquetes.";
+        if (step === 1 && !form.packageId) return "Selecciona uno de los paquetes disponibles.";
         if (step === 2) {
             if (form.firstName.trim().length < 2) return "Escribe tu nombre.";
             if (form.lastName.trim().length < 2) return "Escribe tu primer apellido.";
             if (!/^\S+@\S+\.\S+$/.test(form.email)) return "Escribe un correo válido.";
-            if (digits(form.phone).length !== 10) return "El teléfono debe contener 10 dígitos.";
+            if (form.phone.length < selectedCountry.minDigits || form.phone.length > selectedCountry.maxDigits) {
+                return `El teléfono de ${selectedCountry.name} debe contener ${selectedCountry.minDigits === selectedCountry.maxDigits ? selectedCountry.minDigits : `${selectedCountry.minDigits} a ${selectedCountry.maxDigits}`} dígitos.`;
+            }
         }
         if (step === 3) {
             if (form.isStudent === null) return "Indica si actualmente eres estudiante.";
             if (form.isStudent && form.academicLevel === "NOT_APPLICABLE") return "Selecciona preparatoria o universidad.";
             if (form.isStudent && form.isITHStudent && !form.controlNumber.trim()) return "Escribe tu número de control.";
-            if (form.isStudent && form.isITHStudent && !form.career.trim()) return "Escribe tu carrera.";
+            if (form.isStudent && form.isITHStudent && !form.career) return "Selecciona tu carrera.";
             if (form.isStudent && !form.isITHStudent && !form.institutionName.trim()) return "Escribe el nombre de tu institución.";
         }
-        if (step === 4) {
-            if (!form.privacyConsent) return "Debes aceptar el aviso de privacidad.";
-            if (!form.whatsappConsent) return "Autoriza el contacto por WhatsApp para continuar.";
-        }
+        if (step === 4 && !form.privacyConsent) return "Debes aceptar el aviso de privacidad.";
         return null;
     };
 
@@ -133,22 +140,20 @@ export default function RegistrationPage() {
                 lastName: form.lastName.trim(),
                 secondLastName: form.secondLastName.trim() || null,
                 email: form.email.trim().toLowerCase(),
-                phone: `+52${digits(form.phone)}`,
+                phone: `${selectedCountry.dialCode}${form.phone}`,
                 isStudent: Boolean(form.isStudent),
                 academicLevel: form.isStudent ? form.academicLevel : "NOT_APPLICABLE",
                 isITHStudent: Boolean(form.isStudent && form.academicLevel === "UNIVERSITY" && form.isITHStudent),
                 controlNumber: form.isITHStudent ? form.controlNumber.trim() : null,
                 institutionName: form.isStudent && !form.isITHStudent ? form.institutionName.trim() : null,
-                career: form.isITHStudent ? form.career.trim() : null,
+                career: form.isITHStudent ? form.career : null,
                 semester: form.isITHStudent ? Number(form.semester) : null,
                 privacyConsent: true,
-                whatsappConsent: true,
                 website: form.website,
             };
             setSuccess(await api.public.register(data, idempotencyKey.current));
         } catch (reason) {
-            const message = reason instanceof ApiError ? reason.message : "No pudimos enviar tu solicitud. Intenta nuevamente.";
-            setError(message);
+            setError(reason instanceof ApiError ? reason.message : "No fue posible enviar tu solicitud. Intenta nuevamente.");
         } finally {
             setSubmitting(false);
         }
@@ -165,21 +170,13 @@ export default function RegistrationPage() {
             <main className="registrationPage registrationPage--success">
                 <section className="registrationSuccess" aria-live="polite">
                     <div className="registrationSuccess__icon"><HiCheck /></div>
-                    <p className="registrationSuccess__eyebrow">SOLICITUD RECIBIDA</p>
+                    <p className="registrationSuccess__eyebrow">REGISTRO COMPLETADO</p>
                     <h1>Tu folio es <span>{success.folio}</span></h1>
-                    <p>Conserva este folio. Tu boleto aún está pendiente de pago y confirmación.</p>
+                    <p>Tu solicitud se registró correctamente. Conserva este folio para cualquier aclaración.</p>
+                    <div className="registrationSuccess__contactNotice">
+                        Serás contactado por un integrante del Congreso PROXY para continuar con el proceso de pago y recibir más información.
+                    </div>
                     <div className="registrationSuccess__actions">
-                        {success.whatsapp.link && (
-                            <a href={success.whatsapp.link} target="_blank" rel="noreferrer" className="registrationButton registrationButton--whatsapp">
-                                <BsWhatsapp /> Continuar por WhatsApp
-                            </a>
-                        )}
-                        {success.whatsapp.status === "SENT" && (
-                            <div className="registrationSuccess__sent"><BsWhatsapp /> Te enviamos el seguimiento por WhatsApp.</div>
-                        )}
-                        {success.whatsapp.status === "FAILED" && success.whatsapp.link && (
-                            <p className="registrationSuccess__notice">El mensaje automático no pudo enviarse; puedes continuar con el enlace de arriba.</p>
-                        )}
                         <Link to="/" className="registrationButton registrationButton--ghost">Volver al inicio</Link>
                     </div>
                 </section>
@@ -199,7 +196,7 @@ export default function RegistrationPage() {
                 <aside className="registrationIntro">
                     <p className="registrationEyebrow">REGISTRO PROXY</p>
                     <h1>Tu acceso, en cuatro pasos.</h1>
-                    <p>Envía tu solicitud y continúa el proceso de pago con el equipo del congreso.</p>
+                    <p>Envía tus datos y el equipo del congreso se comunicará contigo para continuar.</p>
                     <ol className="registrationSteps" aria-label="Progreso del registro">
                         {steps.map((item, index) => {
                             const Icon = item.icon;
@@ -221,7 +218,7 @@ export default function RegistrationPage() {
                         <div className="registrationStepPanel">
                             <div className="registrationHeading"><span>01</span><div><h2>Elige tu paquete</h2><p>Podrás revisar el importe antes de enviar.</p></div></div>
                             {packagesQuery.isLoading && <div className="registrationState">Cargando paquetes…</div>}
-                            {packagesQuery.isError && <div className="registrationError">No pudimos cargar los paquetes. Verifica que la API esté encendida.</div>}
+                            {packagesQuery.isError && <div className="registrationError">No fue posible cargar los paquetes. Intenta nuevamente.</div>}
                             <div className="registrationPackages">
                                 {packagesQuery.data?.map((item) => (
                                     <button
@@ -250,7 +247,21 @@ export default function RegistrationPage() {
                                 <label><span>Primer apellido</span><input value={form.lastName} onChange={(event) => set("lastName", event.target.value)} autoComplete="family-name" /></label>
                                 <label><span>Segundo apellido <small>opcional</small></span><input value={form.secondLastName} onChange={(event) => set("secondLastName", event.target.value)} /></label>
                                 <label><span><HiOutlineMail /> Correo</span><input type="email" value={form.email} onChange={(event) => set("email", event.target.value)} autoComplete="email" /></label>
-                                <label className="registrationFormGrid__wide"><span><HiOutlinePhone /> Teléfono</span><div className="phoneInput"><b>+52</b><input inputMode="numeric" value={form.phone} onChange={(event) => set("phone", digits(event.target.value))} placeholder="662 000 0000" autoComplete="tel-national" /></div></label>
+                                <label className="registrationFormGrid__wide">
+                                    <span><HiOutlinePhone /> Teléfono</span>
+                                    <div className="phoneInput">
+                                        <select value={form.countryIso} onChange={(event) => changeCountry(event.target.value)} aria-label="País y lada">
+                                            {COUNTRY_CODES.map((country) => <option key={country.iso} value={country.iso}>{country.flag} {country.dialCode} · {country.name}</option>)}
+                                        </select>
+                                        <input
+                                            inputMode="numeric"
+                                            value={form.phone}
+                                            onChange={(event) => set("phone", nationalDigits(event.target.value, selectedCountry.maxDigits))}
+                                            placeholder={selectedCountry.iso === "MX" ? "662 000 0000" : "Número de teléfono"}
+                                            autoComplete="tel-national"
+                                        />
+                                    </div>
+                                </label>
                                 <label className="registrationHoneypot" aria-hidden="true"><span>Sitio web</span><input tabIndex={-1} autoComplete="off" value={form.website} onChange={(event) => set("website", event.target.value)} /></label>
                             </div>
                         </div>
@@ -267,8 +278,8 @@ export default function RegistrationPage() {
                                     {form.isITHStudent ? (
                                         <div className="registrationFormGrid">
                                             <label><span>Número de control</span><input value={form.controlNumber} onChange={(event) => set("controlNumber", event.target.value)} /></label>
-                                            <label><span>Semestre</span><select value={form.semester} onChange={(event) => set("semester", event.target.value)}>{Array.from({ length: 12 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}.º</option>)}</select></label>
-                                            <label className="registrationFormGrid__wide"><span>Carrera</span><input value={form.career} onChange={(event) => set("career", event.target.value)} /></label>
+                                            <label><span>Semestre</span><select value={form.semester} onChange={(event) => set("semester", event.target.value)}>{AVAILABLE_SEMESTERS.map((semester) => <option key={semester} value={semester}>{semester}.º</option>)}</select></label>
+                                            <label className="registrationFormGrid__wide"><span>Carrera</span><select value={form.career} onChange={(event) => set("career", event.target.value)}>{CAREERS.map((career) => <option key={career.value} value={career.value}>{career.label}</option>)}</select></label>
                                         </div>
                                     ) : (
                                         <div className="registrationFormGrid"><label className="registrationFormGrid__wide"><span>Institución de procedencia</span><input value={form.institutionName} onChange={(event) => set("institutionName", event.target.value)} placeholder={form.academicLevel === "HIGH_SCHOOL" ? "Nombre de tu preparatoria" : "Nombre de tu universidad"} /></label></div>
@@ -285,14 +296,13 @@ export default function RegistrationPage() {
                                 <div><dt>Nombre</dt><dd>{fullName}</dd></div>
                                 <div><dt>Paquete</dt><dd>{selectedPackage?.name}</dd></div>
                                 <div><dt>Importe</dt><dd>{selectedPackage?.price.toLocaleString("es-MX", { style: "currency", currency: "MXN" })}</dd></div>
-                                <div><dt>Teléfono</dt><dd>+52 {digits(form.phone)}</dd></div>
+                                <div><dt>Teléfono</dt><dd>{selectedCountry.flag} {selectedCountry.dialCode} {form.phone}</dd></div>
                                 <div className="registrationSummary__wide"><dt>Información académica</dt><dd>{academicLabel}</dd></div>
                             </dl>
                             <div className="registrationConsents">
                                 <label><input type="checkbox" checked={form.privacyConsent} onChange={(event) => set("privacyConsent", event.target.checked)} /><span>Acepto el <Link to="/legal#privacidad" target="_blank">aviso de privacidad</Link>.</span></label>
-                                <label><input type="checkbox" checked={form.whatsappConsent} onChange={(event) => set("whatsappConsent", event.target.checked)} /><span>Autorizo que PROXY me contacte por WhatsApp para continuar el proceso.</span></label>
                             </div>
-                            <div className="registrationNotice">Enviar esta solicitud no significa que el boleto esté pagado o confirmado.</div>
+                            <div className="registrationNotice">Después de enviar tus datos, un integrante del Congreso PROXY se comunicará contigo para continuar con el pago.</div>
                         </div>
                     )}
 

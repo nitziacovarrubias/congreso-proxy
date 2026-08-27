@@ -2,11 +2,9 @@ import type {
     AdminUser,
     AttendanceScanResult,
     AttendanceSession,
-    DashboardSummary,
     EventInfo,
+    PackageRegistrationSummary,
     Pagination,
-    PaymentMethod,
-    PaymentStatus,
     ProtectedAction,
     PublicPackage,
     RegistrationDetail,
@@ -122,7 +120,6 @@ export const api = {
                 body: JSON.stringify({ pin, action, resourceId }),
             }),
     },
-    dashboard: () => request<DashboardSummary>("/admin/dashboard/summary"),
     registrations: {
         list: (params: Record<string, string | number | undefined>) =>
             request<{ items: RegistrationRow[]; pagination: Pagination }>(`/admin/registrations${queryString(params)}`),
@@ -138,22 +135,17 @@ export const api = {
                 headers: { "X-Action-Authorization": authorization },
                 body: JSON.stringify(data),
             }),
-        payment: (
-            id: string,
-            data: { amount: number; currency: string; method: PaymentMethod; status: PaymentStatus; reference?: string; notes?: string },
-            authorization?: string,
-        ) =>
-            request(`/admin/registrations/${id}/payment`, {
+        markPaid: (id: string, amount: number, authorization: string) =>
+            request(`/admin/registrations/${id}/mark-paid`, {
                 method: "POST",
-                headers: authorization ? { "X-Action-Authorization": authorization } : undefined,
-                body: JSON.stringify(data),
+                headers: { "X-Action-Authorization": authorization },
+                body: JSON.stringify({ amount }),
             }),
-        confirm: (id: string) => request(`/admin/registrations/${id}/confirm`, { method: "POST" }),
         cancel: (id: string, authorization: string) =>
             request(`/admin/registrations/${id}/cancel`, { method: "POST", headers: { "X-Action-Authorization": authorization } }),
         remove: (id: string, authorization: string) =>
             request(`/admin/registrations/${id}`, { method: "DELETE", headers: { "X-Action-Authorization": authorization } }),
-        retryWhatsApp: (id: string) => request(`/admin/registrations/${id}/whatsapp/retry`, { method: "POST" }),
+        packageSummary: () => request<PackageRegistrationSummary[]>("/admin/registrations/package-summary"),
         exportUrl: `${API_BASE}/admin/registrations/export`,
     },
     badges: {
@@ -169,6 +161,19 @@ export const api = {
         revoke: (registrationId: string, authorization: string) =>
             request(`/admin/badges/${registrationId}/revoke`, { method: "POST", headers: { "X-Action-Authorization": authorization } }),
         updateTemplate: (packageId: string, file: File) => {
+            const form = new FormData();
+            form.append("background", file);
+            return request(`/admin/badges/templates/${packageId}`, { method: "PATCH", body: form });
+        },
+    },
+    settings: {
+        backgroundUrl: (packageId: string) => `${API_BASE}/admin/badges/templates/${packageId}/background`,
+        updatePackage: (packageId: string, price: number) =>
+            request(`/admin/badges/packages/${packageId}`, {
+                method: "PATCH",
+                body: JSON.stringify({ price }),
+            }),
+        updateBadgeBackground: (packageId: string, file: File) => {
             const form = new FormData();
             form.append("background", file);
             return request(`/admin/badges/templates/${packageId}`, { method: "PATCH", body: form });

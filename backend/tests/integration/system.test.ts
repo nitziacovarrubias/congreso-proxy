@@ -1,4 +1,5 @@
 import request from "supertest";
+import type { Response as SuperAgentResponse } from "superagent";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { app } from "../../src/app.js";
 import { prisma } from "../../src/db/prisma.js";
@@ -9,6 +10,7 @@ const adminPin = process.env.TEST_ADMIN_PIN!;
 const agent = request.agent(app);
 let csrf = "";
 let packageId = "";
+let alternatePackageId = "";
 let publicRegistrationId = "";
 let publicFolio = "";
 let adminRegistrationId = "";
@@ -18,11 +20,22 @@ function csrfPost(path: string) {
     return agent.post(path).set("x-csrf-token", csrf);
 }
 
+function binaryParser(
+    response: SuperAgentResponse,
+    callback: (error: Error | null, body?: Buffer) => void,
+) {
+    const chunks: Buffer[] = [];
+    response.on("data", (chunk) => chunks.push(Buffer.from(chunk)));
+    response.on("end", () => callback(null, Buffer.concat(chunks)));
+    response.on("error", (error) => callback(error));
+}
+
 beforeAll(async () => {
     expect(adminPassword).toBeTruthy();
     expect(adminPin).toBeTruthy();
     const packages = await prisma.package.findMany({ orderBy: { displayOrder: "asc" } });
     packageId = packages[0]!.id;
+    alternatePackageId = packages[1]!.id;
 });
 
 afterAll(async () => {
@@ -39,34 +52,34 @@ describe("área pública", () => {
 
     it("rechaza datos académicos inválidos", async () => {
         const response = await request(app).post("/api/public/registrations").send({
-            packageId, firstName: "Ana", lastName: "López", email: "ana@example.com", phone: "6621230001",
+            packageId, firstName: "Ana", lastName: "López", email: "ana@example.com", phone: "+526621230001",
             isStudent: true, academicLevel: "UNIVERSITY", isITHStudent: true,
-            privacyConsent: true, whatsappConsent: true, website: "",
+            privacyConsent: true, website: "",
         }).expect(400);
         expect(response.body.error.code).toBe("VALIDATION_ERROR");
     });
 
-    it("crea una solicitud válida con folio y enlace de WhatsApp", async () => {
+    it("crea una solicitud válida y termina el flujo con su folio", async () => {
         const response = await request(app)
             .post("/api/public/registrations")
             .set("idempotency-key", "integration-public-1")
             .send({
-                packageId, firstName: "Nitzia", lastName: "Covarrubias", email: "nitzia.integration@example.com", phone: "6621230002",
+                packageId, firstName: "Nitzia", lastName: "Covarrubias", email: "nitzia.integration@example.com", phone: "+526621230002",
                 isStudent: true, academicLevel: "UNIVERSITY", isITHStudent: true, controlNumber: "INT-0001",
-                career: "Ingeniería en Sistemas Computacionales", semester: 6, privacyConsent: true, whatsappConsent: true, website: "",
+                career: "Ingeniería en Sistemas Computacionales", semester: 5, privacyConsent: true, website: "",
             })
             .expect(201);
         expect(response.body.data.folio).toMatch(/^PX26-/);
-        expect(response.body.data.whatsapp.link).toContain("wa.me");
+        expect(response.body.data.whatsapp).toBeUndefined();
         publicFolio = response.body.data.folio;
         publicRegistrationId = (await prisma.registration.findUniqueOrThrow({ where: { folio: publicFolio } })).id;
     });
 
     it("la llave de idempotencia evita el doble envío", async () => {
         const payload = {
-            packageId, firstName: "Nitzia", lastName: "Covarrubias", email: "nitzia.integration@example.com", phone: "6621230002",
+            packageId, firstName: "Nitzia", lastName: "Covarrubias", email: "nitzia.integration@example.com", phone: "+526621230002",
             isStudent: true, academicLevel: "UNIVERSITY", isITHStudent: true, controlNumber: "INT-0001",
-            career: "Ingeniería en Sistemas Computacionales", semester: 6, privacyConsent: true, whatsappConsent: true, website: "",
+            career: "Ingeniería en Sistemas Computacionales", semester: 5, privacyConsent: true, website: "",
         };
         const response = await request(app).post("/api/public/registrations").set("idempotency-key", "integration-public-1").send(payload).expect(200);
         expect(response.body.data.idempotent).toBe(true);
@@ -87,17 +100,65 @@ describe("autenticación y administración", () => {
         await agent.get("/api/admin/auth/me").expect(200);
     });
 
-    it("crea manualmente un participante, confirma pago y genera carnet", async () => {
+    it("crea manualmente un participante como no pagado", async () => {
         const response = await csrfPost("/api/admin/registrations").send({
-            packageId, firstName: "Participante", lastName: "Prueba", secondLastName: "Admin", email: "admin.participant@example.com", phone: "6621230003",
+            packageId, firstName: "Participante", lastName: "Prueba", secondLastName: "Admin", email: "admin.participant@example.com", phone: "+526621230003",
             isStudent: false, academicLevel: "NOT_APPLICABLE", isITHStudent: false, notes: "Integración",
-            payment: { amount: 1000, currency: "MXN", method: "CASH", status: "CONFIRMED", reference: "CAJA-1" },
         }).expect(201);
         adminRegistrationId = response.body.data.registration.id;
-        expect(response.body.data.confirmation.registration.status).toBe("CONFIRMED");
+        expect(response.body.data.registration.status).toBe("PAYMENT_PENDING");
+        expect(await prisma.payment.count({ where: { registrationId: adminRegistrationId } })).toBe(0);
+        expect(await prisma.badge.count({ where: { registrationId: adminRegistrationId } })).toBe(0);
+    });
+
+    it("actualiza un precio y entrega el fondo actual desde Configuración", async () => {
+        const current = await prisma.package.findUniqueOrThrow({ where: { id: packageId } });
+        const updated = await agent
+            .patch(`/api/admin/badges/packages/${packageId}`)
+            .set("x-csrf-token", csrf)
+            .send({ price: 1234.5 })
+            .expect(200);
+        expect(updated.body.data.price).toBe(1234.5);
+
+        const background = await agent
+            .get(`/api/admin/badges/templates/${packageId}/background`)
+            .buffer(true)
+            .parse(binaryParser)
+            .expect(200);
+        expect(background.headers["content-type"]).toContain("image/svg+xml");
+        expect(background.body.length).toBeGreaterThan(500);
+
+        await agent
+            .patch(`/api/admin/badges/packages/${packageId}`)
+            .set("x-csrf-token", csrf)
+            .send({ price: Number(current.price) })
+            .expect(200);
+    });
+
+    it("marca como pagado con monto y NIP, y genera el carnet", async () => {
+        const authorization = await csrfPost("/api/admin/auth/confirm-action")
+            .send({ pin: adminPin, action: "PAYMENT_OVERRIDE", resourceId: adminRegistrationId })
+            .expect(200);
+        const response = await agent
+            .post(`/api/admin/registrations/${adminRegistrationId}/mark-paid`)
+            .set("x-csrf-token", csrf)
+            .set("x-action-authorization", authorization.body.data.token)
+            .send({ amount: 1000 })
+            .expect(200);
+        expect(response.body.data.registration.status).toBe("CONFIRMED");
         const badge = await prisma.badge.findUniqueOrThrow({ where: { registrationId: adminRegistrationId } });
         expect(badge.qrToken).not.toContain("Participante");
         expect(JSON.stringify(response.body)).not.toContain(badge.qrToken);
+    });
+
+    it("exporta los registros en un libro de Excel", async () => {
+        const response = await agent
+            .get("/api/admin/registrations/export")
+            .buffer(true)
+            .parse(binaryParser)
+            .expect(200);
+        expect(response.headers["content-type"]).toContain("spreadsheetml.sheet");
+        expect(response.body.subarray(0, 2).toString()).toBe("PK");
     });
 
     it("genera PNG, PDF individual y PDF por lote", async () => {
@@ -115,7 +176,8 @@ describe("autenticación y administración", () => {
         await csrfPost("/api/admin/auth/confirm-action").send({ pin: "0000", action: "EDIT_REGISTRATION", resourceId: adminRegistrationId }).expect(401);
         const authorization = await csrfPost("/api/admin/auth/confirm-action").send({ pin: adminPin, action: "EDIT_REGISTRATION", resourceId: adminRegistrationId }).expect(200);
         const token = authorization.body.data.token;
-        await agent.patch(`/api/admin/registrations/${adminRegistrationId}`).set("x-csrf-token", csrf).set("x-action-authorization", token).send({ notes: "Editado con autorización" }).expect(200);
+        const edited = await agent.patch(`/api/admin/registrations/${adminRegistrationId}`).set("x-csrf-token", csrf).set("x-action-authorization", token).send({ notes: "Editado con autorización", packageId: alternatePackageId }).expect(200);
+        expect(edited.body.data.packageId).toBe(alternatePackageId);
         await agent.patch(`/api/admin/registrations/${adminRegistrationId}`).set("x-csrf-token", csrf).set("x-action-authorization", token).send({ notes: "Reutilizado" }).expect(403);
 
         const expired = await csrfPost("/api/admin/auth/confirm-action").send({ pin: adminPin, action: "EDIT_REGISTRATION", resourceId: adminRegistrationId }).expect(200);

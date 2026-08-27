@@ -1,18 +1,17 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import Landing from "./pages/Landing";
 import ProtectedRoute from "./components/ProtectedRoute";
 
+const Landing = lazy(() => import("./pages/Landing"));
 const RegistrationPage = lazy(() => import("./pages/Registration/RegistrationPage"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage/LoginPage"));
 const AdminLayout = lazy(() => import("./layouts/AdminLayout"));
-const AdminDashboard = lazy(() => import("./pages/Admin/AdminDashboard"));
 const AdminParticipants = lazy(() => import("./pages/Admin/AdminParticipants"));
 const AdminParticipantNew = lazy(() => import("./pages/Admin/AdminParticipantNew"));
 const AdminSessions = lazy(() => import("./pages/Admin/AdminSessions"));
 const AdminScanner = lazy(() => import("./pages/Admin/AdminScanner"));
-const AdminBadges = lazy(() => import("./pages/Admin/AdminBadges"));
+const AdminSettings = lazy(() => import("./pages/Admin/AdminSettings"));
 
 export default function App() {
   return (
@@ -31,12 +30,13 @@ export default function App() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<AdminDashboard />} />
+        <Route index element={<Navigate to="participants" replace />} />
         <Route path="participants" element={<AdminParticipants />} />
         <Route path="participants/new" element={<AdminParticipantNew />} />
         <Route path="sessions" element={<AdminSessions />} />
         <Route path="scanner" element={<AdminScanner />} />
-        <Route path="badges" element={<AdminBadges />} />
+        <Route path="settings" element={<AdminSettings />} />
+        <Route path="badges" element={<Navigate to="../settings" replace />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

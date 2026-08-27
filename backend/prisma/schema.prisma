@@ -63,12 +63,6 @@ enum AttendanceSource {
   MANUAL
 }
 
-enum DeliveryStatus {
-  LINK_READY
-  SENT
-  FAILED
-}
-
 enum ProtectedAction {
   EDIT_REGISTRATION
   CANCEL_REGISTRATION
@@ -142,7 +136,6 @@ model Registration {
   source               RegistrationSource @default(PUBLIC_FORM)
   packageNameSnapshot  String
   packagePriceSnapshot Decimal            @db.Decimal(10, 2)
-  whatsappConsent      Boolean            @default(false)
   privacyConsent       Boolean            @default(false)
   notes                String?            @db.Text
   submissionKey        String?            @unique
@@ -156,7 +149,6 @@ model Registration {
   payments           Payment[]
   badge              Badge?
   attendanceRecords  AttendanceRecord[]
-  whatsappDeliveries WhatsAppDelivery[]
 
   @@index([eventId, status, createdAt])
   @@index([packageId, status])
@@ -300,23 +292,6 @@ model AuditLog {
   @@index([entityType, entityId, createdAt])
   @@index([action, createdAt])
 }
-
-model WhatsAppDelivery {
-  id             String         @id @default(cuid())
-  registrationId String
-  status         DeliveryStatus
-  providerMode   String
-  providerRef    String?
-  errorCode      String?
-  attemptedAt    DateTime       @default(now())
-  createdAt      DateTime       @default(now())
-
-  registration Registration @relation(fields: [registrationId], references: [id], onDelete: Restrict)
-
-  @@index([registrationId, attemptedAt])
-  @@index([status, attemptedAt])
-}
-
 
 enum Role {
   ADMIN

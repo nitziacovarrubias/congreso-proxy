@@ -547,7 +547,7 @@
     color: #176c48;
 }
 
-/* Se comparte entre Dashboard, Scanner y Sessions. */
+/* Se comparte entre las pantallas operativas del panel. */
 .activeSession {
     border: 1px solid #a9dbc1;
     background: linear-gradient(135deg, #effbf5, #fff);

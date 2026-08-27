@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-    HiBadgeCheck,
-    HiChartPie,
+    HiCog,
     HiLogout,
     HiMenu,
     HiOutlineCamera,
@@ -13,6 +12,7 @@ import {
 } from "react-icons/hi";
 
 import SidebarLink from "../components/Admin/SidebarLink";
+import AdminLoadingOverlay from "../components/Admin/AdminLoadingOverlay";
 import { useAuth } from "../context/AuthContext";
 import "../pages/Admin/Admin.css";
 import "./AdminLayout.css";
@@ -34,11 +34,11 @@ function pageTitle(path: string) {
         return ["Asistencias", "Sesiones"];
     }
 
-    if (path.includes("badges")) {
-        return ["Carnets", "Credenciales"];
+    if (path.includes("settings")) {
+        return ["Configuración", "Paquetes y carnets"];
     }
 
-    return ["Dashboard", "Resumen"];
+    return ["Registros", "Participantes"];
 }
 
 export default function AdminLayout() {
@@ -59,6 +59,7 @@ export default function AdminLayout() {
 
     return (
         <div className="adminApp">
+            <AdminLoadingOverlay />
             {/* Mobile backdrop */}
             <button
                 type="button"
@@ -100,13 +101,6 @@ export default function AdminLayout() {
                     aria-label="Secciones administrativas"
                 >
                     <SidebarLink
-                        to="/admin"
-                        icon={<HiChartPie />}
-                        label="Dashboard"
-                        onClick={closeMenu}
-                    />
-
-                    <SidebarLink
                         to="/admin/participants"
                         icon={<HiUserGroup />}
                         label="Registros"
@@ -128,9 +122,9 @@ export default function AdminLayout() {
                     />
 
                     <SidebarLink
-                        to="/admin/badges"
-                        icon={<HiBadgeCheck />}
-                        label="Carnets"
+                        to="/admin/settings"
+                        icon={<HiCog />}
+                        label="Configuración"
                         onClick={closeMenu}
                     />
                 </nav>
