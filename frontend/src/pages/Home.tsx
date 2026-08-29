@@ -387,39 +387,43 @@ const Home = () => {
       raf = requestAnimationFrame(tick);
     };
 
-    hero.addEventListener(
+  document.addEventListener(
+    "pointermove",
+    onPointerMove,
+    {
+      passive: true,
+      capture: true,
+    },
+  );
+
+  document.addEventListener(
+    "pointerleave",
+    resetPointer,
+    {
+      passive: true,
+      capture: true,
+    },
+  );
+
+  raf = requestAnimationFrame(tick);
+
+  return () => {
+    running = false;
+
+    document.removeEventListener(
       "pointermove",
       onPointerMove,
-      {
-        passive: true,
-      },
+      true,
     );
 
-    hero.addEventListener(
+    document.removeEventListener(
       "pointerleave",
       resetPointer,
-      {
-        passive: true,
-      },
+      true,
     );
 
-    raf = requestAnimationFrame(tick);
-
-    return () => {
-      running = false;
-
-      hero.removeEventListener(
-        "pointermove",
-        onPointerMove,
-      );
-
-      hero.removeEventListener(
-        "pointerleave",
-        resetPointer,
-      );
-
-      cancelAnimationFrame(raf);
-    };
+    cancelAnimationFrame(raf);
+  };
   }, [
     heroInView,
     isMobileLike,
