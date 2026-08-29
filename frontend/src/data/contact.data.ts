@@ -71,8 +71,8 @@ export const contactFooterData: ContactFooterData = {
         },
         {
             icon: HiOutlineMail,
-            label: "congresoproxy@gmail.com",
-            href: "mailto:congresoproxy@gmail.com",
+            label: "congreso.proxy@hermosillo.tecnm.mx",
+            href: "mailto:congreso.proxy@hermosillo.tecnm.mx",
         },
     ],
 

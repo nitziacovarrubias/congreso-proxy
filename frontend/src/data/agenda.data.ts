@@ -1,4 +1,11 @@
-export type AgendaTag = "featured" | "normal" | "soft" | "social" | "visit" | "workshop";
+export type AgendaTag =
+    | "featured"
+    | "normal"
+    | "soft"
+    | "social"
+    | "visit"
+    | "workshop";
+
 export type AgendaItemStatus = "confirmed" | "pending";
 
 export type AgendaItem = {
@@ -26,8 +33,30 @@ export type AgendaDay = {
     blocks: AgendaBlock[];
 };
 
-const WEEKDAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
-const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const WEEKDAYS = [
+    "Domingo",
+    "Lunes",
+    "Martes",
+    "Miércoles",
+    "Jueves",
+    "Viernes",
+    "Sábado",
+];
+
+const MONTHS = [
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "septiembre",
+    "octubre",
+    "noviembre",
+    "diciembre",
+];
 
 export function getCongressDate(start: Date, offset: number) {
     const d = new Date(start);
@@ -42,100 +71,96 @@ export function getCongressDate(start: Date, offset: number) {
 }
 
 export const agenda: AgendaDay[] = [
+    /* =====================================================
+       DÍA 1 · LUNES 26 DE OCTUBRE
+    ===================================================== */
     {
         id: "day-1",
         offset: 0,
-        focus: "Inauguración del congreso y primeras conferencias.",
+        focus: "Inauguración del congreso y conferencias magistrales.",
         blocks: [
             {
                 id: "manana",
-                label: "Mañana · Apertura y conferencias",
+                label: "Mañana · Inauguración y conferencias",
                 items: [
                     {
                         time: "08:00–08:20",
                         title: "Registro de participantes",
                         tag: "soft",
-                        location: "Auditorio de Teatro COBACH",
                     },
+
                     {
-                        time: "08:20–08:35",
-                        title: "Preámbulo",
-                        subtitle: "Introducción y apertura del evento.",
-                        tag: "soft",
-                        location: "Auditorio de Teatro COBACH",
-                    },
-                    {
-                        time: "08:35–09:00",
+                        time: "08:30–09:00",
                         title: "Ceremonia de inauguración",
                         tag: "featured",
-                        location: "Auditorio de Teatro COBACH",
                     },
+
                     {
                         time: "09:00–11:00",
-                        title: "Kurt Yañez",
-                        subtitle: "Conferencia magistral",
+                        title: "Kurt Yáñez",
+                        subtitle: "Conferencia Magistral",
                         tag: "featured",
-                        location: "Auditorio de Teatro COBACH",
-                        speakers: ["Kurt Yañez"],
-                        note: "",
+                        status: "confirmed",
+                        speakers: ["Kurt Yáñez"],
+                        note:
+                            "Líder de desarrollo de negocios de IA para Dell Technologies en México, Centroamérica y el Caribe.",
                     },
+
                     {
-                        time: "11:00–12:00",
-                        title: "AWS",
-                        subtitle: "Conferencia especial",
+                        time: "11:00–12:30",
+                        title: "Helena Noyola",
+                        subtitle: "Conferencia Especial",
                         tag: "normal",
-                        location: "Auditorio de Teatro COBACH",
-                        sponsor: "AWS",
-                        note: "",
+                        status: "confirmed",
+                        speakers: ["Helena Noyola"],
                     },
-                    {
-                        time: "12:00–13:00",
-                        title: "Coffee Break",
-                        tag: "soft",
-                        location: "Auditorio de Teatro COBACH",
-                    },
+
                     {
                         time: "12:30–13:00",
-                        title: "Actividad de entretenimiento",
-                        tag: "social",
-                        location: "Auditorio de Teatro COBACH",
+                        title: "Coffee Break",
+                        tag: "soft",
                     },
+
                     {
                         time: "13:00–15:00",
-                        title: "Conferencia sorpresa",
-                        subtitle: "Participación especial",
+                        title: "Conferencia Especial",
+                        subtitle: "Ponente por confirmar",
                         tag: "normal",
                         status: "pending",
-                        location: "Auditorio de Teatro COBACH",
                     },
+
                     {
                         time: "15:10",
                         title: "Salida",
                         tag: "soft",
-                        location: "Auditorio de Teatro COBACH",
                     },
                 ],
             },
+
             {
                 id: "tarde",
-                label: "Tarde · Evento social",
+                label: "Tarde · Gamer Night",
                 items: [
                     {
                         time: "18:00–20:00",
                         title: "Gamer Night",
-                        subtitle: "Evento social del día.",
+                        subtitle: "Evento especial del día",
                         tag: "social",
-                        location: "Auditorio de Teatro COBACH",
+                        status: "confirmed",
+                        location: "ITH - L5",
                     },
                 ],
             },
         ],
     },
 
+    /* =====================================================
+       DÍA 2 · MARTES 27 DE OCTUBRE
+    ===================================================== */
     {
         id: "day-2",
         offset: 1,
-        focus: "Jornada de talleres técnicos y prácticos.",
+        focus: "Jornada de talleres técnicos y actividades especiales.",
         blocks: [
             {
                 id: "manana",
@@ -144,191 +169,235 @@ export const agenda: AgendaDay[] = [
                     {
                         time: "08:00–13:00",
                         title: "ReactJS",
-                        subtitle: "Tadeo Zamora",
+                        subtitle: "Tallerista: Tadeo Zamora",
                         tag: "workshop",
-                        location: "Auditorio de Teatro COBACH",
+                        status: "confirmed",
                         speakers: ["Tadeo Zamora"],
-                        note: "",
                     },
+
                     {
                         time: "08:00–13:00",
-                        title: "Sistemas Distribuidos AWS",
-                        subtitle: "Luis Altobeli",
+                        title: "Sistemas Distribuidos",
+                        subtitle: "Tallerista: Luis Altobeli",
                         tag: "workshop",
-                        location: "Auditorio de Teatro COBACH",
+                        status: "confirmed",
                         speakers: ["Luis Altobeli"],
-                        sponsor: "AWS",
-                        note: "",
                     },
+
                     {
                         time: "08:30–13:00",
-                        title: "Arquitectura de Decisiones",
-                        subtitle: "Mauricio Velázquez",
+                        title: "Keras y redes neuronales",
+                        subtitle: "Tallerista: Julio Waissman",
                         tag: "workshop",
-                        location: "Auditorio de Teatro COBACH",
-                        speakers: ["Mauricio Velázquez"],
-                        note: "",
-                    },
-                    {
-                        time: "09:00–13:00",
-                        title: "Storytelling Disruptivo",
-                        subtitle: "Loida Yahuaca y Alejandro Rivera",
-                        tag: "workshop",
-                        location: "Auditorio de Teatro COBACH",
-                        speakers: ["Loida Yahuaca", "Alejandro Rivera"],
-                        note: "",
-                    },
-                    {
-                        time: "09:00–13:00",
-                        title: "Keras y Redes Neuronales",
-                        subtitle: "Julio Waissman",
-                        tag: "workshop",
-                        location: "Auditorio de Teatro COBACH",
+                        status: "confirmed",
                         speakers: ["Julio Waissman"],
-                        note: "",
+                    },
+
+                    {
+                        time: "09:00–12:30",
+                        title: "Storytelling Disruptivo",
+                        subtitle: "Talleristas: Loida y Alejandro",
+                        tag: "workshop",
+                        status: "confirmed",
+                        speakers: ["Loida", "Alejandro"],
                     },
                 ],
             },
+
             {
                 id: "tarde",
-                label: "Tarde · Evento social",
+                label: "Actividad especial",
                 items: [
                     {
-                        time: "19:00–21:00",
-                        title: "Go Karts",
-                        subtitle: "Evento social del día.",
+                        time: "Por confirmar",
+                        title: "Evento sorpresa",
+                        subtitle: "Actividad especial",
                         tag: "social",
-                        location: "Auditorio de Teatro COBACH",
+                        status: "pending",
                     },
                 ],
             },
         ],
     },
 
+    /* =====================================================
+       DÍA 3 · MIÉRCOLES 28 DE OCTUBRE
+    ===================================================== */
     {
         id: "day-3",
         offset: 2,
-        focus: "Panel de egresados y nueva jornada de conferencias.",
+        focus: "Panel de egresados, inteligencia artificial y astronomía.",
         blocks: [
             {
                 id: "manana",
-                label: "Mañana · Conferencias",
+                label: "Mañana · Panel y conferencias",
                 items: [
                     {
                         time: "08:00–08:30",
                         title: "Registro de participantes",
                         tag: "soft",
-                        location: "Auditorio de Teatro COBACH",
                     },
+
                     {
                         time: "08:30–10:30",
-                        title: "Panel de egresados",
-                        subtitle: "Eduardo Díaz Almada + invitados",
+                        title: "Panel de Egresados",
+                        subtitle:
+                            "Ingenieros en Sistemas Computacionales o Informática",
                         tag: "featured",
-                        location: "Auditorio de Teatro COBACH",
-                        speakers: ["Eduardo Díaz Almada"],
-                        note: "",
+                        status: "confirmed",
+                        speakers: [
+                            "Eduardo Díaz Almada",
+                            "Carlos Martínez",
+                        ],
+                        note:
+                            "Participan Eduardo Díaz Almada, Carlos Martínez y dos egresados más por confirmar.",
                     },
+
                     {
                         time: "10:30–11:30",
                         title: "Manuel Correa Martínez",
-                        subtitle: "Conferencia especial",
+                        subtitle:
+                            "Arquitectura del Diagnóstico: Cómo la Inteligencia Artificial refina la detección de tumores cerebrales complejos",
                         tag: "normal",
-                        location: "Auditorio de Teatro COBACH",
+                        status: "confirmed",
                         speakers: ["Manuel Correa Martínez"],
-                        note: "",
                     },
+
                     {
                         time: "11:30–13:00",
-                        title: "Conferencia sorpresa",
-                        subtitle: "Participación especial",
+                        title: "Conferencia Especial",
+                        subtitle: "Ponente por confirmar",
                         tag: "normal",
                         status: "pending",
-                        location: "Auditorio de Teatro COBACH",
                     },
+
                     {
                         time: "13:00–13:30",
                         title: "Coffee Break",
                         tag: "soft",
-                        location: "Auditorio de Teatro COBACH",
                     },
-                    {
-                        time: "13:15–13:30",
-                        title: "Actividad de entretenimiento",
-                        tag: "social",
-                        location: "Auditorio de Teatro COBACH",
-                    },
+
                     {
                         time: "13:30–15:00",
-                        title: "Yilen Gómez Maqueo",
-                        subtitle: "Conferencia especial",
-                        tag: "normal",
-                        location: "Auditorio de Teatro COBACH",
-                        speakers: ["Yilen Gómez Maqueo"],
-                        note: "",
+                        title: "Yilen Gomez Maqueo Chew",
+                        subtitle: "Conferencia Magistral",
+                        tag: "featured",
+                        status: "confirmed",
+                        speakers: ["Yilen Gomez Maqueo Chew"],
+                        note:
+                            "Doctora en Física e investigadora del Instituto de Astronomía de la UNAM. Desde 2016 coordina el proyecto SAINT-EX. Su trabajo se enfoca en el estudio de estrellas y sistemas planetarios, y es reconocida por su trayectoria científica internacional y su compromiso con una ciencia más inclusiva.",
                     },
+
                     {
                         time: "15:10",
                         title: "Salida",
                         tag: "soft",
-                        location: "Auditorio de Teatro COBACH",
                     },
                 ],
             },
+
             {
                 id: "tarde",
-                label: "Tarde · Evento social",
+                label: "Actividad especial",
                 items: [
                     {
-                        time: "19:00–21:00",
-                        title: "Evento social sorpresa",
+                        time: "Por confirmar",
+                        title: "Evento sorpresa",
                         subtitle: "Actividad especial",
                         tag: "social",
-                        location: "Auditorio de Teatro COBACH",
+                        status: "pending",
                     },
                 ],
             },
         ],
     },
 
+    /* =====================================================
+       DÍA 4 · JUEVES 29 DE OCTUBRE
+    ===================================================== */
     {
         id: "day-4",
         offset: 3,
-        focus: "Vinculación con empresas y convivencia social.",
+        focus: "Visitas empresariales y vinculación con la industria.",
         blocks: [
             {
                 id: "manana",
                 label: "Mañana · Visitas empresariales",
                 items: [
                     {
-                        time: "Por confirmar",
-                        title: "Visitas empresariales",
-                        subtitle: "Empresas y logística por confirmar",
+                        time: "08:00",
+                        title: "Aviada",
+                        subtitle: "Visita empresarial",
                         tag: "visit",
-                        location: "Auditorio de Teatro COBACH",
+                        status: "confirmed",
+                    },
+
+                    {
+                        time: "08:00",
+                        title: "Pinnacle Aerospace",
+                        subtitle: "Visita empresarial",
+                        tag: "visit",
+                        status: "confirmed",
+                    },
+
+                    {
+                        time: "09:00",
+                        title: "Interlogic",
+                        subtitle: "Visita empresarial",
+                        tag: "visit",
+                        status: "confirmed",
+                    },
+
+                    {
+                        time: "09:00",
+                        title: "Coforge",
+                        subtitle: "Visita empresarial",
+                        tag: "visit",
+                        status: "confirmed",
+                    },
+
+                    {
+                        time: "10:00",
+                        title: "Intugo",
+                        subtitle: "Visita empresarial",
+                        tag: "visit",
+                        status: "confirmed",
+                    },
+
+                    {
+                        time: "10:00",
+                        title: "Compuproveedores",
+                        subtitle: "Visita empresarial",
+                        tag: "visit",
+                        status: "confirmed",
                     },
                 ],
             },
+
             {
                 id: "tarde",
-                label: "Tarde · Evento social",
+                label: "Actividad especial",
                 items: [
                     {
-                        time: "19:00–21:00",
-                        title: "Billar",
-                        subtitle: "Evento social del día.",
+                        time: "Por confirmar",
+                        title: "Evento sorpresa",
+                        subtitle: "Actividad especial",
                         tag: "social",
-                        location: "Auditorio de Teatro COBACH",
+                        status: "pending",
                     },
                 ],
             },
         ],
     },
 
+    /* =====================================================
+       DÍA 5 · VIERNES 30 DE OCTUBRE
+    ===================================================== */
     {
         id: "day-5",
         offset: 4,
-        focus: "Cierre del congreso, últimas conferencias y clausura.",
+        focus:
+            "Conferencias internacionales, clausura y cierre del Congreso PROXY.",
         blocks: [
             {
                 id: "manana",
@@ -338,69 +407,70 @@ export const agenda: AgendaDay[] = [
                         time: "08:00–08:30",
                         title: "Registro de participantes",
                         tag: "soft",
-                        location: "Auditorio de Teatro COBACH",
                     },
+
                     {
                         time: "08:30–10:30",
-                        title: "Conferencia sorpresa",
-                        subtitle: "Participación especial",
-                        tag: "normal",
-                        status: "pending",
-                        location: "Auditorio de Teatro COBACH",
+                        title: "Alejandro Estrella",
+                        subtitle: "Conferencia Internacional",
+                        tag: "featured",
+                        status: "confirmed",
+                        speakers: ["Alejandro Estrella"],
+                        note:
+                            "Ingeniero de Google Core, enfocado en tecnologías fundamentales e infraestructura a gran escala.",
                     },
+
                     {
                         time: "10:30–11:30",
                         title: "Fernanda Ochoa",
-                        subtitle: "Conferencia especial",
+                        subtitle:
+                            "Seguridad por oscuridad y otras estrategias que pensamos que funcionan",
                         tag: "normal",
-                        location: "Auditorio de Teatro COBACH",
+                        status: "confirmed",
                         speakers: ["Fernanda Ochoa"],
-                        note: "",
                     },
+
                     {
                         time: "11:30–12:00",
                         title: "Coffee Break",
                         tag: "soft",
-                        location: "Auditorio de Teatro COBACH",
                     },
-                    {
-                        time: "11:45–12:00",
-                        title: "Actividad de entretenimiento",
-                        tag: "social",
-                        location: "Auditorio de Teatro COBACH",
-                    },
+
                     {
                         time: "12:30–14:00",
-                        title: "Conferencia sorpresa",
-                        subtitle: "Participación especial",
+                        title: "Conferencia Especial",
+                        subtitle: "Ponente por confirmar",
                         tag: "normal",
                         status: "pending",
-                        location: "Auditorio de Teatro COBACH",
                     },
+
                     {
                         time: "14:00–15:00",
-                        title: "Ceremonia de clausura",
+                        title: "Ceremonia de Clausura y Despedida",
+                        subtitle:
+                            "Agradecimientos · Mensaje final · Fotografía oficial",
                         tag: "featured",
-                        location: "Auditorio de Teatro COBACH",
+                        status: "confirmed",
                     },
+
                     {
                         time: "15:10",
                         title: "Salida",
                         tag: "soft",
-                        location: "Auditorio de Teatro COBACH",
                     },
                 ],
             },
+
             {
-                id: "tarde",
-                label: "Tarde · Evento social",
+                id: "noche",
+                label: "Noche · Evento especial",
                 items: [
                     {
-                        time: "21:00–01:00",
-                        title: "Panic Botanic",
-                        subtitle: "Evento social de cierre.",
+                        time: "21:00",
+                        title: "Evento sorpresa",
+                        subtitle: "Evento especial de cierre",
                         tag: "social",
-                        location: "Auditorio de Teatro COBACH",
+                        status: "pending",
                     },
                 ],
             },

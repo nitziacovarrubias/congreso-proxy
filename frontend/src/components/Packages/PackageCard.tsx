@@ -1,83 +1,90 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import type { Package } from "../../data/packages.data";
 
-const CheckIcon = () => (
-    <svg className="pkg__check" viewBox="0 0 20 20" aria-hidden="true">
-        <path d="M7.6 13.6 4.7 10.7l-1.3 1.3 4.2 4.2L17 6.8l-1.3-1.3z" />
-    </svg>
-);
-
 export default function PackageCard({ pkg }: { pkg: Package }) {
     const navigate = useNavigate();
+
     const className = [
         "pkg",
-        pkg.featured ? "pkg--featured" : "",
+        `pkg--${pkg.accent}`,
         pkg.premium ? "pkg--premium" : "",
-        pkg.accent ? `pkg--${pkg.accent}` : "",
+        pkg.features.length >= 5 ? "pkg--large" : "",
     ]
         .filter(Boolean)
         .join(" ");
 
     const price = pkg.price.toLocaleString("es-MX");
+    const deposit = pkg.deposit.toLocaleString("es-MX");
 
     return (
         <article className={className}>
-            {pkg.premium ? (
-                <>
-                    <div className="pkg__ribbon pkg__ribbon--deluxe">Deluxe</div>
-                    <div className="pkg__sparkles" aria-hidden="true" />
-                </>
-            ) : pkg.badge ? (
-                pkg.featured ? (
-                    <div className="pkg__ribbon pkg__ribbon--popular">{pkg.badge}</div>
-                ) : (
-                    <div className="pkg__badge">{pkg.badge}</div>
-                )
-            ) : null}
+            <div className="pkg__decorDots" aria-hidden="true" />
 
-            <div className="pkg__top">
-                <h3 className="pkg__name">{pkg.name}</h3>
-                <p className="pkg__tagline">{pkg.tagline}</p>
-            </div>
+            <header className="pkg__header">
+                <span className="pkg__label">PAQUETE</span>
 
-            <div className="pkg__price">
-                <span className="pkg__currency">$</span>
-                <span className="pkg__amount">{price}</span>
-                <span className="pkg__mxn">MXN</span>
-            </div>
+                <h3 className="pkg__name">
+                    {pkg.name}
+                </h3>
+            </header>
 
-            <ul className="pkg__features">
-                {pkg.features.map((f, index) => {
-                    const text = typeof f === "string" ? f : f.text;
-                    const highlight = typeof f === "string" ? false : !!f.highlight;
-                    const isDeluxe =
-                        pkg.premium && highlight && index === pkg.features.length - 1;
+            <ul
+                className={`pkg__features ${
+                    pkg.features.length >= 5
+                        ? "pkg__features--columns"
+                        : ""
+                }`}
+            >
+                {pkg.features.map((feature) => {
+                    const isDeluxeFeature =
+                        feature.highlight &&
+                        feature.text.toLowerCase().includes("deluxe");
 
                     return (
                         <li
-                            key={text}
-                            className={`pkg__feature
-                ${highlight ? "pkg__feature--extra" : ""}
-                ${isDeluxe ? "pkg__feature--deluxe" : ""}`}
+                            key={feature.text}
+                            className={`pkg__feature ${
+                                feature.highlight
+                                    ? "pkg__feature--highlight"
+                                    : ""
+                            }`}
                         >
-                            <CheckIcon />
-                            <span>{text}</span>
-                            {highlight && (
-                                <span className="pkg__extraTag">
-                                    {isDeluxe ? "Nuevo" : "+ Incluye"}
-                                </span>
+                            {isDeluxeFeature ? (
+                                <>
+                                    <span className="pkg__featureLead">Kit </span>
+                                    <span className="pkg__featureDeluxe">DELUXE</span>
+                                </>
+                            ) : (
+                                feature.text
                             )}
                         </li>
                     );
                 })}
             </ul>
 
-            <button className="pkg__cta" type="button" onClick={() => navigate(`/registro?package=${pkg.accent}`)}>
-                {pkg.cta}
-            </button>
+            <div className="pkg__bottom">
+                <div className="pkg__price">
+                    <span className="pkg__priceValue">
+                        ${price}
+                    </span>
+                </div>
 
-            <p className="pkg__hint">Cupo limitado en talleres y visitas.</p>
+                <p className="pkg__deposit">
+                    PUEDES APARTAR TU
+                    <br />
+                    PAQUETE CON ${deposit}
+                </p>
+
+                <button
+                    className="pkg__cta"
+                    type="button"
+                    onClick={() =>
+                        navigate(`/registro?package=${pkg.accent}`)
+                    }
+                >
+                    {pkg.cta}
+                </button>
+            </div>
         </article>
     );
 }

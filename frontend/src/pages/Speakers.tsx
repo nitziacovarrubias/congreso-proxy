@@ -5,6 +5,9 @@ import { FaLinkedin } from "react-icons/fa6";
 import kurtImg from "../assets/speakers/kurt.jpeg";
 import manuelImg from "../assets/speakers/manuel.jpeg";
 import yilenImg from '../assets/speakers/yilen.jpeg';
+import alejandroImg from '../assets/speakers/alejandro_estrella.jpeg';
+import fernandaImg from '../assets/speakers/fernanda_ochoa.jpeg';
+import jesusImg from '../assets/speakers/jesus_eduardo.jpeg'
 
 type Speaker = {
     name: string;
@@ -52,7 +55,21 @@ export default function SpeakersSection() {
                 name: "Fernanda Ochoa",
                 role: "",
                 company: "Conferencista",
-                img: avatarPlaceholder("Fernanda Ochoa"),
+                img: fernandaImg,
+                link: "https://www.linkedin.com/in/...",
+            },
+            {
+                name: "Alejandro Estrella Balderrama",
+                role: "",
+                company: "Conferencista",
+                img: alejandroImg,
+                link: "https://www.linkedin.com/in/...",
+            },
+            {
+                name: "Jesús Eduardo Días Alamada",
+                role: "",
+                company: "Panelista",
+                img: jesusImg,
                 link: "https://www.linkedin.com/in/...",
             },
         ],

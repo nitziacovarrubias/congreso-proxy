@@ -10,6 +10,7 @@ import necodex from '../assets/sponsors/necodex.avif';
 import pinnacle from '../assets/sponsors/pinnacle_aerospace.png';
 import mc from '../assets/sponsors/mc.png'
 import graduaciones_sonora from '../assets/sponsors/graduaciones_sonora.png'
+import compu_proveedores from '../assets/sponsors/compu_proveedores.webp'
 
 export type Sponsor = {
     id?: string;
@@ -26,7 +27,8 @@ export const SPONSORS: Sponsor[] = [
         href: 'https://www.mconline.com.mx/'
     },
     { src: aviada, alt: 'Aviada', href: 'https://aviada.mx/' },
-    { src: cg, alt: 'CG Automatización', href: 'https://www.cgautomatizacion.com/' },
+        // { src: cg, alt: 'CG Automatización', href: 'https://www.cgautomatizacion.com/' },
+    { src: compu_proveedores, alt: 'Compu Proveedores', href: 'https://www.compuproveedores.com/' },
     { src: ford, alt: 'Ford', href: 'https://www.fordhermosillo.mx/' },
     { src: graduaciones_sonora, alt: 'Graduaciones Sonora', href: 'https://graduacionessonora.com/' },
     { src: interlogic, alt: 'Interlogic', href: 'https://www.interlogicglobal.com/' },
@@ -36,7 +38,7 @@ export const SPONSORS: Sponsor[] = [
 ];
 
 
-
+    
 
 
 

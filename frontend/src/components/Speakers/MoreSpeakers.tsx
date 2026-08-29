@@ -42,16 +42,10 @@ export default function MoreSpeakers() {
                 initials: "JW",
             },
             {
-                name: "Mauricio Velázquez",
-                role: "Arquitectura de Decisiones",
+                name: "Gabriel Salcido",
+                role: "Habilidades Blandas",
                 company: "",
                 initials: "MV",
-            },
-            {
-                name: "Eduardo Díaz Almada",
-                role: "Panel de egresados",
-                company: "",
-                initials: "ED",
             },
         ],
         []
