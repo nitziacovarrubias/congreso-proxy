@@ -607,9 +607,11 @@ const Home = () => {
             ))}
 
             <div className="heroTitleText desktopTitle">
-              <h2>congreso</h2>
-
               <h1>
+                <span className="title-congreso">
+                  congreso
+                </span>
+
                 <span className="title-main">
                   proxy
                 </span>
@@ -664,9 +666,11 @@ const Home = () => {
         {isMobileLike && (
           <div className="mobileHeroContent">
             <div className="heroTitleText mobileTitle">
-              <h2>congreso</h2>
-
               <h1>
+                <span className="title-congreso">
+                  congreso
+                </span>
+
                 <span className="title-main">
                   proxy
                 </span>

@@ -16,6 +16,7 @@ import AdminLoadingOverlay from "../components/Admin/AdminLoadingOverlay";
 import { useAuth } from "../context/AuthContext";
 import "../pages/Admin/Admin.css";
 import "./AdminLayout.css";
+import { Helmet } from "react-helmet-async";
 
 function pageTitle(path: string) {
     if (path.includes("participants/new")) {
@@ -58,138 +59,144 @@ export default function AdminLayout() {
     };
 
     return (
-        <div className="adminApp">
-            <AdminLoadingOverlay />
-            {/* Mobile backdrop */}
-            <button
-                type="button"
-                className={`adminBackdrop ${menuOpen ? "is-open" : ""}`}
-                aria-label="Cerrar navegación"
-                onClick={closeMenu}
-            />
+        <>
+            <Helmet>
+                <title>Panel administrativo | Congreso PROXY</title>
+                <meta name="robots" content="noindex, nofollow" />
+            </Helmet>
+            <div className="adminApp">
+                <AdminLoadingOverlay />
+                {/* Mobile backdrop */}
+                <button
+                    type="button"
+                    className={`adminBackdrop ${menuOpen ? "is-open" : ""}`}
+                    aria-label="Cerrar navegación"
+                    onClick={closeMenu}
+                />
 
-            {/* Sidebar */}
-            <aside
-                className={`adminSidebar ${menuOpen ? "is-open" : ""}`}
-                aria-label="Navegación principal"
-            >
-                {/* Brand */}
-                <div className="brandRow">
-                    <img
-                        className="brandLogo"
-                        src="/logo.png"
-                        alt="PROXY"
-                    />
-
-                    <div className="brandText">
-                        <div className="brandTitle">PROXY</div>
-                    </div>
-
-                    <button
-                        type="button"
-                        className="sidebarClose iconButton"
-                        onClick={closeMenu}
-                        aria-label="Cerrar menú"
-                    >
-                        <HiX />
-                    </button>
-                </div>
-
-                {/* Navigation */}
-                <nav
-                    className="adminSidebar__nav"
-                    aria-label="Secciones administrativas"
+                {/* Sidebar */}
+                <aside
+                    className={`adminSidebar ${menuOpen ? "is-open" : ""}`}
+                    aria-label="Navegación principal"
                 >
-                    <SidebarLink
-                        to="/admin/participants"
-                        icon={<HiUserGroup />}
-                        label="Registros"
-                        onClick={closeMenu}
-                    />
+                    {/* Brand */}
+                    <div className="brandRow">
+                        <img
+                            className="brandLogo"
+                            src="/logo.png"
+                            alt="PROXY"
+                        />
 
-                    <SidebarLink
-                        to="/admin/sessions"
-                        icon={<HiOutlineClipboardList />}
-                        label="Asistencias"
-                        onClick={closeMenu}
-                    />
-
-                    <SidebarLink
-                        to="/admin/scanner"
-                        icon={<HiOutlineCamera />}
-                        label="Escáner"
-                        onClick={closeMenu}
-                    />
-
-                    <SidebarLink
-                        to="/admin/settings"
-                        icon={<HiCog />}
-                        label="Configuración"
-                        onClick={closeMenu}
-                    />
-                </nav>
-
-                {/* User actions */}
-                <div className="adminSidebar__footer">
-                    <button
-                        type="button"
-                        className="sidebarLogout"
-                        aria-label="Cerrar sesión"
-                        data-tooltip="Cerrar sesión"
-                        onClick={() => void handleLogout()}
-                    >
-                        <HiLogout />
-                        <span>Cerrar sesión</span>
-                    </button>
-                </div>
-            </aside>
-
-            {/* Main */}
-            <main className="adminMain">
-                <header className="adminLayoutTopbar">
-                    <div className="adminLayoutTopbar__left">
-
-                        <button
-                            type="button"
-                            className="mobileMenu iconButton adminLayoutTopbar__menuButton"
-                            onClick={() => setMenuOpen(true)}
-                            aria-label="Abrir menú"
-                        >
-                            <HiMenu />
-                        </button>
-
-                        <div className="adminLayoutTopbar__titleBlock">
-                            <span className="adminLayoutTopbar__eyebrow">
-                                PANEL DE CONTROL
-                            </span>
-
-                            <h1 className="adminLayoutTopbar__title">
-                                {title}
-                            </h1>
-
-                            <p className="adminLayoutTopbar__subtitle">
-                                {subtitle}
-                            </p>
+                        <div className="brandText">
+                            <div className="brandTitle">PROXY</div>
                         </div>
 
-                    </div>
-
-                    <div className="adminLayoutTopbar__actions">
                         <button
                             type="button"
-                            className="adminLayoutTopbar__newButton"
-                            onClick={() =>
-                                navigate("/admin/participants/new")
-                            }
+                            className="sidebarClose iconButton"
+                            onClick={closeMenu}
+                            aria-label="Cerrar menú"
                         >
-                            <HiOutlineUserAdd />
-                            <span>Nuevo participante</span>
+                            <HiX />
                         </button>
                     </div>
-                </header>
 
-                <Outlet />
-            </main>
-        </div>
+                    {/* Navigation */}
+                    <nav
+                        className="adminSidebar__nav"
+                        aria-label="Secciones administrativas"
+                    >
+                        <SidebarLink
+                            to="/admin/participants"
+                            icon={<HiUserGroup />}
+                            label="Registros"
+                            onClick={closeMenu}
+                        />
+
+                        <SidebarLink
+                            to="/admin/sessions"
+                            icon={<HiOutlineClipboardList />}
+                            label="Asistencias"
+                            onClick={closeMenu}
+                        />
+
+                        <SidebarLink
+                            to="/admin/scanner"
+                            icon={<HiOutlineCamera />}
+                            label="Escáner"
+                            onClick={closeMenu}
+                        />
+
+                        <SidebarLink
+                            to="/admin/settings"
+                            icon={<HiCog />}
+                            label="Configuración"
+                            onClick={closeMenu}
+                        />
+                    </nav>
+
+                    {/* User actions */}
+                    <div className="adminSidebar__footer">
+                        <button
+                            type="button"
+                            className="sidebarLogout"
+                            aria-label="Cerrar sesión"
+                            data-tooltip="Cerrar sesión"
+                            onClick={() => void handleLogout()}
+                        >
+                            <HiLogout />
+                            <span>Cerrar sesión</span>
+                        </button>
+                    </div>
+                </aside>
+
+                {/* Main */}
+                <main className="adminMain">
+                    <header className="adminLayoutTopbar">
+                        <div className="adminLayoutTopbar__left">
+
+                            <button
+                                type="button"
+                                className="mobileMenu iconButton adminLayoutTopbar__menuButton"
+                                onClick={() => setMenuOpen(true)}
+                                aria-label="Abrir menú"
+                            >
+                                <HiMenu />
+                            </button>
+
+                            <div className="adminLayoutTopbar__titleBlock">
+                                <span className="adminLayoutTopbar__eyebrow">
+                                    PANEL DE CONTROL
+                                </span>
+
+                                <h1 className="adminLayoutTopbar__title">
+                                    {title}
+                                </h1>
+
+                                <p className="adminLayoutTopbar__subtitle">
+                                    {subtitle}
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div className="adminLayoutTopbar__actions">
+                            <button
+                                type="button"
+                                className="adminLayoutTopbar__newButton"
+                                onClick={() =>
+                                    navigate("/admin/participants/new")
+                                }
+                            >
+                                <HiOutlineUserAdd />
+                                <span>Nuevo participante</span>
+                            </button>
+                        </div>
+                    </header>
+
+                    <Outlet />
+                </main>
+            </div>
+        </>
     );
 }

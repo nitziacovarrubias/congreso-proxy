@@ -17,6 +17,7 @@ import { AVAILABLE_SEMESTERS, CAREERS } from "../../lib/careers";
 import { COUNTRY_CODES, countryByIso, nationalDigits } from "../../lib/countryCodes";
 import type { AcademicLevel, RegistrationFormData, RegistrationSuccess } from "../../lib/types";
 import "./RegistrationPage.css";
+import { Helmet } from "react-helmet-async";
 
 type FormState = {
     packageId: string;
@@ -185,134 +186,150 @@ export default function RegistrationPage() {
     }
 
     return (
-        <main className="registrationPage">
-            <header className="registrationTopbar">
-                <Link to="/" className="registrationBack"><HiArrowLeft /> Volver</Link>
-                <img src="/logo.png" alt="Congreso PROXY" />
-                <span>{eventQuery.data?.edition ?? "2026"}</span>
-            </header>
+        <>
+            <Helmet>
+                <title>Registro | Congreso PROXY</title>
 
-            <div className="registrationShell">
-                <aside className="registrationIntro">
-                    <p className="registrationEyebrow">REGISTRO PROXY</p>
-                    <h1>Tu acceso, en cuatro pasos.</h1>
-                    <p>Envía tus datos y el equipo del congreso se comunicará contigo para continuar.</p>
-                    <ol className="registrationSteps" aria-label="Progreso del registro">
-                        {steps.map((item, index) => {
-                            const Icon = item.icon;
-                            const number = index + 1;
-                            return (
-                                <li key={item.label} className={number === step ? "is-active" : number < step ? "is-done" : ""}>
-                                    <span>{number < step ? <HiCheck /> : <Icon />}</span>
-                                    <div><b>{item.label}</b><small>Paso {number}</small></div>
-                                </li>
-                            );
-                        })}
-                    </ol>
-                </aside>
+                <meta
+                name="description"
+                content="Regístrate para participar en Congreso PROXY 2026."
+                />
 
-                <section className="registrationCard">
-                    <div className="registrationCard__progress"><span style={{ width: `${step * 25}%` }} /></div>
+                <link
+                rel="canonical"
+                href="https://www.congresoproxy.com/registro"
+                />
+            </Helmet>
+            
+            <main className="registrationPage">
+                <header className="registrationTopbar">
+                    <Link to="/" className="registrationBack"><HiArrowLeft /> Volver</Link>
+                    <img src="/logo.png" alt="Congreso PROXY" />
+                    <span>{eventQuery.data?.edition ?? "2026"}</span>
+                </header>
 
-                    {step === 1 && (
-                        <div className="registrationStepPanel">
-                            <div className="registrationHeading"><span>01</span><div><h2>Elige tu paquete</h2><p>Podrás revisar el importe antes de enviar.</p></div></div>
-                            {packagesQuery.isLoading && <div className="registrationState">Cargando paquetes…</div>}
-                            {packagesQuery.isError && <div className="registrationError">No fue posible cargar los paquetes. Intenta nuevamente.</div>}
-                            <div className="registrationPackages">
-                                {packagesQuery.data?.map((item) => (
-                                    <button
-                                        type="button"
-                                        key={item.id}
-                                        className={form.packageId === item.id ? "is-selected" : ""}
-                                        style={{ "--package-color": item.color } as React.CSSProperties}
-                                        onClick={() => set("packageId", item.id)}
-                                        aria-pressed={form.packageId === item.id}
-                                    >
-                                        <span className="registrationPackages__icon"><HiOutlineCube /></span>
-                                        <span><b>{item.name}</b><small>{item.description}</small></span>
-                                        <strong>{item.price.toLocaleString("es-MX", { style: "currency", currency: item.currency, maximumFractionDigits: 0 })}</strong>
-                                        <i><HiCheck /></i>
-                                    </button>
-                                ))}
+                <div className="registrationShell">
+                    <aside className="registrationIntro">
+                        <p className="registrationEyebrow">REGISTRO PROXY</p>
+                        <h1>Tu acceso, en cuatro pasos.</h1>
+                        <p>Envía tus datos y el equipo del congreso se comunicará contigo para continuar.</p>
+                        <ol className="registrationSteps" aria-label="Progreso del registro">
+                            {steps.map((item, index) => {
+                                const Icon = item.icon;
+                                const number = index + 1;
+                                return (
+                                    <li key={item.label} className={number === step ? "is-active" : number < step ? "is-done" : ""}>
+                                        <span>{number < step ? <HiCheck /> : <Icon />}</span>
+                                        <div><b>{item.label}</b><small>Paso {number}</small></div>
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                    </aside>
+
+                    <section className="registrationCard">
+                        <div className="registrationCard__progress"><span style={{ width: `${step * 25}%` }} /></div>
+
+                        {step === 1 && (
+                            <div className="registrationStepPanel">
+                                <div className="registrationHeading"><span>01</span><div><h2>Elige tu paquete</h2><p>Podrás revisar el importe antes de enviar.</p></div></div>
+                                {packagesQuery.isLoading && <div className="registrationState">Cargando paquetes…</div>}
+                                {packagesQuery.isError && <div className="registrationError">No fue posible cargar los paquetes. Intenta nuevamente.</div>}
+                                <div className="registrationPackages">
+                                    {packagesQuery.data?.map((item) => (
+                                        <button
+                                            type="button"
+                                            key={item.id}
+                                            className={form.packageId === item.id ? "is-selected" : ""}
+                                            style={{ "--package-color": item.color } as React.CSSProperties}
+                                            onClick={() => set("packageId", item.id)}
+                                            aria-pressed={form.packageId === item.id}
+                                        >
+                                            <span className="registrationPackages__icon"><HiOutlineCube /></span>
+                                            <span><b>{item.name}</b><small>{item.description}</small></span>
+                                            <strong>{item.price.toLocaleString("es-MX", { style: "currency", currency: item.currency, maximumFractionDigits: 0 })}</strong>
+                                            <i><HiCheck /></i>
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
-                        </div>
-                    )}
+                        )}
 
-                    {step === 2 && (
-                        <div className="registrationStepPanel">
-                            <div className="registrationHeading"><span>02</span><div><h2>Datos personales</h2><p>Usaremos estos datos para identificar tu solicitud.</p></div></div>
-                            <div className="registrationFormGrid">
-                                <label><span>Nombre(s)</span><input value={form.firstName} onChange={(event) => set("firstName", event.target.value)} autoComplete="given-name" /></label>
-                                <label><span>Primer apellido</span><input value={form.lastName} onChange={(event) => set("lastName", event.target.value)} autoComplete="family-name" /></label>
-                                <label><span>Segundo apellido <small>opcional</small></span><input value={form.secondLastName} onChange={(event) => set("secondLastName", event.target.value)} /></label>
-                                <label><span><HiOutlineMail /> Correo</span><input type="email" value={form.email} onChange={(event) => set("email", event.target.value)} autoComplete="email" /></label>
-                                <label className="registrationFormGrid__wide">
-                                    <span><HiOutlinePhone /> Teléfono</span>
-                                    <div className="phoneInput">
-                                        <select value={form.countryIso} onChange={(event) => changeCountry(event.target.value)} aria-label="País y lada">
-                                            {COUNTRY_CODES.map((country) => <option key={country.iso} value={country.iso}>{country.flag} {country.dialCode} · {country.name}</option>)}
-                                        </select>
-                                        <input
-                                            inputMode="numeric"
-                                            value={form.phone}
-                                            onChange={(event) => set("phone", nationalDigits(event.target.value, selectedCountry.maxDigits))}
-                                            placeholder={selectedCountry.iso === "MX" ? "662 000 0000" : "Número de teléfono"}
-                                            autoComplete="tel-national"
-                                        />
-                                    </div>
-                                </label>
-                                <label className="registrationHoneypot" aria-hidden="true"><span>Sitio web</span><input tabIndex={-1} autoComplete="off" value={form.website} onChange={(event) => set("website", event.target.value)} /></label>
-                            </div>
-                        </div>
-                    )}
-
-                    {step === 3 && (
-                        <div className="registrationStepPanel">
-                            <div className="registrationHeading"><span>03</span><div><h2>Información académica</h2><p>Solo mostraremos los campos que correspondan.</p></div></div>
-                            <fieldset className="registrationChoice"><legend>¿Actualmente eres estudiante?</legend><div><button type="button" className={form.isStudent === true ? "is-selected" : ""} onClick={() => { set("isStudent", true); if (form.academicLevel === "NOT_APPLICABLE") set("academicLevel", "UNIVERSITY"); }}>Sí</button><button type="button" className={form.isStudent === false ? "is-selected" : ""} onClick={() => { set("isStudent", false); set("academicLevel", "NOT_APPLICABLE"); set("isITHStudent", false); }}>No</button></div></fieldset>
-                            {form.isStudent && (
-                                <>
-                                    <fieldset className="registrationChoice"><legend>Nivel académico</legend><div><button type="button" className={form.academicLevel === "HIGH_SCHOOL" ? "is-selected" : ""} onClick={() => { set("academicLevel", "HIGH_SCHOOL"); set("isITHStudent", false); }}>Preparatoria</button><button type="button" className={form.academicLevel === "UNIVERSITY" ? "is-selected" : ""} onClick={() => set("academicLevel", "UNIVERSITY")}>Universidad</button></div></fieldset>
-                                    {form.academicLevel === "UNIVERSITY" && <fieldset className="registrationChoice"><legend>¿Perteneces al ITH?</legend><div><button type="button" className={form.isITHStudent ? "is-selected" : ""} onClick={() => set("isITHStudent", true)}>Sí, ITH</button><button type="button" className={!form.isITHStudent ? "is-selected" : ""} onClick={() => set("isITHStudent", false)}>Otra institución</button></div></fieldset>}
-                                    {form.isITHStudent ? (
-                                        <div className="registrationFormGrid">
-                                            <label><span>Número de control</span><input value={form.controlNumber} onChange={(event) => set("controlNumber", event.target.value)} /></label>
-                                            <label><span>Semestre</span><select value={form.semester} onChange={(event) => set("semester", event.target.value)}>{AVAILABLE_SEMESTERS.map((semester) => <option key={semester} value={semester}>{semester}.º</option>)}</select></label>
-                                            <label className="registrationFormGrid__wide"><span>Carrera</span><select value={form.career} onChange={(event) => set("career", event.target.value)}>{CAREERS.map((career) => <option key={career.value} value={career.value}>{career.label}</option>)}</select></label>
+                        {step === 2 && (
+                            <div className="registrationStepPanel">
+                                <div className="registrationHeading"><span>02</span><div><h2>Datos personales</h2><p>Usaremos estos datos para identificar tu solicitud.</p></div></div>
+                                <div className="registrationFormGrid">
+                                    <label><span>Nombre(s)</span><input value={form.firstName} onChange={(event) => set("firstName", event.target.value)} autoComplete="given-name" /></label>
+                                    <label><span>Primer apellido</span><input value={form.lastName} onChange={(event) => set("lastName", event.target.value)} autoComplete="family-name" /></label>
+                                    <label><span>Segundo apellido <small>opcional</small></span><input value={form.secondLastName} onChange={(event) => set("secondLastName", event.target.value)} /></label>
+                                    <label><span><HiOutlineMail /> Correo</span><input type="email" value={form.email} onChange={(event) => set("email", event.target.value)} autoComplete="email" /></label>
+                                    <label className="registrationFormGrid__wide">
+                                        <span><HiOutlinePhone /> Teléfono</span>
+                                        <div className="phoneInput">
+                                            <select value={form.countryIso} onChange={(event) => changeCountry(event.target.value)} aria-label="País y lada">
+                                                {COUNTRY_CODES.map((country) => <option key={country.iso} value={country.iso}>{country.flag} {country.dialCode} · {country.name}</option>)}
+                                            </select>
+                                            <input
+                                                inputMode="numeric"
+                                                value={form.phone}
+                                                onChange={(event) => set("phone", nationalDigits(event.target.value, selectedCountry.maxDigits))}
+                                                placeholder={selectedCountry.iso === "MX" ? "662 000 0000" : "Número de teléfono"}
+                                                autoComplete="tel-national"
+                                            />
                                         </div>
-                                    ) : (
-                                        <div className="registrationFormGrid"><label className="registrationFormGrid__wide"><span>Institución de procedencia</span><input value={form.institutionName} onChange={(event) => set("institutionName", event.target.value)} placeholder={form.academicLevel === "HIGH_SCHOOL" ? "Nombre de tu preparatoria" : "Nombre de tu universidad"} /></label></div>
-                                    )}
-                                </>
-                            )}
-                        </div>
-                    )}
-
-                    {step === 4 && (
-                        <div className="registrationStepPanel">
-                            <div className="registrationHeading"><span>04</span><div><h2>Confirma tu solicitud</h2><p>Revisa el resumen antes de enviarlo.</p></div></div>
-                            <dl className="registrationSummary">
-                                <div><dt>Nombre</dt><dd>{fullName}</dd></div>
-                                <div><dt>Paquete</dt><dd>{selectedPackage?.name}</dd></div>
-                                <div><dt>Importe</dt><dd>{selectedPackage?.price.toLocaleString("es-MX", { style: "currency", currency: "MXN" })}</dd></div>
-                                <div><dt>Teléfono</dt><dd>{selectedCountry.flag} {selectedCountry.dialCode} {form.phone}</dd></div>
-                                <div className="registrationSummary__wide"><dt>Información académica</dt><dd>{academicLabel}</dd></div>
-                            </dl>
-                            <div className="registrationConsents">
-                                <label><input type="checkbox" checked={form.privacyConsent} onChange={(event) => set("privacyConsent", event.target.checked)} /><span>Acepto el <Link to="/legal#privacidad" target="_blank">aviso de privacidad</Link>.</span></label>
+                                    </label>
+                                    <label className="registrationHoneypot" aria-hidden="true"><span>Sitio web</span><input tabIndex={-1} autoComplete="off" value={form.website} onChange={(event) => set("website", event.target.value)} /></label>
+                                </div>
                             </div>
-                            <div className="registrationNotice">Después de enviar tus datos, un integrante del Congreso PROXY se comunicará contigo para continuar con el pago.</div>
-                        </div>
-                    )}
+                        )}
 
-                    {error && <div className="registrationError" role="alert">{error}</div>}
-                    <div className="registrationActions">
-                        <button type="button" className="registrationButton registrationButton--ghost" onClick={() => setStep((value) => Math.max(1, value - 1))} disabled={step === 1 || submitting}><HiArrowLeft /> Anterior</button>
-                        {step < 4 ? <button type="button" className="registrationButton" onClick={next}>Continuar <HiArrowRight /></button> : <button type="button" className="registrationButton" onClick={submit} disabled={submitting}>{submitting ? "Enviando…" : "Enviar solicitud"} <HiCheck /></button>}
-                    </div>
-                </section>
-            </div>
-        </main>
+                        {step === 3 && (
+                            <div className="registrationStepPanel">
+                                <div className="registrationHeading"><span>03</span><div><h2>Información académica</h2><p>Solo mostraremos los campos que correspondan.</p></div></div>
+                                <fieldset className="registrationChoice"><legend>¿Actualmente eres estudiante?</legend><div><button type="button" className={form.isStudent === true ? "is-selected" : ""} onClick={() => { set("isStudent", true); if (form.academicLevel === "NOT_APPLICABLE") set("academicLevel", "UNIVERSITY"); }}>Sí</button><button type="button" className={form.isStudent === false ? "is-selected" : ""} onClick={() => { set("isStudent", false); set("academicLevel", "NOT_APPLICABLE"); set("isITHStudent", false); }}>No</button></div></fieldset>
+                                {form.isStudent && (
+                                    <>
+                                        <fieldset className="registrationChoice"><legend>Nivel académico</legend><div><button type="button" className={form.academicLevel === "HIGH_SCHOOL" ? "is-selected" : ""} onClick={() => { set("academicLevel", "HIGH_SCHOOL"); set("isITHStudent", false); }}>Preparatoria</button><button type="button" className={form.academicLevel === "UNIVERSITY" ? "is-selected" : ""} onClick={() => set("academicLevel", "UNIVERSITY")}>Universidad</button></div></fieldset>
+                                        {form.academicLevel === "UNIVERSITY" && <fieldset className="registrationChoice"><legend>¿Perteneces al ITH?</legend><div><button type="button" className={form.isITHStudent ? "is-selected" : ""} onClick={() => set("isITHStudent", true)}>Sí, ITH</button><button type="button" className={!form.isITHStudent ? "is-selected" : ""} onClick={() => set("isITHStudent", false)}>Otra institución</button></div></fieldset>}
+                                        {form.isITHStudent ? (
+                                            <div className="registrationFormGrid">
+                                                <label><span>Número de control</span><input value={form.controlNumber} onChange={(event) => set("controlNumber", event.target.value)} /></label>
+                                                <label><span>Semestre</span><select value={form.semester} onChange={(event) => set("semester", event.target.value)}>{AVAILABLE_SEMESTERS.map((semester) => <option key={semester} value={semester}>{semester}.º</option>)}</select></label>
+                                                <label className="registrationFormGrid__wide"><span>Carrera</span><select value={form.career} onChange={(event) => set("career", event.target.value)}>{CAREERS.map((career) => <option key={career.value} value={career.value}>{career.label}</option>)}</select></label>
+                                            </div>
+                                        ) : (
+                                            <div className="registrationFormGrid"><label className="registrationFormGrid__wide"><span>Institución de procedencia</span><input value={form.institutionName} onChange={(event) => set("institutionName", event.target.value)} placeholder={form.academicLevel === "HIGH_SCHOOL" ? "Nombre de tu preparatoria" : "Nombre de tu universidad"} /></label></div>
+                                        )}
+                                    </>
+                                )}
+                            </div>
+                        )}
+
+                        {step === 4 && (
+                            <div className="registrationStepPanel">
+                                <div className="registrationHeading"><span>04</span><div><h2>Confirma tu solicitud</h2><p>Revisa el resumen antes de enviarlo.</p></div></div>
+                                <dl className="registrationSummary">
+                                    <div><dt>Nombre</dt><dd>{fullName}</dd></div>
+                                    <div><dt>Paquete</dt><dd>{selectedPackage?.name}</dd></div>
+                                    <div><dt>Importe</dt><dd>{selectedPackage?.price.toLocaleString("es-MX", { style: "currency", currency: "MXN" })}</dd></div>
+                                    <div><dt>Teléfono</dt><dd>{selectedCountry.flag} {selectedCountry.dialCode} {form.phone}</dd></div>
+                                    <div className="registrationSummary__wide"><dt>Información académica</dt><dd>{academicLabel}</dd></div>
+                                </dl>
+                                <div className="registrationConsents">
+                                    <label><input type="checkbox" checked={form.privacyConsent} onChange={(event) => set("privacyConsent", event.target.checked)} /><span>Acepto el <Link to="/legal#privacidad" target="_blank">aviso de privacidad</Link>.</span></label>
+                                </div>
+                                <div className="registrationNotice">Después de enviar tus datos, un integrante del Congreso PROXY se comunicará contigo para continuar con el pago.</div>
+                            </div>
+                        )}
+
+                        {error && <div className="registrationError" role="alert">{error}</div>}
+                        <div className="registrationActions">
+                            <button type="button" className="registrationButton registrationButton--ghost" onClick={() => setStep((value) => Math.max(1, value - 1))} disabled={step === 1 || submitting}><HiArrowLeft /> Anterior</button>
+                            {step < 4 ? <button type="button" className="registrationButton" onClick={next}>Continuar <HiArrowRight /></button> : <button type="button" className="registrationButton" onClick={submit} disabled={submitting}>{submitting ? "Enviando…" : "Enviar solicitud"} <HiCheck /></button>}
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </>
     );
 }
