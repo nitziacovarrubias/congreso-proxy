@@ -259,7 +259,8 @@
 .heroTitleText h1 span {
   display: block;
 }
-.desktopTitle h2 {
+
+.desktopTitle .title-congreso {
   margin-bottom: 3px;
 
   font-size: 28px;
@@ -878,21 +879,21 @@
     flex: 0 0 auto;
   }
 
-  .mobileTitle h2 {
-    margin-bottom: 3px;
+.mobileTitle .title-congreso {
+  margin-bottom: 3px;
 
-    font-size: 20px;
+  font-size: 20px;
 
-    letter-spacing: 0.12em;
+  letter-spacing: 0.12em;
 
-    color: #8ed9e8;
+  color: #8ed9e8;
 
-    opacity: 0.92;
+  opacity: 0.92;
 
-    text-shadow:
-      0 2px 0 rgba(29, 89, 125, 0.7),
-      0 0 7px rgba(46, 154, 190, 0.28);
-  }
+  text-shadow:
+    0 2px 0 rgba(29, 89, 125, 0.7),
+    0 0 7px rgba(46, 154, 190, 0.28);
+}
 
   .mobileTitle .title-main {
     font-size: 72px;
@@ -1134,9 +1135,21 @@
       );
   }
 
-  .mobileTitle h2 {
-    font-size: 16px;
-  }
+.mobileTitle .title-congreso {
+  margin-bottom: 3px;
+
+  font-size: 20px;
+
+  letter-spacing: 0.12em;
+
+  color: #8ed9e8;
+
+  opacity: 0.92;
+
+  text-shadow:
+    0 2px 0 rgba(29, 89, 125, 0.7),
+    0 0 7px rgba(46, 154, 190, 0.28);
+}
 
   .mobileTitle .title-main {
     font-size: 56px;
