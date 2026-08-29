@@ -60,7 +60,7 @@ export default function MoreSpeakers() {
 
     return (
         <section id="moreSpeakers" className="moreSpeakers" aria-label="Más conferencistas">
-            <p className="moreSpeakers__label">Más conferencistas</p>
+            <p className="moreSpeakers__label">Más talleristas</p>
 
             <ul className="moreSpeakers__list">
                 {moreSpeakers.map((sp, i) => {
@@ -101,7 +101,7 @@ export default function MoreSpeakers() {
             </ul>
 
             <p className="moreSpeakers__foot">
-                Pronto anunciaremos más conferencistas.
+                Pronto anunciaremos más invitados.
             </p>
         </section>
     );
