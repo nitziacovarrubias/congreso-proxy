@@ -1,6 +1,9 @@
 import { Router } from "express";
 import bcrypt from "bcrypt";
-import { isProduction } from "../config/env.js";
+import {
+    env,
+    isProduction,
+} from "../config/env.js";
 import { prisma } from "../db/prisma.js";
 import { CSRF_COOKIE, requireAdmin, SESSION_COOKIE } from "../middleware/auth.js";
 import { requireCsrf } from "../middleware/csrf.js";
@@ -18,6 +21,17 @@ const cookieBase = {
     secure: isProduction,
     sameSite: "lax" as const,
     path: "/",
+};
+
+const csrfCookieBase = {
+    ...cookieBase,
+
+    ...(env.COOKIE_DOMAIN
+        ? {
+            domain:
+                env.COOKIE_DOMAIN,
+          }
+        : {}),
 };
 
 adminAuthRouter.post("/login", loginRateLimit, async (req, res) => {
@@ -55,8 +69,27 @@ adminAuthRouter.post("/login", loginRateLimit, async (req, res) => {
 
     const token = signAdminToken({ sub: admin.id, role: admin.role, type: "admin" });
     const csrfToken = randomToken(24);
-    res.cookie(SESSION_COOKIE, token, { ...cookieBase, httpOnly: true, maxAge: 8 * 60 * 60 * 1000 });
-    res.cookie(CSRF_COOKIE, csrfToken, { ...cookieBase, httpOnly: false, maxAge: 8 * 60 * 60 * 1000 });
+    res.cookie(
+        SESSION_COOKIE,
+        token,
+        {
+            ...cookieBase,
+            httpOnly: true,
+            maxAge:
+                8 * 60 * 60 * 1000,
+        }
+    );
+
+    res.cookie(
+        CSRF_COOKIE,
+        csrfToken,
+        {
+            ...csrfCookieBase,
+            httpOnly: false,
+            maxAge:
+                8 * 60 * 60 * 1000,
+        }
+    );
 
     await prisma.$transaction([
         prisma.adminUser.update({
@@ -89,8 +122,21 @@ adminAuthRouter.post("/logout", requireAdmin, requireCsrf, async (req, res) => {
         entityId: req.admin!.id,
         ipAddress: req.ip,
     });
-    res.clearCookie(SESSION_COOKIE, { ...cookieBase, httpOnly: true });
-    res.clearCookie(CSRF_COOKIE, { ...cookieBase, httpOnly: false });
+    res.clearCookie(
+        SESSION_COOKIE,
+        {
+            ...cookieBase,
+            httpOnly: true,
+        }
+    );
+
+    res.clearCookie(
+        CSRF_COOKIE,
+        {
+            ...csrfCookieBase,
+            httpOnly: false,
+        }
+    );
     return sendSuccess(res, null, "Sesión cerrada.");
 });
 

@@ -18,16 +18,6 @@ type Speaker = {
 };
 
 export default function SpeakersSection() {
-    const avatarPlaceholder = (name: string) =>
-        `data:image/svg+xml;utf8,${encodeURIComponent(`
-            <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
-            <rect width="600" height="600" fill="#f1f6fc"/>
-            <circle cx="300" cy="220" r="92" fill="#c9ddec"/>
-            <rect x="140" y="340" width="320" height="150" rx="75" fill="#c9ddec"/>
-            <text x="300" y="245" text-anchor="middle" font-family="Arial" font-size="64" font-weight="700" fill="#2563a8">${name.charAt(0)}</text>
-            </svg>
-        `)}`;
-
     const speakers = useMemo<Speaker[]>(
         () => [
             {

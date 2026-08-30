@@ -19,6 +19,7 @@ const schema = z
         STORAGE_DRIVER: z.literal("local").default("local"),
         STORAGE_LOCAL_PATH: z.string().default("storage"),
         TRUST_PROXY: booleanFromString,
+        COOKIE_DOMAIN: z.string().optional(),
     })
     .superRefine((value, ctx) => {
         if (value.NODE_ENV === "production" && value.JWT_SECRET.toLowerCase().includes("replace")) {
