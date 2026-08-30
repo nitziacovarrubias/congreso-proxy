@@ -63,7 +63,14 @@ export default function AdminSessions() {
             current.sessions.push(session);
             groups.set(key, current);
         }
-        return Array.from(groups.values());
+        return Array.from(groups.values())
+            .map((group) => ({
+                ...group,
+                sessions: group.sessions.sort(
+                    (first, second) => new Date(first.startedAt).getTime() - new Date(second.startedAt).getTime(),
+                ),
+            }))
+            .sort((first, second) => new Date(second.date).getTime() - new Date(first.date).getTime());
     }, [sessions.data]);
 
     const refresh = async () => {
@@ -108,15 +115,61 @@ export default function AdminSessions() {
             {openSession ? <section className="activeSession"><div className="activeSession__left"><div className="activeSession__pulse"><HiOutlineCamera /></div><div><h3>{openSession.name}</h3><p>Inició {format(openSession.startedAt)} · {duration(openSession)} · {openSession._count?.records ?? 0} registros</p></div></div><div className="adminInlineActions"><Link className="adminButton adminButton--success" to="/admin/scanner"><HiOutlineCamera /> Escanear</Link><button className="adminButton adminButton--danger" onClick={() => setCloseTarget(openSession)}><HiStop /> Finalizar</button></div></section> : <section className="activeSession sessionInactive"><div className="activeSession__left"><div className="activeSession__pulse"><HiOutlineClock /></div><div><h3>No hay asistencia abierta</h3><p>Inicia una asistencia para habilitar el escáner.</p></div></div><button className="adminButton" onClick={() => setNewOpen(true)}><HiOutlinePlus /> Nueva asistencia</button></section>}
 
             <section className="adminPanel adminSessions__historyPanel">
-                <header className="adminPanel__header"><div><h2>Historial de asistencias</h2><p>Las asistencias están agrupadas por el día en que se abrieron.</p></div>{!openSession && <button className="adminButton" onClick={() => setNewOpen(true)}><HiOutlinePlus /> Nueva</button>}</header>
+                <header className="adminPanel__header"><div><h2>Historial de asistencias</h2><p>Cada tabla corresponde al día en que se abrieron las asistencias.</p></div>{!openSession && <button className="adminButton" onClick={() => setNewOpen(true)}><HiOutlinePlus /> Nueva</button>}</header>
                 {sessions.isError && <div className="adminAlert adminAlert--error">No fue posible cargar las asistencias.</div>}
                 <div className="sessionDayList">
                     {groupedSessions.map((group) => (
-                        <section className="sessionDayRow" key={dayKey(group.date)}>
-                            <header className="sessionDayRow__header"><div><HiOutlineClock /><span>{dayLabel(group.date)}</span></div><b>{group.sessions.length} {group.sessions.length === 1 ? "asistencia" : "asistencias"}</b></header>
-                            <div className="sessionGrid">
-                                {group.sessions.map((session) => <article className="sessionCard" key={session.id}><div className="sessionCard__top"><span className={`sessionStatus sessionStatus--${session.status === "OPEN" ? "open" : "closed"}`}>{session.status === "OPEN" ? "Abierta" : "Finalizada"}</span><b>{session._count?.records ?? 0}</b></div><h3>{session.name}</h3><p>{formatTime(session.startedAt)} · {duration(session)}</p><div className="adminInlineActions sessionCard__actions"><button className="adminButton adminButton--ghost adminButton--small" onClick={() => setSelected(session)}><HiEye /> Ver</button><a className="adminButton adminButton--ghost adminButton--small" href={api.attendance.exportUrl(session.id)}><HiDownload /> Excel</a>{session.status === "OPEN" && <button className="adminButton adminButton--danger adminButton--small" onClick={() => setCloseTarget(session)}><HiStop /> Finalizar</button>}</div></article>)}
-                            </div>
+                        <section className="sessionDayTable" key={dayKey(group.date)}>
+                            <Table>
+                                <table className="table adminSessions__dayTable">
+                                    <thead>
+                                        <tr className="sessionDayTable__dateRow">
+                                            <th colSpan={6}>
+                                                <div className="sessionDayTable__date">
+                                                    <span><HiOutlineClock /> {dayLabel(group.date)}</span>
+                                                    <b>{group.sessions.length} {group.sessions.length === 1 ? "asistencia" : "asistencias"}</b>
+                                                </div>
+                                            </th>
+                                        </tr>
+                                        <tr>
+                                            <th>Asistencia</th>
+                                            <th>Horario</th>
+                                            <th>Duración</th>
+                                            <th>Registros</th>
+                                            <th>Estado</th>
+                                            <th className="sessionDayTable__actionsHeading">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {group.sessions.map((session) => (
+                                            <tr key={session.id}>
+                                                <td>
+                                                    <div className="sessionDayTable__name">
+                                                        <b>{session.name}</b>
+                                                        {session.description && <span>{session.description}</span>}
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <span className="sessionDayTable__schedule">
+                                                        {formatTime(session.startedAt)}
+                                                        <small>{session.endedAt ? `a ${formatTime(session.endedAt)}` : "En curso"}</small>
+                                                    </span>
+                                                </td>
+                                                <td>{duration(session)}</td>
+                                                <td><b className="sessionDayTable__count">{session._count?.records ?? 0}</b></td>
+                                                <td><span className={`sessionStatus sessionStatus--${session.status === "OPEN" ? "open" : "closed"}`}>{session.status === "OPEN" ? "Abierta" : "Finalizada"}</span></td>
+                                                <td>
+                                                    <div className="adminInlineActions sessionDayTable__actions">
+                                                        <button className="adminButton adminButton--ghost adminButton--small" onClick={() => setSelected(session)}><HiEye /> Ver</button>
+                                                        <a className="adminButton adminButton--ghost adminButton--small" href={api.attendance.exportUrl(session.id)}><HiDownload /> Excel</a>
+                                                        {session.status === "OPEN" && <button className="adminButton adminButton--danger adminButton--small" onClick={() => setCloseTarget(session)}><HiStop /> Finalizar</button>}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </Table>
                         </section>
                     ))}
                     {!sessions.isLoading && groupedSessions.length === 0 && <div className="emptyState"><HiOutlineClock /><h3>Aún no hay asistencias</h3><p>Inicia la primera toma de asistencia.</p></div>}

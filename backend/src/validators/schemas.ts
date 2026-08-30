@@ -3,6 +3,7 @@ import { z } from "zod";
 const name = z.string().trim().min(2, "Escribe al menos 2 caracteres").max(80);
 const optionalText = z.string().trim().max(500).optional().nullable();
 const availableSemesters = [1, 3, 5, 7, 9, 11] as const;
+export const badgeStyleSchema = z.enum(["PINK", "PURPLE", "BLUE", "GREEN"]);
 
 export const loginSchema = z.object({
     email: z.string().trim().toLowerCase().email("Correo inválido"),
@@ -91,6 +92,11 @@ export const registrationPatchSchema = registrationFields.partial();
 
 export const markPaidSchema = z.object({
     amount: z.coerce.number().positive("La cantidad debe ser mayor a cero").max(999999.99),
+    badgeStyle: badgeStyleSchema.default("BLUE"),
+});
+
+export const regenerateBadgeSchema = z.object({
+    badgeStyle: badgeStyleSchema.optional(),
 });
 
 export const packageSettingsSchema = z.object({

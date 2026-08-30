@@ -37,6 +37,7 @@ adminRegistrationsRouter.get("/export", async (req, res) => {
             { header: "Correo", key: "email", width: 30 },
             { header: "Teléfono", key: "phone", width: 20 },
             { header: "Paquete", key: "package", width: 18 },
+            { header: "Estilo de carnet", key: "badgeStyle", width: 18 },
             { header: "Precio del paquete", key: "packagePrice", width: 20, format: "currency" },
             { header: "Pago", key: "paymentStatus", width: 16 },
             { header: "Cantidad pagada", key: "paidAmount", width: 19, format: "currency" },
@@ -53,6 +54,7 @@ adminRegistrationsRouter.get("/export", async (req, res) => {
                 email: item.email,
                 phone: item.phone,
                 package: item.packageNameSnapshot,
+                badgeStyle: item.badge?.style ?? "Sin carnet",
                 packagePrice: Number(item.packagePriceSnapshot),
                 paymentStatus: payment ? "PAGADO" : "NO PAGADO",
                 paidAmount: payment ? Number(payment.amount) : null,
@@ -124,6 +126,7 @@ adminRegistrationsRouter.post("/:id/mark-paid", requireCsrf, async (req, res) =>
     const result = await markRegistrationPaid({
         registrationId: requiredParam(req.params.id),
         amount: data.amount,
+        badgeStyle: data.badgeStyle,
         adminId: req.admin!.id,
         authorization: req.header("x-action-authorization"),
         ipAddress: req.ip,

@@ -9,6 +9,7 @@ export type RegistrationStatus =
     | "REJECTED";
 export type PaymentStatus = "PENDING" | "REPORTED" | "CONFIRMED" | "REJECTED" | "REFUNDED";
 export type PaymentMethod = "CASH" | "BANK_TRANSFER" | "OTHER";
+export type BadgeStyle = "PINK" | "PURPLE" | "BLUE" | "GREEN";
 export type ProtectedAction =
     | "EDIT_REGISTRATION"
     | "CANCEL_REGISTRATION"
@@ -67,7 +68,7 @@ export type RegistrationSuccess = {
 };
 
 export type PackageBrief = { id: string; name: string; slug: string; color: string };
-export type BadgeBrief = { id: string; status: "ACTIVE" | "REVOKED"; generatedAt: string };
+export type BadgeBrief = { id: string; status: "ACTIVE" | "REVOKED"; style: BadgeStyle; generatedAt: string };
 export type Payment = {
     id: string;
     amount: string | number;

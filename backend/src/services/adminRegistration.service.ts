@@ -1,4 +1,5 @@
 import {
+    type BadgeStyle,
     Prisma,
     type AcademicLevel,
     type ProtectedAction,
@@ -56,7 +57,7 @@ export async function listRegistrations(query: {
             orderBy: { [sort]: direction },
             include: {
                 package: { select: { id: true, name: true, slug: true, color: true } },
-                badge: { select: { id: true, status: true, generatedAt: true } },
+                badge: { select: { id: true, status: true, style: true, generatedAt: true } },
                 payments: { where: { status: "CONFIRMED" }, orderBy: { createdAt: "desc" }, take: 1 },
                 _count: { select: { attendanceRecords: true } },
             },
@@ -102,7 +103,7 @@ export async function registrationDetail(id: string) {
             event: true,
             package: true,
             payments: { orderBy: { createdAt: "desc" } },
-            badge: { select: { id: true, status: true, generatedAt: true, updatedAt: true } },
+            badge: { select: { id: true, status: true, style: true, generatedAt: true, updatedAt: true } },
             attendanceRecords: {
                 orderBy: { scannedAt: "desc" },
                 include: { attendanceSession: { select: { id: true, name: true, startedAt: true, endedAt: true, status: true } } },
@@ -191,6 +192,7 @@ export async function updateRegistration(input: {
 export async function markRegistrationPaid(input: {
     registrationId: string;
     amount: number;
+    badgeStyle: BadgeStyle;
     adminId: string;
     authorization?: string;
     ipAddress?: string;
@@ -238,20 +240,20 @@ export async function markRegistrationPaid(input: {
                 confirmedAt: registration.confirmedAt ?? new Date(),
             },
         });
-        const badge = await ensureBadge(tx, input.registrationId);
+        const badge = await ensureBadge(tx, input.registrationId, input.badgeStyle);
 
         await writeAudit(tx, {
             adminId: input.adminId,
             action: currentPayment ? "PAYMENT_UPDATED" : "PAYMENT_CONFIRMED",
             entityType: "Registration",
             entityId: input.registrationId,
-            metadata: { paymentId: payment.id, amount: String(payment.amount), badgeId: badge.id },
+            metadata: { paymentId: payment.id, amount: String(payment.amount), badgeId: badge.id, badgeStyle: badge.style },
             ipAddress: input.ipAddress,
         });
         return {
             payment,
             registration: updatedRegistration,
-            badge: { id: badge.id, status: badge.status, generatedAt: badge.generatedAt },
+            badge: { id: badge.id, status: badge.status, style: badge.style, generatedAt: badge.generatedAt },
         };
     });
 }

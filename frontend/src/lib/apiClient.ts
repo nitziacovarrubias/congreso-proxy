@@ -2,6 +2,7 @@ import type {
     AdminUser,
     AttendanceScanResult,
     AttendanceSession,
+    BadgeStyle,
     EventInfo,
     PackageRegistrationSummary,
     Pagination,
@@ -135,11 +136,11 @@ export const api = {
                 headers: { "X-Action-Authorization": authorization },
                 body: JSON.stringify(data),
             }),
-        markPaid: (id: string, amount: number, authorization: string) =>
+        markPaid: (id: string, amount: number, badgeStyle: BadgeStyle, authorization: string) =>
             request(`/admin/registrations/${id}/mark-paid`, {
                 method: "POST",
                 headers: { "X-Action-Authorization": authorization },
-                body: JSON.stringify({ amount }),
+                body: JSON.stringify({ amount, badgeStyle }),
             }),
         cancel: (id: string, authorization: string) =>
             request(`/admin/registrations/${id}/cancel`, { method: "POST", headers: { "X-Action-Authorization": authorization } }),
@@ -156,28 +157,21 @@ export const api = {
             download(`/admin/badges/${registrationId}/pdf`, {}, `carnet-${folio}.pdf`),
         downloadBatch: (filters: { packageId?: string; registrationIds?: string[] } = {}) =>
             download("/admin/badges/batch-pdf", { method: "POST", body: JSON.stringify(filters) }, "carnets-proxy-carta.pdf"),
-        regenerate: (registrationId: string, authorization: string) =>
-            request(`/admin/badges/${registrationId}/regenerate`, { method: "POST", headers: { "X-Action-Authorization": authorization } }),
+        regenerate: (registrationId: string, authorization: string, badgeStyle?: BadgeStyle) =>
+            request(`/admin/badges/${registrationId}/regenerate`, {
+                method: "POST",
+                headers: { "X-Action-Authorization": authorization },
+                body: JSON.stringify({ badgeStyle }),
+            }),
         revoke: (registrationId: string, authorization: string) =>
             request(`/admin/badges/${registrationId}/revoke`, { method: "POST", headers: { "X-Action-Authorization": authorization } }),
-        updateTemplate: (packageId: string, file: File) => {
-            const form = new FormData();
-            form.append("background", file);
-            return request(`/admin/badges/templates/${packageId}`, { method: "PATCH", body: form });
-        },
     },
     settings: {
-        backgroundUrl: (packageId: string) => `${API_BASE}/admin/badges/templates/${packageId}/background`,
         updatePackage: (packageId: string, price: number) =>
             request(`/admin/badges/packages/${packageId}`, {
                 method: "PATCH",
                 body: JSON.stringify({ price }),
             }),
-        updateBadgeBackground: (packageId: string, file: File) => {
-            const form = new FormData();
-            form.append("background", file);
-            return request(`/admin/badges/templates/${packageId}`, { method: "PATCH", body: form });
-        },
     },
     attendance: {
         list: () => request<AttendanceSession[]>("/admin/attendance-sessions"),

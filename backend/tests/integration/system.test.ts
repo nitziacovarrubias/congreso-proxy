@@ -111,7 +111,7 @@ describe("autenticación y administración", () => {
         expect(await prisma.badge.count({ where: { registrationId: adminRegistrationId } })).toBe(0);
     });
 
-    it("actualiza un precio y entrega el fondo actual desde Configuración", async () => {
+    it("actualiza un precio desde Configuración", async () => {
         const current = await prisma.package.findUniqueOrThrow({ where: { id: packageId } });
         const updated = await agent
             .patch(`/api/admin/badges/packages/${packageId}`)
@@ -119,14 +119,6 @@ describe("autenticación y administración", () => {
             .send({ price: 1234.5 })
             .expect(200);
         expect(updated.body.data.price).toBe(1234.5);
-
-        const background = await agent
-            .get(`/api/admin/badges/templates/${packageId}/background`)
-            .buffer(true)
-            .parse(binaryParser)
-            .expect(200);
-        expect(background.headers["content-type"]).toContain("image/svg+xml");
-        expect(background.body.length).toBeGreaterThan(500);
 
         await agent
             .patch(`/api/admin/badges/packages/${packageId}`)
@@ -143,10 +135,11 @@ describe("autenticación y administración", () => {
             .post(`/api/admin/registrations/${adminRegistrationId}/mark-paid`)
             .set("x-csrf-token", csrf)
             .set("x-action-authorization", authorization.body.data.token)
-            .send({ amount: 1000 })
+            .send({ amount: 1000, badgeStyle: "PINK" })
             .expect(200);
         expect(response.body.data.registration.status).toBe("CONFIRMED");
         const badge = await prisma.badge.findUniqueOrThrow({ where: { registrationId: adminRegistrationId } });
+        expect(badge.style).toBe("PINK");
         expect(badge.qrToken).not.toContain("Participante");
         expect(JSON.stringify(response.body)).not.toContain(badge.qrToken);
     });

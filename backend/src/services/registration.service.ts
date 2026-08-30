@@ -1,4 +1,4 @@
-import { Prisma, type RegistrationSource } from "@prisma/client";
+import { Prisma, type BadgeStyle, type RegistrationSource } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import { AppError } from "../utils/errors.js";
 import { makeFolio, randomToken } from "../utils/crypto.js";
@@ -133,14 +133,20 @@ export async function createRegistration(input: {
     return { registration, idempotent: false, duplicates };
 }
 
-export async function ensureBadge(tx: Prisma.TransactionClient, registrationId: string) {
+export async function ensureBadge(tx: Prisma.TransactionClient, registrationId: string, style: BadgeStyle = "BLUE") {
     const current = await tx.badge.findUnique({ where: { registrationId } });
     if (current) {
-        if (current.status === "ACTIVE") return current;
+        if (current.status === "ACTIVE" && current.style === style) return current;
+        if (current.status === "ACTIVE") {
+            return tx.badge.update({
+                where: { id: current.id },
+                data: { style, generatedAt: new Date() },
+            });
+        }
         return tx.badge.update({
             where: { id: current.id },
-            data: { status: "ACTIVE", qrToken: randomToken(), generatedAt: new Date() },
+            data: { status: "ACTIVE", style, qrToken: randomToken(), generatedAt: new Date() },
         });
     }
-    return tx.badge.create({ data: { registrationId, qrToken: randomToken() } });
+    return tx.badge.create({ data: { registrationId, style, qrToken: randomToken() } });
 }

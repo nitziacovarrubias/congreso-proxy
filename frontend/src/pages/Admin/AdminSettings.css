@@ -63,38 +63,6 @@
     font-size: .86rem;
 }
 
-.settingsBadgePreview {
-    height: 138px;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    margin-bottom: 16px;
-    border: 1px dashed color-mix(in srgb, var(--package-color) 30%, #c9d9e3);
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--package-color) 6%, #f5fafc);
-}
-
-.settingsBadgePreview img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-}
-
-.settingsBadgePreview div {
-    display: grid;
-    justify-items: center;
-    gap: 8px;
-    color: #7690a1;
-    font-size: .66rem;
-    font-weight: 750;
-}
-
-.settingsBadgePreview svg {
-    color: var(--package-color);
-    font-size: 1.5rem;
-}
-
 .settingsField {
     display: grid;
     gap: 7px;
@@ -148,32 +116,51 @@
     font-weight: 850;
 }
 
-.settingsPackageCard__save,
-.settingsUploadButton {
+.settingsPackageCard__save {
     width: 100%;
     margin-top: 10px;
 }
 
-.settingsPackageCard__divider {
-    height: 1px;
-    margin: 17px 0;
-    background: #e2ebf0;
+.settingsStylesPanel {
+    margin-top: 16px;
 }
 
-.settingsPackageCard__help {
-    margin: 0;
-    color: #718797;
-    font-size: .64rem;
-    line-height: 1.5;
+.settingsStyleGrid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
 }
 
-.settingsUploadButton.is-uploading {
-    opacity: .65;
-    pointer-events: none;
+.settingsStyleCard {
+    min-height: 92px;
+    display: grid;
+    align-content: center;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid color-mix(in srgb, var(--style-color) 32%, #d9e5ec);
+    border-radius: 16px;
+    background: linear-gradient(145deg, #050608, color-mix(in srgb, var(--style-color) 20%, #050608));
+    color: #fff;
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--style-color) 14%, transparent);
+}
+
+.settingsStyleCard span {
+    width: 34px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--style-color);
+    box-shadow: 0 0 18px var(--style-color);
+}
+
+.settingsStyleCard b {
+    font-size: .82rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
 }
 
 @media (max-width: 760px) {
-    .settingsPackageGrid {
+    .settingsPackageGrid,
+    .settingsStyleGrid {
         grid-template-columns: 1fr;
     }
 }

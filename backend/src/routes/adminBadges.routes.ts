@@ -1,31 +1,17 @@
-import path from "node:path";
 import { Router } from "express";
-import multer from "multer";
-import sharp from "sharp";
 import { prisma } from "../db/prisma.js";
 import { requireAdmin } from "../middleware/auth.js";
 import { requireCsrf } from "../middleware/csrf.js";
 import { consumeProtectedAction } from "../services/actionAuthorization.service.js";
 import { writeAudit } from "../services/audit.service.js";
 import { renderBadgePdf, renderBadgePng, renderBatchBadgePdf } from "../services/badge.service.js";
-import { readAsset, saveBadgeBackground } from "../services/storage.service.js";
 import { sendSuccess } from "../utils/api.js";
 import { AppError, requiredParam } from "../utils/errors.js";
 import { randomToken } from "../utils/crypto.js";
-import { batchBadgeSchema, packageSettingsSchema } from "../validators/schemas.js";
+import { batchBadgeSchema, packageSettingsSchema, regenerateBadgeSchema } from "../validators/schemas.js";
 
 export const adminBadgesRouter = Router();
 adminBadgesRouter.use(requireAdmin);
-
-const upload = multer({
-    storage: multer.memoryStorage(),
-    limits: { fileSize: 5 * 1024 * 1024, files: 1 },
-    fileFilter: (_req, file, callback) => {
-        const allowed = new Set(["image/png", "image/jpeg", "image/webp"]);
-        if (allowed.has(file.mimetype)) callback(null, true);
-        else callback(new AppError(400, "INVALID_IMAGE_TYPE", "Usa una imagen PNG, JPG o WebP."));
-    },
-});
 
 adminBadgesRouter.get("/:registrationId/preview", async (req, res) => {
     const registrationId = requiredParam(req.params.registrationId, "registrationId");
@@ -65,6 +51,7 @@ adminBadgesRouter.post("/batch-pdf", requireCsrf, async (req, res) => {
 
 adminBadgesRouter.post("/:registrationId/regenerate", requireCsrf, async (req, res) => {
     const registrationId = requiredParam(req.params.registrationId, "registrationId");
+    const data = regenerateBadgeSchema.parse(req.body);
     await consumeProtectedAction({
         token: req.header("x-action-authorization"),
         adminId: req.admin!.id,
@@ -75,18 +62,19 @@ adminBadgesRouter.post("/:registrationId/regenerate", requireCsrf, async (req, r
         const registration = await tx.registration.findFirst({ where: { id: registrationId, status: "CONFIRMED", deletedAt: null } });
         if (!registration) throw new AppError(409, "REGISTRATION_NOT_CONFIRMED", "El participante no está confirmado.");
         const current = await tx.badge.findUnique({ where: { registrationId } });
+        const style = data.badgeStyle ?? current?.style ?? "BLUE";
         const badge = current
-            ? await tx.badge.update({ where: { id: current.id }, data: { qrToken: randomToken(), status: "ACTIVE", generatedAt: new Date() } })
-            : await tx.badge.create({ data: { registrationId, qrToken: randomToken() } });
+            ? await tx.badge.update({ where: { id: current.id }, data: { qrToken: randomToken(), style, status: "ACTIVE", generatedAt: new Date() } })
+            : await tx.badge.create({ data: { registrationId, qrToken: randomToken(), style } });
         await writeAudit(tx, {
             adminId: req.admin!.id,
             action: "BADGE_REGENERATED",
             entityType: "Registration",
             entityId: registrationId,
-            metadata: { badgeId: badge.id },
+            metadata: { badgeId: badge.id, badgeStyle: badge.style },
             ipAddress: req.ip,
         });
-        return { id: badge.id, status: badge.status, generatedAt: badge.generatedAt };
+        return { id: badge.id, status: badge.status, style: badge.style, generatedAt: badge.generatedAt };
     });
     return sendSuccess(res, result, "Carnet regenerado. El QR anterior dejó de ser válido.");
 });
@@ -131,52 +119,4 @@ adminBadgesRouter.patch("/packages/:packageId", requireCsrf, async (req, res) =>
         ipAddress: req.ip,
     });
     return sendSuccess(res, { ...pkg, price: Number(pkg.price) }, "Precio actualizado.");
-});
-
-adminBadgesRouter.get("/templates/:packageId/background", async (req, res) => {
-    const packageId = requiredParam(req.params.packageId, "packageId");
-    const pkg = await prisma.package.findUnique({
-        where: { id: packageId },
-        select: { badgeBackgroundPath: true },
-    });
-    if (!pkg) throw new AppError(404, "PACKAGE_NOT_FOUND", "No se encontró el paquete.");
-    const buffer = await readAsset(pkg.badgeBackgroundPath);
-    res.type(path.extname(pkg.badgeBackgroundPath));
-    res.setHeader("Cache-Control", "private, no-cache");
-    return res.send(buffer);
-});
-
-adminBadgesRouter.patch("/templates/:packageId", requireCsrf, upload.single("background"), async (req, res) => {
-    const packageId = requiredParam(req.params.packageId, "packageId");
-    if (!req.file) throw new AppError(400, "IMAGE_REQUIRED", "Selecciona una imagen de fondo.");
-    const metadata = await sharp(req.file.buffer).metadata();
-    if (!metadata.width || !metadata.height) throw new AppError(400, "INVALID_IMAGE", "No se pudieron leer las dimensiones.");
-    if (metadata.width < 600 || metadata.height < 900) {
-        throw new AppError(400, "IMAGE_TOO_SMALL", "El fondo debe medir al menos 600 × 900 px.");
-    }
-    const ratio = metadata.width / metadata.height;
-    if (ratio < 0.58 || ratio > 0.76) {
-        throw new AppError(400, "INVALID_ASPECT_RATIO", "Usa una imagen vertical cercana a la proporción 2:3.");
-    }
-    const extensionByMime: Record<string, string> = {
-        "image/png": "png",
-        "image/jpeg": "jpg",
-        "image/webp": "webp",
-    };
-    const extension = extensionByMime[req.file.mimetype] ?? path.extname(req.file.originalname).slice(1);
-    const storedPath = await saveBadgeBackground(packageId, extension, req.file.buffer);
-    const pkg = await prisma.package.update({
-        where: { id: packageId },
-        data: { badgeBackgroundPath: storedPath },
-        select: { id: true, name: true, badgeBackgroundPath: true },
-    });
-    await writeAudit(prisma, {
-        adminId: req.admin!.id,
-        action: "BADGE_BACKGROUND_UPDATED",
-        entityType: "Package",
-        entityId: pkg.id,
-        metadata: { mimeType: req.file.mimetype, width: metadata.width, height: metadata.height },
-        ipAddress: req.ip,
-    });
-    return sendSuccess(res, pkg, "Fondo actualizado.");
 });

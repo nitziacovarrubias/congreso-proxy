@@ -17,80 +17,140 @@
     gap: 16px;
 }
 
-.sessionDayRow {
-    overflow: hidden;
+.sessionDayTable {
     border: 1px solid var(--admin-line);
-    border-radius: 16px;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.adminSessions__dayTable {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+.adminSessions__dayTable th,
+.adminSessions__dayTable td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5edf2;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.adminSessions__dayTable thead > tr:not(.sessionDayTable__dateRow) th {
+    background: #f7fafc;
+    color: #6b8292;
+    font-size: .61rem;
+    font-weight: 900;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.adminSessions__dayTable tbody td {
+    color: #4e687a;
+    font-size: .7rem;
+}
+
+.adminSessions__dayTable tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.adminSessions__dayTable tbody tr:hover {
     background: #f8fbfd;
 }
 
-.sessionDayRow__header {
-    min-height: 48px;
+.sessionDayTable__dateRow th {
+    padding: 0;
+    border-bottom-color: #dce8ef;
+    background: linear-gradient(90deg, #e9f4fb, #f6fafc);
+}
+
+.sessionDayTable__date {
+    min-height: 50px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 10px 14px;
-    border-bottom: 1px solid #dce8ef;
-    background: linear-gradient(90deg, #eaf4fa, #f7fbfd);
+    padding: 10px 16px;
 }
 
-.sessionDayRow__header div {
+.sessionDayTable__date > span {
     display: flex;
     align-items: center;
     gap: 8px;
     color: #285d7b;
-    font-size: .7rem;
+    font-size: .72rem;
     font-weight: 900;
+    text-transform: capitalize;
 }
 
-.sessionDayRow__header svg {
+.sessionDayTable__date svg {
     color: #2b83b3;
     font-size: 1rem;
 }
 
-.sessionDayRow__header > b {
-    padding: 5px 8px;
+.sessionDayTable__date > b {
+    padding: 5px 9px;
     border-radius: 999px;
     background: #fff;
     color: #6d8494;
     font-size: .6rem;
+    white-space: nowrap;
 }
 
-.sessionGrid {
+.sessionDayTable__name {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 12px;
-    padding: 12px;
+    gap: 3px;
+    min-width: 180px;
 }
 
-.sessionCard {
-    border: 1px solid var(--admin-line);
-    border-radius: 15px;
-    padding: 14px;
-    background: #fff;
+.sessionDayTable__name b {
+    color: #284f68;
+    font-size: .72rem;
 }
 
-.sessionCard h3 {
-    font-size: .78rem;
-    margin: 9px 0 5px;
+.sessionDayTable__name span {
+    max-width: 280px;
+    overflow: hidden;
+    color: #7a8f9e;
+    font-size: .61rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.sessionCard p {
-    font-size: .66rem;
-    color: #778b9a;
-    margin: 0;
+.sessionDayTable__schedule {
+    display: grid;
+    gap: 2px;
+    color: #315d78;
+    font-weight: 850;
+    white-space: nowrap;
 }
 
-.sessionCard__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
+.sessionDayTable__schedule small {
+    color: #8093a1;
+    font-size: .58rem;
+    font-weight: 700;
 }
 
-.sessionCard__actions {
-    margin-top: 12px;
+.sessionDayTable__count {
+    display: inline-grid;
+    min-width: 30px;
+    height: 28px;
+    place-items: center;
+    border-radius: 8px;
+    background: #eaf4fa;
+    color: #236f9c;
+    font-size: .7rem;
+}
+
+.sessionDayTable__actionsHeading {
+    text-align: right !important;
+}
+
+.sessionDayTable__actions {
+    justify-content: flex-end;
+    min-width: 210px;
+    flex-wrap: nowrap;
 }
 
 .adminSessions__descriptionField {
@@ -112,20 +172,18 @@
     min-width: 700px;
 }
 
-@media (max-width: 1100px) {
-    .sessionGrid {
-        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    }
-}
-
 @media (max-width: 700px) {
-    .sessionGrid {
-        grid-template-columns: 1fr;
-    }
-
     .activeSession {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .sessionDayList {
+        gap: 12px;
+    }
+
+    .sessionDayTable__date {
+        padding-inline: 12px;
     }
 }
 

@@ -438,10 +438,10 @@ export const agenda: AgendaDay[] = [
 
                     {
                         time: "12:30–14:00",
-                        title: "Conferencia Especial",
-                        subtitle: "Ponente por confirmar",
+                        title: "Emma Muller",
+                        subtitle: "Habilidades blandas",
                         tag: "normal",
-                        status: "pending",
+                        status: "confirmed",
                     },
 
                     {

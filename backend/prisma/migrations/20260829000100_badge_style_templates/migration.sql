@@ -1,0 +1,7 @@
+CREATE TYPE "BadgeStyle" AS ENUM ('PINK', 'PURPLE', 'BLUE', 'GREEN');
+
+ALTER TABLE "Badge"
+ADD COLUMN "style" "BadgeStyle" NOT NULL DEFAULT 'BLUE';
+
+ALTER TABLE "Package"
+DROP COLUMN IF EXISTS "badgeBackgroundPath";

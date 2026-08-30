@@ -62,7 +62,6 @@ Backend (`backend/.env`):
 - `ADMIN_SEED_EMAIL`: correo del administrador inicial.
 - `ADMIN_SEED_PASSWORD`: contraseña inicial de al menos 10 caracteres.
 - `ADMIN_CONFIRMATION_PIN`: NIP administrativo de 4 a 12 caracteres.
-- `STORAGE_LOCAL_PATH`: directorio persistente para fondos cargados.
 - `TRUST_PROXY=true`: cuando Express se ejecuta detrás de un proxy inverso confiable.
 
 Frontend (`frontend/.env`):
@@ -74,7 +73,7 @@ Las variables `VITE_*` se integran durante el build; cualquier cambio requiere v
 ## Despliegue
 
 1. Configura PostgreSQL y las variables de entorno.
-2. Conserva `backend/storage` en un volumen persistente para no perder los fondos cargados desde Configuración.
+2. Conserva las variables de entorno configuradas en el panel del proveedor.
 3. Ejecuta:
 
    ```bash
@@ -93,17 +92,16 @@ Las variables `VITE_*` se integran durante el build; cualquier cambio requiere v
 
 5. Publica `frontend/dist` en un servidor estático con redirección de rutas desconocidas a `index.html`.
 
-El `seed` crea los paquetes y el administrador en la primera ejecución. En ejecuciones posteriores conserva los precios y fondos modificados desde el panel.
+El `seed` crea los paquetes y el administrador en la primera ejecución. En ejecuciones posteriores conserva los precios modificados desde el panel.
 
 ## Operación administrativa
 
 - Acceso: `/admin/login`.
 - Registros: búsqueda, filtros PAGADO/NO PAGADO, contacto administrativo por WhatsApp, edición y descarga Excel.
-- Pago: cantidad y NIP; al confirmarlo se genera o reactiva el carnet.
+- Pago: cantidad, diseño de carnet y NIP; al confirmarlo se genera o reactiva el carnet.
 - Asistencias: sesiones agrupadas por fecha, escáner QR, folio manual y exportación Excel.
-- Configuración: precios vigentes y fondo de carnet por paquete.
-- Fondos incluidos: `backend/src/assets/badge-background/`.
-- Fondos cargados: `backend/storage/uploads/badge-backgrounds/`.
+- Configuración: precios vigentes por paquete.
+- Diseños incluidos: `backend/src/assets/badge-templates/`.
 
 ## Verificación
 

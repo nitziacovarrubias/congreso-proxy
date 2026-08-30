@@ -53,6 +53,13 @@ enum BadgeStatus {
   REVOKED
 }
 
+enum BadgeStyle {
+  PINK
+  PURPLE
+  BLUE
+  GREEN
+}
+
 enum AttendanceSessionStatus {
   OPEN
   CLOSED
@@ -102,7 +109,6 @@ model Package {
   price               Decimal  @db.Decimal(10, 2)
   currency            String   @default("MXN")
   color               String
-  badgeBackgroundPath String
   isActive            Boolean  @default(true)
   displayOrder        Int      @default(0)
   createdAt           DateTime @default(now())
@@ -183,6 +189,7 @@ model Badge {
   id             String      @id @default(cuid())
   registrationId String      @unique
   qrToken        String      @unique
+  style          BadgeStyle  @default(BLUE)
   status         BadgeStatus @default(ACTIVE)
   generatedAt    DateTime    @default(now())
   updatedAt      DateTime    @updatedAt

@@ -1,9 +1,15 @@
 import { useState } from "react";
 import { HiDownload, HiOutlineDocumentDownload, HiRefresh } from "react-icons/hi";
 import { api, ApiError } from "../../lib/apiClient";
-import type { RegistrationDetail, RegistrationRow } from "../../lib/types";
+import type { BadgeStyle, RegistrationDetail, RegistrationRow } from "../../lib/types";
 import Modal from "./Modal";
-import "./BadgeModal.css";
+
+const badgeStyleLabels: Record<BadgeStyle, string> = {
+    PINK: "Rosa",
+    PURPLE: "Morado",
+    BLUE: "Azul",
+    GREEN: "Verde",
+};
 
 export default function BadgeModal({ registration, onClose, onRegenerate }: {
     registration: RegistrationRow | RegistrationDetail | null;
@@ -18,9 +24,10 @@ export default function BadgeModal({ registration, onClose, onRegenerate }: {
     };
     if (!registration) return null;
     const fullName = [registration.firstName, registration.lastName, registration.secondLastName].filter(Boolean).join(" ");
+    const styleLabel = registration.badge?.style ? badgeStyleLabels[registration.badge.style] : "Sin diseño";
     return (
         <Modal open title="Carnet del participante" description={`${registration.folio} · ${registration.packageNameSnapshot}`} onClose={onClose} wide>
-            <div className="badgeModalMeta"><div><span>Nombre</span><b>{fullName}</b></div><div><span>Estado</span><b>{registration.badge?.status ?? "Sin carnet"}</b></div></div>
+            <div className="badgeModalMeta"><div><span>Nombre</span><b>{fullName}</b></div><div><span>Diseño</span><b>{styleLabel}</b></div></div>
             <div className="badgePreview"><img src={api.badges.previewUrl(registration.id)} alt={`Vista previa del carnet de ${fullName}`} /></div>
             {error && <div className="adminAlert adminAlert--error">{error}</div>}
             <div className="adminFormActions adminFormActions--spread">
