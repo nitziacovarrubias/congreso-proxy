@@ -8,6 +8,7 @@ import type {
     Pagination,
     ProtectedAction,
     PublicPackage,
+    PublicRegistrationReceipt,
     RegistrationDetail,
     RegistrationFormData,
     RegistrationRow,
@@ -100,10 +101,17 @@ export const api = {
     public: {
         event: () => request<EventInfo>("/public/event"),
         packages: () => request<PublicPackage[]>("/public/packages"),
-        register: (data: RegistrationFormData, idempotencyKey: string) =>
+        currentRegistration: (registrationToken: string) =>
+            request<PublicRegistrationReceipt>("/public/registrations/current", {
+                headers: { "X-Registration-Token": registrationToken },
+            }),
+        register: (data: RegistrationFormData, idempotencyKey: string, registrationToken: string) =>
             request<RegistrationSuccess>("/public/registrations", {
                 method: "POST",
-                headers: { "Idempotency-Key": idempotencyKey },
+                headers: {
+                    "Idempotency-Key": idempotencyKey,
+                    "X-Registration-Token": registrationToken,
+                },
                 body: JSON.stringify(data),
             }),
     },

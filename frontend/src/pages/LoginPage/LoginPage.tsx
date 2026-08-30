@@ -91,7 +91,7 @@ export default function LoginPage() {
                                         setError(null);
                                     }}
                                     onBlur={() => handleBlur('email')}
-                                    placeholder="admin@proxy.com"
+                                    placeholder="congreso.proxy@hermosillo.tecnm.mx"
                                     autoComplete="email"
                                     required
                                     disabled={submitting}

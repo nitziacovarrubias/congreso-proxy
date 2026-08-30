@@ -61,10 +61,16 @@ export type RegistrationFormData = {
     website?: string;
 };
 
-export type RegistrationSuccess = {
+export type PublicRegistrationReceipt = {
     folio: string;
     status: RegistrationStatus;
+    package: string;
+    createdAt: string;
+};
+
+export type RegistrationSuccess = PublicRegistrationReceipt & {
     idempotent: boolean;
+    registrationToken: string;
 };
 
 export type PackageBrief = { id: string; name: string; slug: string; color: string };

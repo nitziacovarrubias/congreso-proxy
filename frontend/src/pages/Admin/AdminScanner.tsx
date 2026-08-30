@@ -87,6 +87,16 @@ export default function AdminScanner() {
 
     const [feedback, setFeedback] =
         useState<Feedback | null>(null);
+    
+    useEffect(() => {
+        if (feedback?.kind !== "success") return;
+
+        const timer = window.setTimeout(() => {
+            setFeedback(null);
+        }, 1500);
+
+        return () => window.clearTimeout(timer);
+    }, [feedback]);
 
     const [sound, setSound] =
         useState(true);
@@ -671,13 +681,10 @@ export default function AdminScanner() {
                                         }
                                     </strong>
 
-                                    <span>
-                                        {openSession
-                                            ._count
-                                            ?.records ??
-                                            0}{" "}
-                                        registros
-                                    </span>
+                                    <div className="scannerSession__counter">
+                                        <strong>{openSession._count?.records ?? 0}</strong>
+                                        <span>registros</span>
+                                    </div>
                                 </div>
 
                                 <span className="scannerSession__live">
@@ -781,7 +788,7 @@ export default function AdminScanner() {
                     </div>
 
                     {/* Feedback */}
-                    {feedback ? (
+                    {feedback && feedback.kind !== "success" ? (
                         <section
                             className={`scanResult scanResult--${feedback.kind}`}
                             aria-live="assertive"
@@ -839,6 +846,24 @@ export default function AdminScanner() {
 
             </div>
 
+            {feedback?.kind === "success" && (
+                <div
+                    className="attendanceSuccessOverlay"
+                    role="status"
+                    aria-live="assertive"
+                >
+                    <div className="attendanceSuccessModal">
+                        <div className="attendanceSuccessModal__icon">
+                            <HiCheckCircle />
+                        </div>
+
+                        <div className="attendanceSuccessModal__content">
+                            <h3>¡Registrado!</h3>
+                            <p>{feedback.message}</p>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

@@ -15,6 +15,7 @@ let publicRegistrationId = "";
 let publicFolio = "";
 let adminRegistrationId = "";
 let attendanceSessionId = "";
+const publicBrowserToken = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
 function csrfPost(path: string) {
     return agent.post(path).set("x-csrf-token", csrf);
@@ -63,6 +64,7 @@ describe("área pública", () => {
         const response = await request(app)
             .post("/api/public/registrations")
             .set("idempotency-key", "integration-public-1")
+            .set("x-registration-token", publicBrowserToken)
             .send({
                 packageId, firstName: "Nitzia", lastName: "Covarrubias", email: "nitzia.integration@example.com", phone: "+526621230002",
                 isStudent: true, academicLevel: "UNIVERSITY", isITHStudent: true, controlNumber: "INT-0001",
@@ -71,8 +73,30 @@ describe("área pública", () => {
             .expect(201);
         expect(response.body.data.folio).toMatch(/^PX26-/);
         expect(response.body.data.whatsapp).toBeUndefined();
+        expect(response.body.data.registrationToken).toBe(publicBrowserToken);
+        expect(response.body.data.package).toBeTruthy();
         publicFolio = response.body.data.folio;
-        publicRegistrationId = (await prisma.registration.findUniqueOrThrow({ where: { folio: publicFolio } })).id;
+        const stored = await prisma.registration.findUniqueOrThrow({ where: { folio: publicFolio } });
+        publicRegistrationId = stored.id;
+        expect(stored.browserTokenHash).toHaveLength(64);
+        expect(stored.browserTokenHash).not.toBe(publicBrowserToken);
+    });
+
+    it("recupera el folio mediante el token local sin revelar datos personales", async () => {
+        const response = await request(app)
+            .get("/api/public/registrations/current")
+            .set("x-registration-token", publicBrowserToken)
+            .expect(200);
+        expect(response.headers["cache-control"]).toBe("no-store");
+        expect(response.body.data.folio).toBe(publicFolio);
+        expect(response.body.data.package).toBeTruthy();
+        expect(response.body.data.email).toBeUndefined();
+        expect(response.body.data.phone).toBeUndefined();
+
+        await request(app)
+            .get("/api/public/registrations/current")
+            .set("x-registration-token", "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff")
+            .expect(404);
     });
 
     it("la llave de idempotencia evita el doble envío", async () => {
@@ -81,7 +105,12 @@ describe("área pública", () => {
             isStudent: true, academicLevel: "UNIVERSITY", isITHStudent: true, controlNumber: "INT-0001",
             career: "Ingeniería en Sistemas Computacionales", semester: 5, privacyConsent: true, website: "",
         };
-        const response = await request(app).post("/api/public/registrations").set("idempotency-key", "integration-public-1").send(payload).expect(200);
+        const response = await request(app)
+            .post("/api/public/registrations")
+            .set("idempotency-key", "integration-public-1")
+            .set("x-registration-token", publicBrowserToken)
+            .send(payload)
+            .expect(200);
         expect(response.body.data.idempotent).toBe(true);
         expect(await prisma.registration.count({ where: { submissionKey: "integration-public-1" } })).toBe(1);
     });

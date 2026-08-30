@@ -33,7 +33,7 @@ app.use(
         },
         credentials: true,
         methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-        allowedHeaders: ["Content-Type", "X-CSRF-Token", "X-Action-Authorization", "Idempotency-Key", "X-Request-Id"],
+        allowedHeaders: ["Content-Type", "X-CSRF-Token", "X-Action-Authorization", "X-Registration-Token", "Idempotency-Key", "X-Request-Id"],
     }),
 );
 app.use(cookieParser());

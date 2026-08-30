@@ -22,8 +22,19 @@ export const openApiDocument = {
             post: {
                 tags: ["Público"],
                 summary: "Crear solicitud pública",
-                parameters: [{ in: "header", name: "Idempotency-Key", schema: { type: "string" } }],
+                parameters: [
+                    { in: "header", name: "Idempotency-Key", schema: { type: "string" } },
+                    { in: "header", name: "X-Registration-Token", schema: { type: "string" } },
+                ],
                 responses: { "201": { description: "Solicitud creada" }, "409": { description: "Posible duplicado" } },
+            },
+        },
+        "/api/public/registrations/current": {
+            get: {
+                tags: ["Público"],
+                summary: "Consultar el registro guardado en el navegador",
+                parameters: [{ in: "header", name: "X-Registration-Token", required: true, schema: { type: "string" } }],
+                responses: { "200": { description: "Registro vigente" }, "404": { description: "Registro no encontrado" } },
             },
         },
         "/api/admin/auth/login": { post: { tags: ["Autenticación"], summary: "Iniciar sesión", responses: { "200": { description: "Cookie de sesión creada" } } } },

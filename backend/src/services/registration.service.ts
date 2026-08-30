@@ -55,6 +55,7 @@ export async function createRegistration(input: {
     data: RegistrationInput;
     source: RegistrationSource;
     submissionKey?: string;
+    browserTokenHash?: string;
     adminId?: string;
     ipAddress?: string;
     allowDuplicate?: boolean;
@@ -69,7 +70,20 @@ export async function createRegistration(input: {
             where: { submissionKey: input.submissionKey },
             include: { event: true, package: true },
         });
-        if (existing) return { registration: existing, idempotent: true, duplicates: [] };
+        if (existing) {
+            if (existing.browserTokenHash && input.browserTokenHash && existing.browserTokenHash !== input.browserTokenHash) {
+                throw new AppError(409, "REGISTRATION_TOKEN_MISMATCH", "No fue posible recuperar la solicitud enviada anteriormente.");
+            }
+            if (!existing.browserTokenHash && input.browserTokenHash) {
+                const updated = await prisma.registration.update({
+                    where: { id: existing.id },
+                    data: { browserTokenHash: input.browserTokenHash },
+                    include: { event: true, package: true },
+                });
+                return { registration: updated, idempotent: true, duplicates: [] };
+            }
+            return { registration: existing, idempotent: true, duplicates: [] };
+        }
     }
 
     const selectedPackage = event.packages.find((item) => item.id === input.data.packageId);
@@ -114,6 +128,7 @@ export async function createRegistration(input: {
                 privacyConsent: input.data.privacyConsent ?? input.source === "ADMIN",
                 notes: cleanOptional(input.data.notes) ?? null,
                 submissionKey: input.submissionKey ?? null,
+                browserTokenHash: input.browserTokenHash ?? null,
             },
             include: { event: true, package: true },
         });

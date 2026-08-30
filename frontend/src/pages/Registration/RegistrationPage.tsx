@@ -34,6 +34,84 @@ import type {
 
 import "./RegistrationPage.css";
 
+const REGISTRATION_TOKEN_KEY =
+    "proxy_public_registration_token";
+
+function createRegistrationToken() {
+    const bytes = new Uint8Array(32);
+
+    crypto.getRandomValues(bytes);
+
+    return Array.from(
+        bytes,
+        (byte) =>
+            byte
+                .toString(16)
+                .padStart(2, "0")
+    ).join("");
+}
+
+function readRegistrationToken() {
+    try {
+        return window.localStorage.getItem(
+            REGISTRATION_TOKEN_KEY
+        );
+    } catch {
+        return null;
+    }
+}
+
+function storeRegistrationToken(
+    token: string
+) {
+    try {
+        window.localStorage.setItem(
+            REGISTRATION_TOKEN_KEY,
+            token
+        );
+    } catch {
+        // El registro sigue siendo válido si el navegador bloquea el almacenamiento local.
+    }
+}
+
+function removeRegistrationToken() {
+    try {
+        window.localStorage.removeItem(
+            REGISTRATION_TOKEN_KEY
+        );
+    } catch {
+        // No hay datos locales que limpiar si el almacenamiento está bloqueado.
+    }
+}
+
+function publicStatusLabel(
+    status: RegistrationSuccess["status"]
+) {
+    if (status === "CONFIRMED") {
+        return "Pago confirmado";
+    }
+
+    if (
+        status === "CANCELLED" ||
+        status === "REJECTED"
+    ) {
+        return "Requiere atención";
+    }
+
+    return "Registro recibido";
+}
+
+function registrationDate(value: string) {
+    return new Intl.DateTimeFormat(
+        "es-MX",
+        {
+            dateStyle: "long",
+            timeZone:
+                "America/Hermosillo",
+        }
+    ).format(new Date(value));
+}
+
 type FormState = {
     packageId: string;
     firstName: string;
@@ -121,6 +199,14 @@ export default function RegistrationPage() {
         crypto.randomUUID()
     );
 
+    const [storedToken, setStoredToken] =
+        useState(readRegistrationToken);
+
+    const registrationToken = useRef(
+        storedToken ||
+            createRegistrationToken()
+    );
+
     const packagesQuery = useQuery({
         queryKey: ["public-packages"],
         queryFn: api.public.packages,
@@ -130,6 +216,39 @@ export default function RegistrationPage() {
         queryKey: ["public-event"],
         queryFn: api.public.event,
     });
+
+    const existingRegistrationQuery =
+        useQuery({
+            queryKey: [
+                "public-registration-current",
+                storedToken,
+            ],
+            queryFn: () =>
+                api.public.currentRegistration(
+                    storedToken!
+                ),
+            enabled:
+                Boolean(storedToken) &&
+                !success,
+            retry: false,
+            staleTime: 60_000,
+        });
+
+    useEffect(() => {
+        const reason =
+            existingRegistrationQuery.error;
+
+        if (
+            reason instanceof ApiError &&
+            (reason.status === 401 ||
+                reason.status === 404)
+        ) {
+            removeRegistrationToken();
+            setStoredToken(null);
+            registrationToken.current =
+                createRegistrationToken();
+        }
+    }, [existingRegistrationQuery.error]);
 
     useEffect(() => {
         const requested =
@@ -447,11 +566,24 @@ export default function RegistrationPage() {
                         form.website,
                 };
 
+            storeRegistrationToken(
+                registrationToken.current
+            );
+
             const result =
                 await api.public.register(
                     data,
-                    idempotencyKey.current
+                    idempotencyKey.current,
+                    registrationToken.current
                 );
+
+            storeRegistrationToken(
+                result.registrationToken
+            );
+
+            setStoredToken(
+                result.registrationToken
+            );
 
             setSuccess(result);
         } catch (reason) {
@@ -497,7 +629,110 @@ export default function RegistrationPage() {
        SUCCESS
     ===================================================== */
 
-    if (success) {
+    const tokenWasRejected =
+        existingRegistrationQuery.error instanceof
+            ApiError &&
+        (existingRegistrationQuery.error
+            .status === 401 ||
+            existingRegistrationQuery.error
+                .status === 404);
+
+    if (
+        storedToken &&
+        existingRegistrationQuery.isLoading
+    ) {
+        return (
+            <main className="registrationPage registrationPage--success">
+                <section
+                    className="registrationSuccess registrationSuccess--checking"
+                    aria-live="polite"
+                >
+                    <div className="registrationSuccess__loader" />
+
+                    <p className="registrationSuccess__eyebrow">
+                        COMPROBANDO REGISTRO
+                    </p>
+
+                    <h1>
+                        Estamos verificando
+                        este navegador
+                    </h1>
+
+                    <p>
+                        Esto tomará solo un
+                        momento.
+                    </p>
+                </section>
+            </main>
+        );
+    }
+
+    if (
+        storedToken &&
+        existingRegistrationQuery.isError &&
+        !tokenWasRejected
+    ) {
+        return (
+            <main className="registrationPage registrationPage--success">
+                <section
+                    className="registrationSuccess"
+                    role="alert"
+                >
+                    <div className="registrationSuccess__icon registrationSuccess__icon--info">
+                        <HiOutlineBadgeCheck />
+                    </div>
+
+                    <p className="registrationSuccess__eyebrow">
+                        VERIFICACIÓN PENDIENTE
+                    </p>
+
+                    <h1>
+                        No pudimos consultar tu
+                        registro
+                    </h1>
+
+                    <p>
+                        Para evitar una solicitud
+                        duplicada, vuelve a
+                        intentarlo cuando tengas
+                        conexión.
+                    </p>
+
+                    <div className="registrationSuccess__actions">
+                        <button
+                            type="button"
+                            className="registrationButton"
+                            onClick={() =>
+                                void existingRegistrationQuery.refetch()
+                            }
+                        >
+                            Intentar nuevamente
+                        </button>
+
+                        <Link
+                            to="/"
+                            className="registrationButton registrationButton--ghost"
+                        >
+                            <HiArrowLeft />
+                            Volver al inicio
+                        </Link>
+                    </div>
+                </section>
+            </main>
+        );
+    }
+
+    const existingRegistration =
+        existingRegistrationQuery.data;
+
+    const receipt =
+        success ?? existingRegistration;
+
+    if (receipt) {
+        const restored =
+            !success &&
+            Boolean(existingRegistration);
+
         return (
             <main className="registrationPage registrationPage--success">
                 <section
@@ -505,27 +740,62 @@ export default function RegistrationPage() {
                     aria-live="polite"
                 >
                     <div className="registrationSuccess__icon">
-                        <HiCheck />
+                        {restored ? (
+                            <HiOutlineBadgeCheck />
+                        ) : (
+                            <HiCheck />
+                        )}
                     </div>
 
                     <p className="registrationSuccess__eyebrow">
-                        REGISTRO COMPLETADO
+                        {restored
+                            ? "REGISTRO COMPLETADO"
+                            : "REGISTRO COMPLETADO"}
                     </p>
 
                     <h1>
-                        Tu folio es{" "}
+                        {restored
+                            ? "Ya te registraste"
+                            : "Tu folio es"}{" "}
                         <span>
-                            {success.folio}
+                            {receipt.folio}
                         </span>
                     </h1>
 
                     <p>
-                        Tu solicitud se
-                        registró correctamente.
-                        Conserva este folio
-                        para cualquier
-                        aclaración.
+                        {restored
+                            ? "Se encontró una solicitud de registro en este navegador."
+                            : "Tu solicitud se registró correctamente. Conserva este folio para cualquier aclaración."}
                     </p>
+
+                    <dl className="registrationSuccess__meta">
+                        <div>
+                            <dt>Paquete</dt>
+                            <dd>
+                                {receipt.package}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>Estado</dt>
+                            <dd>
+                                {publicStatusLabel(
+                                    receipt.status
+                                )}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>
+                                Fecha de registro
+                            </dt>
+                            <dd>
+                                {registrationDate(
+                                    receipt.createdAt
+                                )}
+                            </dd>
+                        </div>
+                    </dl>
 
                     <div className="registrationSuccess__contactNotice">
                         Serás contactado por
@@ -536,6 +806,7 @@ export default function RegistrationPage() {
                         recibir más
                         información.
                     </div>
+
 
                     <div className="registrationSuccess__actions">
                         <Link

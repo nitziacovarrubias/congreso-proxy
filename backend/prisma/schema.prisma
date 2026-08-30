@@ -145,6 +145,7 @@ model Registration {
   privacyConsent       Boolean            @default(false)
   notes                String?            @db.Text
   submissionKey        String?            @unique
+  browserTokenHash     String?            @unique
   confirmedAt          DateTime?
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
