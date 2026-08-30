@@ -795,11 +795,7 @@ export default function AdminScanner() {
                         >
 
                             <div className="scanResult__icon">
-                                {feedback.kind ===
-                                "success" ? (
-                                    <HiCheckCircle />
-                                ) : feedback.kind ===
-                                "warning" ? (
+                                {feedback.kind === "warning" ? (
                                     <HiExclamation />
                                 ) : (
                                     <HiXCircle />
