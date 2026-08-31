@@ -439,7 +439,7 @@ export const agenda: AgendaDay[] = [
                     {
                         time: "12:30–14:00",
                         title: "Emma Muller",
-                        subtitle: "Habilidades blandas",
+                        subtitle: "Lidera tu vida: las habilidades que pueden cambiar tu futuro",
                         tag: "normal",
                         status: "confirmed",
                     },

@@ -8,6 +8,8 @@ import yilenImg from '../assets/speakers/yilen.jpeg';
 import alejandroImg from '../assets/speakers/alejandro_estrella.jpeg';
 import fernandaImg from '../assets/speakers/fernanda_ochoa.jpeg';
 import jesusImg from '../assets/speakers/jesus_eduardo.jpeg'
+import helenaImg from '../assets/speakers/HelenaNoyola.jpg'
+import emmaImg from '../assets/speakers/EmmaMuller.jpg'
 
 type Speaker = {
     name: string;
@@ -60,6 +62,20 @@ export default function SpeakersSection() {
                 role: "",
                 company: "Panelista",
                 img: jesusImg,
+                link: "https://www.linkedin.com/in/...",
+            },
+            {
+                name: "Emma Muller",
+                role: "",
+                company: "Conferencista",
+                img: emmaImg,
+                link: "https://www.linkedin.com/in/...",
+            },
+            {
+                name: "Helena Noyola",
+                role: "",
+                company: "Conferencista",
+                img: helenaImg,
                 link: "https://www.linkedin.com/in/...",
             },
         ],
