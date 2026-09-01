@@ -58,7 +58,7 @@ export default function SpeakersSection() {
                 link: "https://www.linkedin.com/in/...",
             },
             {
-                name: "Jesús Eduardo Díaz Alamada",
+                name: "Jesús Eduardo Díaz Almada",
                 role: "",
                 company: "Panelista",
                 img: jesusImg,
