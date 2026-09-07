@@ -1,17 +1,3 @@
-import aviadaImg from "../assets/sponsors/aviada.webp";
-import pinnacleImg from "../assets/sponsors/pinnacle_aerospace.png";
-import interlogicImg from "../assets/sponsors/interlogic.svg";
-import intugoImg from "../assets/sponsors/intugo.svg";
-import compuImg from "../assets/sponsors/compu_proveedores.webp";
-
-import kurtImg from "../assets/speakers/kurt.jpeg";
-import helenaImg from "../assets/speakers/HelenaNoyola.jpg";
-import manuelImg from "../assets/speakers/manuel.jpeg";
-import yilenImg from "../assets/speakers/yilen.jpeg";
-import alejandroImg from "../assets/speakers/alejandro_estrella.jpeg";
-import fernandaImg from "../assets/speakers/fernanda_ochoa.jpeg";
-import emmaImg from "../assets/speakers/EmmaMuller.jpg";
-
 export type AgendaTag =
     | "featured"
     | "normal"
@@ -32,9 +18,6 @@ export type AgendaItem = {
     sponsor?: string;
     speakers?: string[];
     note?: string;
-
-    image?: string;
-    imageFit?: "cover" | "contain";
 };
 
 export type AgendaBlock = {
@@ -119,8 +102,6 @@ export const agenda: AgendaDay[] = [
                         tag: "featured",
                         status: "confirmed",
                         speakers: ["Kurt Yáñez"],
-                        image: kurtImg,
-                        imageFit: "cover",
                         note:
                             "Líder de desarrollo de negocios de IA para Dell Technologies en México, Centroamérica y el Caribe.",
                     },
@@ -300,8 +281,6 @@ export const agenda: AgendaDay[] = [
                         tag: "featured",
                         status: "confirmed",
                         speakers: ["Yilen Gomez Maqueo Chew"],
-                        image: yilenImg,
-                        imageFit: "cover",
                         note:
                             "Doctora en Física e investigadora del Instituto de Astronomía de la UNAM. Desde 2016 coordina el proyecto SAINT-EX. Su trabajo se enfoca en el estudio de estrellas y sistemas planetarios, y es reconocida por su trayectoria científica internacional y su compromiso con una ciencia más inclusiva.",
                     },
@@ -348,56 +327,6 @@ export const agenda: AgendaDay[] = [
                         subtitle: "Visita empresarial",
                         tag: "visit",
                         status: "confirmed",
-                        image: aviadaImg,
-                        imageFit: "contain",
-                    },
-
-                    {
-                        time: "08:00",
-                        title: "Pinnacle Aerospace",
-                        subtitle: "Visita empresarial",
-                        tag: "visit",
-                        status: "confirmed",
-                        image: pinnacleImg,
-                        imageFit: "contain",
-                    },
-
-                    {
-                        time: "09:00",
-                        title: "Interlogic",
-                        subtitle: "Visita empresarial",
-                        tag: "visit",
-                        status: "confirmed",
-                        image: interlogicImg,
-                        imageFit: "contain",
-                    },
-
-                    {
-                        time: "09:00",
-                        title: "Coforge",
-                        subtitle: "Visita empresarial",
-                        tag: "visit",
-                        status: "confirmed",
-                    },
-
-                    {
-                        time: "10:00",
-                        title: "Intugo",
-                        subtitle: "Visita empresarial",
-                        tag: "visit",
-                        status: "confirmed",
-                        image: intugoImg,
-                        imageFit: "contain",
-                    },
-
-                    {
-                        time: "10:00",
-                        title: "Compuproveedores",
-                        subtitle: "Visita empresarial",
-                        tag: "visit",
-                        status: "confirmed",
-                        image: compuImg,
-                        imageFit: "contain",
                     },
 
                     {

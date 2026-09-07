@@ -202,7 +202,10 @@ export default function AgendaDayView({ day }: Props) {
 
     return (
         <div className="agendaDay" aria-label={`Programa del ${meta.label}`}>
-            zz
+            <aside className="agendaDay__aside">
+                <div className="agendaDay__day">{meta.label}</div>
+                <p className="agendaDay__focus">{day.focus}</p>
+            </aside>
 
             <div className="agendaDay__main">
                 {day.blocks.map((block) => {
