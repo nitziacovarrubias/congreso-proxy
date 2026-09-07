@@ -1,11 +1,14 @@
 import { useMemo } from "react";
 import "./MoreSpeakers.css";
-import { FaLinkedin } from "react-icons/fa6";
+import { FaInstagram, FaLinkedin } from "react-icons/fa6";
+
 type MoreSpeaker = {
-    name: string; 
+    name: string;
     role: string;
     company: string;
     initials: string;
+    link: string;
+    linkType?: "linkedin" | "instagram";
 };
 
 export default function MoreSpeakers() {
@@ -16,36 +19,64 @@ export default function MoreSpeakers() {
                 role: "Storytelling Disruptivo",
                 company: "",
                 initials: "LY",
+                link: "https://www.linkedin.com/in/loida-yahuaca-1b39a41b5/",
             },
             {
                 name: "Alejandro Rivera",
                 role: "Storytelling Disruptivo",
                 company: "",
                 initials: "AR",
+                link: "https://www.instagram.com/alex.riveram_",
+                linkType: "instagram",
             },
             {
                 name: "Tadeo Zamora",
                 role: "ReactJS",
                 company: "",
                 initials: "TZ",
+                link: "https://www.linkedin.com/in/tadeo-fernando-zamora-figueroa-657b46115/",
             },
             {
                 name: "Luis Altobeli",
                 role: "Sistemas Distribuidos AWS",
                 company: "",
                 initials: "LA",
+                link: "https://www.linkedin.com/in/luis-altobeli-ramirez/",
             },
             {
                 name: "Julio Waissman",
                 role: "Keras y Redes Neuronales",
                 company: "",
                 initials: "JW",
+                link: "https://www.linkedin.com/in/",
             },
             {
                 name: "Gabriel Salcido",
                 role: "Habilidades Blandas",
                 company: "",
                 initials: "MV",
+                link: "https://www.linkedin.com/in/",
+            },
+            {
+                name: "José Pablo Ibarra",
+                role: "Visión por Computadora: Cómo observa una IA — Detección de objetos en tiempo real",
+                company: "",
+                initials: "JI",
+                link: "https://mx.linkedin.com/company/pinnacle-aerospace-inc",
+            },
+            {
+                name: "José Alberto Leyva",
+                role: "Visión por Computadora: Cómo observa una IA — Detección de objetos en tiempo real",
+                company: "",
+                initials: "JL",
+                link: "https://mx.linkedin.com/company/pinnacle-aerospace-inc",
+            },
+            {
+                name: "Raúl Armenta",
+                role: "Ethical Hacking",
+                company: "",
+                initials: "RA",
+                link: "https://mx.linkedin.com/company/compuproveedores",
             },
         ],
         []
@@ -86,12 +117,21 @@ export default function MoreSpeakers() {
 
                                     <a
                                         className="moreSpeakers__in"
-                                        href={"https://www.linkedin.com/in/..."}
+                                        href={sp.link}
                                         onClick={(e) => e.stopPropagation()}
-                                        aria-label={`LinkedIn de ${sp.name}`}
+                                        aria-label={
+                                            sp.linkType === "instagram"
+                                                ? `Instagram de ${sp.name}`
+                                                : `LinkedIn de ${sp.company || sp.name}`
+                                        }
                                         target="_blank"
+                                        rel="noopener noreferrer"
                                     >
-                                        <FaLinkedin />
+                                        {sp.linkType === "instagram" ? (
+                                            <FaInstagram />
+                                        ) : (
+                                            <FaLinkedin />
+                                        )}
                                     </a>
                                 </div>
                             </div>

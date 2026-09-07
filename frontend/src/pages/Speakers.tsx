@@ -1,7 +1,8 @@
 import React, { useCallback, useMemo, useRef, useState, useEffect } from "react";
 import "../components/Speakers/Speakers.css";
 import MoreSpeakers from "../components/Speakers/MoreSpeakers";
-import { FaLinkedin } from "react-icons/fa6";
+import { FaLinkedin, FaInstagram } from "react-icons/fa6";
+import { FaUniversity } from "react-icons/fa";
 import kurtImg from "../assets/speakers/kurt.jpeg";
 import manuelImg from "../assets/speakers/manuel.jpeg";
 import yilenImg from '../assets/speakers/yilen.jpeg';
@@ -17,6 +18,7 @@ type Speaker = {
     company: string;
     img: string;
     link?: string;
+    linkType?: "linkedin" | "instagram" | "unam";
 };
 
 export default function SpeakersSection() {
@@ -27,35 +29,40 @@ export default function SpeakersSection() {
                 role: "",
                 company: "Conferencista",
                 img: kurtImg,
-                link: "https://www.linkedin.com/in/...",
+                link: "https://www.linkedin.com/in/kurtyanez/",
+                linkType: "linkedin",
             },
             {
                 name: "Manuel Correa Martínez",
                 role: "",
                 company: "Conferencista",
                 img: manuelImg,
-                link: "https://www.linkedin.com/in/...",
+                link: "https://www.linkedin.com/in/manuel-correa-519854252/",
+                linkType: "linkedin",
             },
             {
                 name: "Yilen Gómez Maqueo",
                 role: "",
                 company: "Conferencista",
                 img: yilenImg,
-                link: "https://www.linkedin.com/in/...",
+                link: "https://astronomia.unam.mx/comunidad/yilen-gomez-maqueo-chew/",
+                linkType: "unam",
             },
             {
                 name: "Fernanda Ochoa",
                 role: "",
                 company: "Conferencista",
                 img: fernandaImg,
-                link: "https://www.linkedin.com/in/...",
+                link: "https://www.linkedin.com/in/fernandaochoa8/",
+                linkType: "linkedin",
             },
             {
                 name: "Alejandro Estrella Balderrama",
                 role: "",
                 company: "Conferencista",
                 img: alejandroImg,
-                link: "https://www.linkedin.com/in/...",
+                link: "https://www.linkedin.com/in/alejandro-estrella-balderrama-8032b5289/",
+                linkType: "linkedin",
             },
             {
                 name: "Jesús Eduardo Díaz Almada",
@@ -63,20 +70,23 @@ export default function SpeakersSection() {
                 company: "Panelista",
                 img: jesusImg,
                 link: "https://www.linkedin.com/in/...",
+                linkType: "linkedin",
             },
             {
-                name: "Emma Muller",
+                name: "Emma Müller",
                 role: "",
                 company: "Conferencista",
                 img: emmaImg,
-                link: "https://www.linkedin.com/in/...",
+                link: "https://www.linkedin.com/in/emma-m%C3%BCller-275043282/",
+                linkType: "linkedin",
             },
             {
                 name: "Helena Noyola",
                 role: "",
                 company: "Conferencista",
                 img: helenaImg,
-                link: "https://www.linkedin.com/in/...",
+                link: "https://www.linkedin.com/in/helenanoyola/",
+                linkType: "linkedin",
             },
         ],
         []
@@ -185,9 +195,21 @@ export default function SpeakersSection() {
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             onClick={(e) => e.stopPropagation()}
-                                            aria-label={`LinkedIn de ${sp.name}`}
+                                            aria-label={
+                                                sp.linkType === "instagram"
+                                                    ? `Instagram de ${sp.name}`
+                                                    : sp.linkType === "unam"
+                                                    ? `Perfil de ${sp.name} en la UNAM`
+                                                    : `LinkedIn de ${sp.name}`
+                                            }
                                         >
-                                            <FaLinkedin />
+                                            {sp.linkType === "instagram" ? (
+                                                <FaInstagram />
+                                            ) : sp.linkType === "unam" ? (
+                                                <FaUniversity />
+                                            ) : (
+                                                <FaLinkedin />
+                                            )}
                                         </a>
                                     )}
                                 </div>

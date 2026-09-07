@@ -11,7 +11,7 @@ export const faqs: FaqItem[] = [
     },
     {
         q: "¿Habrá talleres y cómo se asignan?",
-        a: "Sí. Los talleres están sujetos a cupo. Cuando abras tu registro podrás elegir disponibilidad según tu paquete.",
+        a: "Sí. Una vez confirmado tu pago, podrás elegir el taller de tu preferencia entre las opciones disponibles, sujeto a cupo.",
     },
     {
         q: "¿Puedo comprar más de un boleto?",
@@ -19,11 +19,11 @@ export const faqs: FaqItem[] = [
     },
     {
         q: "¿Hay reembolsos o cambios de boleto?",
-        a: "No hay reembolsos ni cambios. Te recomendamos asegurarte de que la información y selección del boleto sean correctas antes de completar tu compra.",
+        a: "No hay reembolsos ni cambios. Te recomendamos asegurarte de que la información y selección del boleto sean correctas antes de realizar tu pago.",
     },
     {
         q: "¿Cómo funciona el acceso el día del evento?",
-        a: "Recibirás tu pase (QR o código) por correo. En la entrada se valida para registrar tu asistencia de forma rápida.",
+        a: "El día del evento deberás recoger tu carnet de participante. Con este carnet se registrará tu asistencia durante las actividades del Congreso PROXY.",
     },
     {
         q: "¿Habrá constancia?",

@@ -64,11 +64,12 @@
 
 .marquee__item:hover img {
   filter:
-    none
+    brightness(0)
+    invert(1)
     drop-shadow(0 5px 10px rgba(0, 3, 25, 0.3));
 
   opacity: 1;
-  transform: translateY(-1px);
+  transform: scale(1.08);
 }
 
 .marquee__fade {
@@ -111,6 +112,10 @@
   height: 100px;
 }
 
+.marquee__logo--globalvoip {
+    transform: scale(1.45);
+}
+
 .marquee__item--mc img {
   max-height: 84px;
   transform: translateY(8px);
@@ -118,6 +123,33 @@
 
 .marquee__item--mc:hover img {
   transform: translateY(6px);
+}
+
+.marquee__item--globalvoip:hover .marquee__logo--globalvoip {
+  transform: scale(1.5);
+}
+
+.marquee__link .marquee__item {
+  cursor: pointer;
+}
+
+/* MC */
+.marquee__item--mc img {
+  max-height: 84px;
+  transform: translateY(8px);
+}
+
+.marquee__item--mc:hover img {
+  transform: translateY(8px) scale(1.08);
+}
+
+/* GlobalVoIP */
+.marquee__logo--globalvoip {
+  transform: scale(1.45);
+}
+
+.marquee__item--globalvoip:hover .marquee__logo--globalvoip {
+  transform: scale(1.55);
 }
 
 @keyframes marquee {

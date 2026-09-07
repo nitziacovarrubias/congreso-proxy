@@ -139,3 +139,7 @@
     transform: translateY(5px) scale(1.18);
     transform-origin: center;
 }
+
+.sponsorCard__logo--globalvoip {
+    transform: scale(1.45);
+}

@@ -10,11 +10,21 @@ export default function SponsorsGrid({ sponsors }: Props) {
         <div className="sponsors__grid">
             {sponsors.map((s) => {
                 const isMcLogo = s.id === "mc";
+                const isGlobalVoip = s.id === "globalvoip";
 
                 const Card = (
-                    <div className={`sponsorCard ${isMcLogo ? "sponsorCard--mc" : ""}`} title={s.alt}>
+                    <div
+                        className={`sponsorCard 
+                            ${isMcLogo ? "sponsorCard--mc" : ""} 
+                            ${isGlobalVoip ? "sponsorCard--globalvoip" : ""}
+                        `}
+                        title={s.alt}
+                    >
                         <img
-                            className={`sponsorCard__logo ${isMcLogo ? "sponsorCard__logo--mc" : ""}`}
+                            className={`sponsorCard__logo 
+                                ${isMcLogo ? "sponsorCard__logo--mc" : ""} 
+                                ${isGlobalVoip ? "sponsorCard__logo--globalvoip" : ""}
+                            `}
                             src={s.src}
                             alt={s.alt}
                             loading="lazy"

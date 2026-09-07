@@ -79,7 +79,7 @@ export const contactFooterData: ContactFooterData = {
     socialsTitle: "Síguenos",
     socials: [
         { icon: SiInstagram, label: "Instagram", href: "https://www.instagram.com/congresoproxy/" },
-        { icon: SiFacebook, label: "Facebook", href: "https://www.facebook.com/congresoproxy/" },
+        { icon: SiFacebook, label: "Facebook", href: "https://www.facebook.com/profile.php?id=61588147266501/" },
     ],
 
     termsTitle: "Términos",
