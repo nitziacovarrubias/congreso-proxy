@@ -168,7 +168,7 @@ export default function AdminParticipantNew() {
 
                     <section className="participantSideCard participantSideCard--payment">
                         <header className="participantSideCard__header"><div><span>PAGO</span><h3>Estado inicial</h3></div><div className="participantSideCard__icon"><HiOutlineCash /></div></header>
-                        <div className="participantInitialStatus"><span>NO PAGADO</span><p>Después de crear el registro, confirma la cantidad pagada desde el expediente del participante. Esta acción solicitará el NIP y generará el carnet.</p></div>
+                        <div className="participantInitialStatus"><span>NO PAGADO</span><p>Después de crear el registro, confirma la cantidad pagada desde el expediente del participante. La operación solicitará nuevamente tu contraseña y generará el carnet al completar el pago.</p></div>
                     </section>
 
                     <div className="participantNewActions">

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
+import PermissionRoute from "./components/PermissionRoute";
 
 const Landing = lazy(() => import("./pages/Landing"));
 const RegistrationPage = lazy(() => import("./pages/Registration/RegistrationPage"));
@@ -12,6 +13,9 @@ const AdminParticipantNew = lazy(() => import("./pages/Admin/AdminParticipantNew
 const AdminSessions = lazy(() => import("./pages/Admin/AdminSessions"));
 const AdminScanner = lazy(() => import("./pages/Admin/AdminScanner"));
 const AdminSettings = lazy(() => import("./pages/Admin/AdminSettings"));
+const AdminProfile = lazy(() => import("./pages/Admin/AdminProfile"));
+const AdminActivities = lazy(() => import("./pages/Admin/AdminActivities"));
+const AdminFinancials = lazy(() => import("./pages/Admin/AdminFinancials"));
 
 export default function App() {
   return (
@@ -30,12 +34,16 @@ export default function App() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<Navigate to="participants" replace />} />
-        <Route path="participants" element={<AdminParticipants />} />
-        <Route path="participants/new" element={<AdminParticipantNew />} />
-        <Route path="sessions" element={<AdminSessions />} />
-        <Route path="scanner" element={<AdminScanner />} />
-        <Route path="settings" element={<AdminSettings />} />
+        <Route index element={<Navigate to="profile" replace />} />
+        <Route path="profile" element={<AdminProfile />} />
+        <Route path="participants" element={<PermissionRoute permission="REGISTRATIONS_READ"><AdminParticipants /></PermissionRoute>} />
+        <Route path="participants/new" element={<PermissionRoute permission="REGISTRATIONS_WRITE"><AdminParticipantNew /></PermissionRoute>} />
+        <Route path="sessions" element={<PermissionRoute permission="ATTENDANCE_MANAGE"><AdminSessions /></PermissionRoute>} />
+        <Route path="scanner" element={<PermissionRoute permission="SCANNER_USE"><AdminScanner /></PermissionRoute>} />
+        <Route path="workshops" element={<PermissionRoute permission="ACTIVITIES_MANAGE"><AdminActivities type="WORKSHOP" /></PermissionRoute>} />
+        <Route path="visits" element={<PermissionRoute permission="ACTIVITIES_MANAGE"><AdminActivities type="VISIT" /></PermissionRoute>} />
+        <Route path="financials" element={<PermissionRoute permission="FINANCIALS_VIEW"><AdminFinancials /></PermissionRoute>} />
+        <Route path="settings" element={<PermissionRoute permission="SETTINGS_MANAGE"><AdminSettings /></PermissionRoute>} />
         <Route path="badges" element={<Navigate to="../settings" replace />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

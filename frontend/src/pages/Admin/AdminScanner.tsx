@@ -57,13 +57,9 @@ export default function AdminScanner() {
         queryFn: api.public.event,
     });
 
-    const openSession = useMemo(
-        () =>
-            sessions.data?.find(
-                (item) => item.status === "OPEN"
-            ) ?? null,
-        [sessions.data]
-    );
+    const openSessions = useMemo(() => sessions.data?.filter((item) => item.status === "OPEN") ?? [], [sessions.data]);
+    const [selectedSessionId, setSelectedSessionId] = useState(() => window.sessionStorage.getItem("proxy_scanner_session") ?? "");
+    const openSession = useMemo(() => openSessions.find((item) => item.id === selectedSessionId) ?? null, [openSessions, selectedSessionId]);
 
     const readerRef = useRef<Html5Qrcode | null>(null);
     const processingRef = useRef(false);
@@ -87,19 +83,17 @@ export default function AdminScanner() {
 
     const [feedback, setFeedback] =
         useState<Feedback | null>(null);
-    
-    useEffect(() => {
-        if (feedback?.kind !== "success") return;
-
-        const timer = window.setTimeout(() => {
-            setFeedback(null);
-        }, 1500);
-
-        return () => window.clearTimeout(timer);
-    }, [feedback]);
 
     const [sound, setSound] =
         useState(true);
+
+    const selectSession = (id: string) => {
+        void stopCamera();
+        setSelectedSessionId(id);
+        setFeedback(null);
+        if (id) window.sessionStorage.setItem("proxy_scanner_session", id);
+        else window.sessionStorage.removeItem("proxy_scanner_session");
+    };
 
     const folioPrefix = useMemo(() => {
         const edition = event.data?.edition.replace(/\D/g, "").slice(-2);
@@ -663,9 +657,15 @@ export default function AdminScanner() {
                     {/* Session */}
                     <div className="scannerBlock">
 
-                        <div className="scannerBlock__label">
-                            Sesión activa
-                        </div>
+                        <div className="scannerBlock__label">Asistencia de destino</div>
+
+                        <label className="scannerSessionPicker">
+                            <span>Selecciona antes de escanear</span>
+                            <select value={selectedSessionId} onChange={(event) => selectSession(event.target.value)}>
+                                <option value="">Seleccionar asistencia abierta</option>
+                                {openSessions.map((session) => <option key={session.id} value={session.id}>{session.name} · {session.activity?.name || "Evento general"} · {session.responsibleName}</option>)}
+                            </select>
+                        </label>
 
                         {openSession ? (
                             <div className="scannerSession">
@@ -681,10 +681,13 @@ export default function AdminScanner() {
                                         }
                                     </strong>
 
-                                    <div className="scannerSession__counter">
-                                        <strong>{openSession._count?.records ?? 0}</strong>
-                                        <span>registros</span>
-                                    </div>
+                                    <span>
+                                        {openSession
+                                            ._count
+                                            ?.records ??
+                                            0}{" "}
+                                        registros
+                                    </span>
                                 </div>
 
                                 <span className="scannerSession__live">
@@ -699,14 +702,11 @@ export default function AdminScanner() {
 
                                 <div>
                                     <strong>
-                                        Sin sesión
-                                        abierta
+                                        Sin asistencia seleccionada
                                     </strong>
 
                                     <span>
-                                        Inicia una
-                                        desde
-                                        Asistencias.
+                                        Selecciona una asistencia abierta para comenzar.
                                     </span>
                                 </div>
                             </div>
@@ -788,14 +788,18 @@ export default function AdminScanner() {
                     </div>
 
                     {/* Feedback */}
-                    {feedback && feedback.kind !== "success" ? (
+                    {feedback ? (
                         <section
                             className={`scanResult scanResult--${feedback.kind}`}
                             aria-live="assertive"
                         >
 
                             <div className="scanResult__icon">
-                                {feedback.kind === "warning" ? (
+                                {feedback.kind ===
+                                "success" ? (
+                                    <HiCheckCircle />
+                                ) : feedback.kind ===
+                                "warning" ? (
                                     <HiExclamation />
                                 ) : (
                                     <HiXCircle />
@@ -842,24 +846,6 @@ export default function AdminScanner() {
 
             </div>
 
-            {feedback?.kind === "success" && (
-                <div
-                    className="attendanceSuccessOverlay"
-                    role="status"
-                    aria-live="assertive"
-                >
-                    <div className="attendanceSuccessModal">
-                        <div className="attendanceSuccessModal__icon">
-                            <HiCheckCircle />
-                        </div>
-
-                        <div className="attendanceSuccessModal__content">
-                            <h3>¡Registrado!</h3>
-                            <p>{feedback.message}</p>
-                        </div>
-                    </div>
-                </div>
-            )}
         </div>
     );
 }

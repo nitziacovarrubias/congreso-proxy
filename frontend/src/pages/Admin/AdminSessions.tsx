@@ -1,193 +1,49 @@
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { HiCheck, HiDownload, HiEye, HiOutlineCamera, HiOutlineClock, HiOutlinePlus, HiStop } from "react-icons/hi";
+import { HiCheck, HiDownload, HiEye, HiOutlineCamera, HiOutlineClock, HiOutlinePlus, HiOutlineSearch, HiStop } from "react-icons/hi";
 import Modal from "../../components/Admin/Modal";
 import Table from "../../components/Admin/Table";
 import { api, ApiError } from "../../lib/apiClient";
-import type { AttendanceSession } from "../../lib/types";
+import type { AttendanceSession, AttendanceType } from "../../lib/types";
 import "./AdminSessions.css";
 
 const timeZone = "America/Hermosillo";
-
-function format(value: string) {
-    return new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone }).format(new Date(value));
-}
-
-function formatTime(value: string) {
-    return new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit", timeZone }).format(new Date(value));
-}
-
-function dayKey(value: string) {
-    const parts = new Intl.DateTimeFormat("en", { year: "numeric", month: "2-digit", day: "2-digit", timeZone }).formatToParts(new Date(value));
-    const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? "";
-    return `${part("year")}-${part("month")}-${part("day")}`;
-}
-
-function dayLabel(value: string) {
-    const label = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone }).format(new Date(value));
-    return label.charAt(0).toUpperCase() + label.slice(1);
-}
-
-function duration(session: AttendanceSession) {
-    const end = session.endedAt ? new Date(session.endedAt).getTime() : Date.now();
-    const minutes = Math.max(0, Math.floor((end - new Date(session.startedAt).getTime()) / 60_000));
-    return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
-}
-
-type RecordRow = {
-    id: string;
-    scannedAt: string;
-    source: string;
-    registration: { folio: string; firstName: string; lastName: string; secondLastName?: string | null; packageNameSnapshot: string };
-    scannedByAdmin?: { email: string } | null;
-};
+const typeInfo: Record<AttendanceType, { title: string; singular: string }> = { EVENT: { title: "Evento general", singular: "evento" }, WORKSHOP: { title: "Talleres", singular: "taller" }, VISIT: { title: "Visitas", singular: "visita" } };
+function format(value: string) { return new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone }).format(new Date(value)); }
+function time(value: string) { return new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit", timeZone }).format(new Date(value)); }
+function dayKey(value: string) { const parts = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone }).formatToParts(new Date(value)); const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? ""; return `${get("year")}-${get("month")}-${get("day")}`; }
+function dayLabel(value: string) { const label = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone }).format(new Date(value)); return label[0]?.toUpperCase() + label.slice(1); }
+type RecordRow = { id: string; scannedAt: string; source: string; registration: { folio: string; firstName: string; lastName: string; secondLastName?: string | null; packageNameSnapshot: string }; scannedByAdmin?: { fullName: string; email: string } | null };
 
 export default function AdminSessions() {
-    const queryClient = useQueryClient();
-    const [newOpen, setNewOpen] = useState(false);
-    const [name, setName] = useState("");
-    const [description, setDescription] = useState("");
-    const [selected, setSelected] = useState<AttendanceSession | null>(null);
-    const [closeTarget, setCloseTarget] = useState<AttendanceSession | null>(null);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    const sessions = useQuery({ queryKey: ["attendance-sessions"], queryFn: api.attendance.list, refetchInterval: 15_000 });
-    const records = useQuery({ queryKey: ["attendance-records", selected?.id], queryFn: () => api.attendance.records(selected!.id), enabled: Boolean(selected) });
-    const openSession = useMemo(() => sessions.data?.find((item) => item.status === "OPEN") ?? null, [sessions.data]);
-    const groupedSessions = useMemo(() => {
-        const groups = new Map<string, { date: string; sessions: AttendanceSession[] }>();
-        for (const session of sessions.data ?? []) {
-            const key = dayKey(session.startedAt);
-            const current = groups.get(key) ?? { date: session.startedAt, sessions: [] };
-            current.sessions.push(session);
-            groups.set(key, current);
-        }
-        return Array.from(groups.values())
-            .map((group) => ({
-                ...group,
-                sessions: group.sessions.sort(
-                    (first, second) => new Date(first.startedAt).getTime() - new Date(second.startedAt).getTime(),
-                ),
-            }))
-            .sort((first, second) => new Date(second.date).getTime() - new Date(first.date).getTime());
-    }, [sessions.data]);
+  const client = useQueryClient();
+  const sessions = useQuery({ queryKey: ["attendance-sessions"], queryFn: api.attendance.list, refetchInterval: 15_000 });
+  const activities = useQuery({ queryKey: ["activities", "attendance"], queryFn: () => api.activities.list(undefined, true) });
+  const [mobileType, setMobileType] = useState<AttendanceType>("EVENT"); const [newOpen, setNewOpen] = useState(false);
+  const [form, setForm] = useState({ name: "", description: "", type: "EVENT" as AttendanceType, activityId: "", responsibleName: "" });
+  const [selected, setSelected] = useState<AttendanceSession | null>(null); const [closeTarget, setCloseTarget] = useState<AttendanceSession | null>(null); const [search, setSearch] = useState(""); const [q, setQ] = useState(""); const [loading, setLoading] = useState(false); const [error, setError] = useState<string | null>(null);
+  const records = useQuery({ queryKey: ["attendance-records", selected?.id, q], queryFn: () => api.attendance.records(selected!.id, q), enabled: Boolean(selected) });
+  const openSessions = sessions.data?.filter((item) => item.status === "OPEN") ?? [];
+  const byTypeAndDay = useMemo(() => {
+    const result = {} as Record<AttendanceType, Array<{ date: string; items: AttendanceSession[] }>>;
+    for (const type of ["EVENT", "WORKSHOP", "VISIT"] as AttendanceType[]) {
+      const groups = new Map<string, { date: string; items: AttendanceSession[] }>();
+      for (const session of sessions.data?.filter((item) => item.type === type) ?? []) { const key = dayKey(session.startedAt); const group = groups.get(key) ?? { date: session.startedAt, items: [] }; group.items.push(session); groups.set(key, group); }
+      result[type] = [...groups.values()].map((group) => ({ ...group, items: group.items.sort((a, b) => +new Date(b.startedAt) - +new Date(a.startedAt)) })).sort((a, b) => +new Date(b.date) - +new Date(a.date));
+    }
+    return result;
+  }, [sessions.data]);
+  const create = async (event: React.FormEvent) => { event.preventDefault(); setLoading(true); setError(null); try { await api.attendance.create({ ...form, description: form.description || undefined, activityId: form.type === "EVENT" ? null : form.activityId || null }); setNewOpen(false); setForm({ name: "", description: "", type: "EVENT", activityId: "", responsibleName: "" }); await client.invalidateQueries({ queryKey: ["attendance-sessions"] }); } catch (reason) { setError(reason instanceof ApiError ? reason.message : "No fue posible iniciar la asistencia."); } finally { setLoading(false); } };
+  const close = async () => { if (!closeTarget) return; setLoading(true); try { await api.attendance.close(closeTarget.id); setCloseTarget(null); await client.invalidateQueries({ queryKey: ["attendance-sessions"] }); } catch (reason) { setError(reason instanceof ApiError ? reason.message : "No fue posible finalizar la asistencia."); } finally { setLoading(false); } };
+  const openCreate = (type: AttendanceType) => { setForm((current) => ({ ...current, type, activityId: "" })); setNewOpen(true); };
 
-    const refresh = async () => {
-        await queryClient.invalidateQueries({ queryKey: ["attendance-sessions"] });
-    };
-
-    const create = async (event: React.FormEvent) => {
-        event.preventDefault();
-        setLoading(true);
-        setError(null);
-        try {
-            await api.attendance.create({ name, description: description || undefined });
-            setNewOpen(false);
-            setName("");
-            setDescription("");
-            await refresh();
-        } catch (reason) {
-            setError(reason instanceof ApiError ? reason.message : "No fue posible iniciar la asistencia.");
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const close = async () => {
-        if (!closeTarget) return;
-        setLoading(true);
-        setError(null);
-        try {
-            await api.attendance.close(closeTarget.id);
-            setCloseTarget(null);
-            await refresh();
-        } catch (reason) {
-            setError(reason instanceof ApiError ? reason.message : "No fue posible finalizar la asistencia.");
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    return (
-        <div className="adminPage">
-            {error && <div className="adminAlert adminAlert--error">{error}</div>}
-            {openSession ? <section className="activeSession"><div className="activeSession__left"><div className="activeSession__pulse"><HiOutlineCamera /></div><div><h3>{openSession.name}</h3><p>Inició {format(openSession.startedAt)} · {duration(openSession)} · {openSession._count?.records ?? 0} registros</p></div></div><div className="adminInlineActions"><Link className="adminButton adminButton--success" to="/admin/scanner"><HiOutlineCamera /> Escanear</Link><button className="adminButton adminButton--danger" onClick={() => setCloseTarget(openSession)}><HiStop /> Finalizar</button></div></section> : <section className="activeSession sessionInactive"><div className="activeSession__left"><div className="activeSession__pulse"><HiOutlineClock /></div><div><h3>No hay asistencia abierta</h3><p>Inicia una asistencia para habilitar el escáner.</p></div></div><button className="adminButton" onClick={() => setNewOpen(true)}><HiOutlinePlus /> Nueva asistencia</button></section>}
-
-            <section className="adminPanel adminSessions__historyPanel">
-                <header className="adminPanel__header"><div><h2>Historial de asistencias</h2><p>Cada tabla corresponde al día en que se abrieron las asistencias.</p></div>{!openSession && <button className="adminButton" onClick={() => setNewOpen(true)}><HiOutlinePlus /> Nueva</button>}</header>
-                {sessions.isError && <div className="adminAlert adminAlert--error">No fue posible cargar las asistencias.</div>}
-                <div className="sessionDayList">
-                    {groupedSessions.map((group) => (
-                        <section className="sessionDayTable" key={dayKey(group.date)}>
-                            <Table>
-                                <table className="table adminSessions__dayTable">
-                                    <thead>
-                                        <tr className="sessionDayTable__dateRow">
-                                            <th colSpan={6}>
-                                                <div className="sessionDayTable__date">
-                                                    <span><HiOutlineClock /> {dayLabel(group.date)}</span>
-                                                    <b>{group.sessions.length} {group.sessions.length === 1 ? "asistencia" : "asistencias"}</b>
-                                                </div>
-                                            </th>
-                                        </tr>
-                                        <tr>
-                                            <th>Asistencia</th>
-                                            <th>Horario</th>
-                                            <th>Duración</th>
-                                            <th>Registros</th>
-                                            <th>Estado</th>
-                                            <th className="sessionDayTable__actionsHeading">Acciones</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {group.sessions.map((session) => (
-                                            <tr key={session.id}>
-                                                <td>
-                                                    <div className="sessionDayTable__name">
-                                                        <b>{session.name}</b>
-                                                        {session.description && <span>{session.description}</span>}
-                                                    </div>
-                                                </td>
-                                                <td>
-                                                    <span className="sessionDayTable__schedule">
-                                                        {formatTime(session.startedAt)}
-                                                        <small>{session.endedAt ? `a ${formatTime(session.endedAt)}` : "En curso"}</small>
-                                                    </span>
-                                                </td>
-                                                <td>{duration(session)}</td>
-                                                <td><b className="sessionDayTable__count">{session._count?.records ?? 0}</b></td>
-                                                <td><span className={`sessionStatus sessionStatus--${session.status === "OPEN" ? "open" : "closed"}`}>{session.status === "OPEN" ? "Abierta" : "Finalizada"}</span></td>
-                                                <td>
-                                                    <div className="adminInlineActions sessionDayTable__actions">
-                                                        <button className="adminButton adminButton--ghost adminButton--small" onClick={() => setSelected(session)}><HiEye /> Ver</button>
-                                                        <a className="adminButton adminButton--ghost adminButton--small" href={api.attendance.exportUrl(session.id)}><HiDownload /> Excel</a>
-                                                        {session.status === "OPEN" && <button className="adminButton adminButton--danger adminButton--small" onClick={() => setCloseTarget(session)}><HiStop /> Finalizar</button>}
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </Table>
-                        </section>
-                    ))}
-                    {!sessions.isLoading && groupedSessions.length === 0 && <div className="emptyState"><HiOutlineClock /><h3>Aún no hay asistencias</h3><p>Inicia la primera toma de asistencia.</p></div>}
-                </div>
-            </section>
-
-            <Modal open={newOpen} title="Nueva asistencia" description="La fecha y hora se registrarán automáticamente." onClose={() => setNewOpen(false)}>
-                <form onSubmit={create}><label className="adminField"><span>Nombre *</span><input className="adminInput" value={name} onChange={(event) => setName(event.target.value)} placeholder="Ej. Entrada día 1" autoFocus required minLength={3} /></label><label className="adminField adminSessions__descriptionField"><span>Descripción</span><textarea className="adminTextarea" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Opcional" /></label><div className="adminFormActions"><button type="button" className="adminButton adminButton--ghost" onClick={() => setNewOpen(false)}>Cancelar</button><button className="adminButton" disabled={loading || name.trim().length < 3}><HiCheck /> Iniciar</button></div></form>
-            </Modal>
-
-            <Modal open={Boolean(closeTarget)} title="Finalizar asistencia" description="Después de finalizar no podrán agregarse más registros." onClose={() => setCloseTarget(null)}>
-                <p className="adminSessions__confirmCopy">Se conservarán todos los registros de <b>{closeTarget?.name}</b>.</p><div className="adminFormActions"><button className="adminButton adminButton--ghost" onClick={() => setCloseTarget(null)}>Volver</button><button className="adminButton adminButton--danger" disabled={loading} onClick={() => void close()}><HiStop /> Finalizar definitivamente</button></div>
-            </Modal>
-
-            <Modal open={Boolean(selected)} title={selected?.name ?? "Asistencia"} description={selected ? `${format(selected.startedAt)} · ${selected._count?.records ?? 0} participantes` : undefined} onClose={() => setSelected(null)} wide>
-                <div className="adminInlineActions adminSessions__recordsActions">{selected && <a className="adminButton adminButton--ghost" href={api.attendance.exportUrl(selected.id)}><HiDownload /> Exportar Excel</a>}</div>
-                <Table><table className="table adminSessions__recordsTable"><thead><tr><th>Folio</th><th>Participante</th><th>Paquete</th><th>Fecha y hora</th><th>Registro</th></tr></thead><tbody>{(records.data?.items as unknown as RecordRow[] | undefined)?.map((record) => <tr key={record.id}><td><b>{record.registration.folio}</b></td><td>{[record.registration.firstName, record.registration.lastName, record.registration.secondLastName].filter(Boolean).join(" ")}</td><td>{record.registration.packageNameSnapshot}</td><td>{format(record.scannedAt)}</td><td>{record.source === "MANUAL" ? "Manual" : "Código QR"}</td></tr>)}{!records.isLoading && !records.data?.items.length && <tr><td colSpan={5}>Sin registros.</td></tr>}</tbody></table></Table>
-            </Modal>
-        </div>
-    );
+  return <div className="adminPage adminSessions">{error && <div className="adminAlert adminAlert--error">{error}</div>}
+    <section className="activeSessionsBar"><div><b>{openSessions.length}</b><span>{openSessions.length === 1 ? "asistencia abierta" : "asistencias abiertas"}</span></div>{openSessions.length > 0 && <Link className="adminButton adminButton--success" to="/admin/scanner"><HiOutlineCamera /> Abrir escáner</Link>}</section>
+    <div className="attendanceTabs">{(["EVENT", "WORKSHOP", "VISIT"] as AttendanceType[]).map((type) => <button key={type} className={mobileType === type ? "is-active" : ""} onClick={() => setMobileType(type)}>{typeInfo[type].title}</button>)}</div>
+    <div className="attendanceColumns">{(["EVENT", "WORKSHOP", "VISIT"] as AttendanceType[]).map((type) => <section key={type} className={`adminPanel attendanceColumn ${mobileType === type ? "is-mobile-active" : ""}`}><header><div><span>{typeInfo[type].title}</span><b>{sessions.data?.filter((item) => item.type === type).length ?? 0}</b></div><button className="iconButton" onClick={() => openCreate(type)} aria-label={`Nueva asistencia de ${typeInfo[type].singular}`}><HiOutlinePlus /></button></header><div className="attendanceDays">{byTypeAndDay[type]?.map((group) => <section className="attendanceDay" key={dayKey(group.date)}><h3><HiOutlineClock /> {dayLabel(group.date)}</h3>{group.items.map((session) => <article className={session.status === "OPEN" ? "attendanceSessionCard is-open" : "attendanceSessionCard"} key={session.id}><div><b>{session.name}</b><span>{session.activity?.name || "Acceso general"}</span><small>{time(session.startedAt)} · {session.responsibleName}</small></div><strong>{session._count?.records ?? 0}</strong><div className="attendanceSessionCard__actions"><button onClick={() => { setSelected(session); setSearch(""); setQ(""); }}><HiEye /> Ver</button><a href={api.attendance.exportUrl(session.id)}><HiDownload /> Excel</a>{session.status === "OPEN" && <button className="is-danger" onClick={() => setCloseTarget(session)}><HiStop /> Finalizar</button>}</div></article>)}</section>)}{!sessions.isLoading && !byTypeAndDay[type]?.length && <div className="attendanceEmpty">Sin asistencias.</div>}</div></section>)}</div>
+    <Modal open={newOpen} title="Nueva asistencia" description="Pueden mantenerse varias asistencias abiertas al mismo tiempo." onClose={() => setNewOpen(false)} wide><form className="attendanceCreateForm" onSubmit={create}><label className="adminField"><span>Tipo *</span><select className="adminSelect" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value as AttendanceType, activityId: "" })}><option value="EVENT">Evento general</option><option value="WORKSHOP">Taller</option><option value="VISIT">Visita industrial</option></select></label>{form.type !== "EVENT" && <label className="adminField"><span>{typeInfo[form.type].title} *</span><select className="adminSelect" required value={form.activityId} onChange={(e) => setForm({ ...form, activityId: e.target.value })}><option value="">Seleccionar</option>{activities.data?.filter((item) => item.type === form.type && item.isActive).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}<label className="adminField"><span>Nombre de la asistencia *</span><input className="adminInput" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ej. Entrada día 1" required minLength={3} /></label><label className="adminField"><span>Responsable en esta ubicación *</span><input className="adminInput" value={form.responsibleName} onChange={(e) => setForm({ ...form, responsibleName: e.target.value })} required minLength={2} /></label><label className="adminField adminField--wide"><span>Descripción</span><textarea className="adminTextarea" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label><div className="adminFormActions"><button type="button" className="adminButton adminButton--ghost" onClick={() => setNewOpen(false)}>Cancelar</button><button className="adminButton" disabled={loading}><HiCheck /> Iniciar</button></div></form></Modal>
+    <Modal open={Boolean(closeTarget)} title="Finalizar asistencia" description="Después no podrán agregarse registros." onClose={() => setCloseTarget(null)}><p>Se conservarán todos los registros de <b>{closeTarget?.name}</b>.</p><div className="adminFormActions"><button className="adminButton adminButton--ghost" onClick={() => setCloseTarget(null)}>Volver</button><button className="adminButton adminButton--danger" disabled={loading} onClick={() => void close()}>Finalizar</button></div></Modal>
+    <Modal open={Boolean(selected)} title={selected?.name ?? "Asistencia"} description={selected ? `${format(selected.startedAt)} · ${selected.responsibleName}` : undefined} onClose={() => setSelected(null)} wide><div className="attendanceDetail"><form className="attendanceDetail__toolbar" onSubmit={(e) => { e.preventDefault(); setQ(search.trim()); }}><div className="adminSearch"><HiOutlineSearch /><input className="adminInput" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar participante o folio" /></div><button className="adminButton adminButton--ghost">Buscar</button>{selected && <a className="adminButton" href={api.attendance.exportUrl(selected.id)}><HiDownload /> Descargar Excel</a>}</form><Table><table className="table"><thead><tr><th>Folio</th><th>Participante</th><th>Paquete</th><th>Fecha y hora</th><th>Registro</th><th>Capturó</th></tr></thead><tbody>{(records.data?.items as unknown as RecordRow[] | undefined)?.map((record) => <tr key={record.id}><td><b>{record.registration.folio}</b></td><td>{[record.registration.firstName, record.registration.lastName, record.registration.secondLastName].filter(Boolean).join(" ")}</td><td>{record.registration.packageNameSnapshot}</td><td>{format(record.scannedAt)}</td><td>{record.source === "MANUAL" ? "Manual" : "Código QR"}</td><td>{record.scannedByAdmin?.fullName || "—"}</td></tr>)}{!records.isLoading && !records.data?.items.length && <tr><td colSpan={6}>Sin registros.</td></tr>}</tbody></table></Table></div></Modal>
+  </div>;
 }

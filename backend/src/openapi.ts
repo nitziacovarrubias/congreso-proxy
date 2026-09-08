@@ -1,65 +1,159 @@
+const sessionSecurity = [{ sessionCookie: [] }];
+
+const pathId = {
+    in: "path",
+    name: "id",
+    required: true,
+    schema: { type: "string" },
+};
+
+const registrationId = {
+    in: "path",
+    name: "registrationId",
+    required: true,
+    schema: { type: "string" },
+};
+
 export const openApiDocument = {
     openapi: "3.1.0",
     info: {
         title: "Congreso PROXY API",
-        version: "2.0.0",
-        description: "API REST para solicitudes, administración, carnets y control de asistencias.",
+        version: "3.0.0",
+        description: "API REST para registros, pagos, carnets, actividades, asistencias y finanzas.",
     },
     servers: [{ url: "http://localhost:4000", description: "Desarrollo local" }],
+    components: {
+        securitySchemes: {
+            sessionCookie: { type: "apiKey", in: "cookie", name: "proxy_admin_session" },
+        },
+    },
     tags: [
         { name: "Público" },
         { name: "Autenticación" },
         { name: "Registros" },
+        { name: "Pagos" },
         { name: "Carnets" },
-        { name: "Configuración" },
+        { name: "Actividades" },
         { name: "Asistencias" },
+        { name: "Finanzas" },
+        { name: "Configuración" },
     ],
     paths: {
-        "/api/health": { get: { summary: "Estado del servicio", responses: { "200": { description: "Servicio disponible" } } } },
-        "/api/public/event": { get: { tags: ["Público"], summary: "Edición activa", responses: { "200": { description: "Evento" } } } },
-        "/api/public/packages": { get: { tags: ["Público"], summary: "Paquetes activos", responses: { "200": { description: "Paquetes" } } } },
+        "/api/health": {
+            get: { summary: "Estado del servicio", responses: { "200": { description: "Servicio disponible" } } },
+        },
+        "/api/public/event": {
+            get: { tags: ["Público"], summary: "Consultar el evento activo", responses: { "200": { description: "Evento" } } },
+        },
+        "/api/public/packages": {
+            get: { tags: ["Público"], summary: "Consultar los paquetes activos", responses: { "200": { description: "Paquetes" } } },
+        },
         "/api/public/registrations": {
             post: {
                 tags: ["Público"],
-                summary: "Crear solicitud pública",
+                summary: "Crear un registro público",
                 parameters: [
                     { in: "header", name: "Idempotency-Key", schema: { type: "string" } },
                     { in: "header", name: "X-Registration-Token", schema: { type: "string" } },
                 ],
-                responses: { "201": { description: "Solicitud creada" }, "409": { description: "Posible duplicado" } },
+                responses: { "201": { description: "Registro creado" }, "409": { description: "Registro existente o posible duplicado" } },
             },
         },
         "/api/public/registrations/current": {
             get: {
                 tags: ["Público"],
-                summary: "Consultar el registro guardado en el navegador",
+                summary: "Consultar el registro asociado al navegador",
                 parameters: [{ in: "header", name: "X-Registration-Token", required: true, schema: { type: "string" } }],
                 responses: { "200": { description: "Registro vigente" }, "404": { description: "Registro no encontrado" } },
             },
         },
-        "/api/admin/auth/login": { post: { tags: ["Autenticación"], summary: "Iniciar sesión", responses: { "200": { description: "Cookie de sesión creada" } } } },
-        "/api/admin/auth/logout": { post: { tags: ["Autenticación"], summary: "Cerrar sesión", responses: { "200": { description: "Sesión cerrada" } } } },
-        "/api/admin/auth/confirm-action": { post: { tags: ["Autenticación"], summary: "Autorizar una acción mediante NIP", responses: { "200": { description: "Autorización de un solo uso" } } } },
-        "/api/admin/registrations": {
-            get: { tags: ["Registros"], summary: "Listar registros paginados", responses: { "200": { description: "Registros" } } },
-            post: { tags: ["Registros"], summary: "Registro manual", responses: { "201": { description: "Participante creado" } } },
+        "/api/admin/auth/login": {
+            post: { tags: ["Autenticación"], summary: "Iniciar sesión con número de control o correo", responses: { "200": { description: "Sesión creada" } } },
         },
-        "/api/admin/registrations/export": { get: { tags: ["Registros"], summary: "Exportar registros en Excel", responses: { "200": { description: "Archivo XLSX" } } } },
-        "/api/admin/registrations/package-summary": { get: { tags: ["Registros"], summary: "Contadores por paquete", responses: { "200": { description: "Resumen" } } } },
-        "/api/admin/registrations/{id}/mark-paid": { post: { tags: ["Registros"], summary: "Confirmar pago y generar carnet con diseño seleccionado", responses: { "200": { description: "Pago confirmado" } } } },
-        "/api/admin/badges/batch-pdf": { post: { tags: ["Carnets"], summary: "PDF carta de carnets", responses: { "200": { description: "PDF" } } } },
-        "/api/admin/badges/packages/{packageId}": { patch: { tags: ["Configuración"], summary: "Actualizar precio del paquete", responses: { "200": { description: "Paquete actualizado" } } } },
+        "/api/admin/auth/me": {
+            get: { tags: ["Autenticación"], summary: "Consultar el perfil, rol y permisos", security: sessionSecurity, responses: { "200": { description: "Cuenta activa" } } },
+        },
+        "/api/admin/auth/logout": {
+            post: { tags: ["Autenticación"], summary: "Cerrar sesión", security: sessionSecurity, responses: { "200": { description: "Sesión cerrada" } } },
+        },
+        "/api/admin/auth/confirm-action": {
+            post: { tags: ["Autenticación"], summary: "Autorizar una acción volviendo a ingresar la contraseña", security: sessionSecurity, responses: { "200": { description: "Autorización de un solo uso" } } },
+        },
+        "/api/admin/registrations": {
+            get: { tags: ["Registros"], summary: "Listar registros", security: sessionSecurity, responses: { "200": { description: "Registros paginados" } } },
+            post: { tags: ["Registros"], summary: "Crear un registro manual", security: sessionSecurity, responses: { "201": { description: "Registro creado" } } },
+        },
+        "/api/admin/registrations/export": {
+            get: { tags: ["Registros"], summary: "Exportar registros en Excel", security: sessionSecurity, responses: { "200": { description: "Archivo XLSX" } } },
+        },
+        "/api/admin/registrations/package-summary": {
+            get: { tags: ["Registros"], summary: "Consultar contadores por paquete", security: sessionSecurity, responses: { "200": { description: "Resumen" } } },
+        },
+        "/api/admin/registrations/{id}": {
+            get: { tags: ["Registros"], summary: "Consultar un expediente", security: sessionSecurity, parameters: [pathId], responses: { "200": { description: "Expediente" } } },
+            patch: { tags: ["Registros"], summary: "Actualizar participante, paquete, color o actividades", security: sessionSecurity, parameters: [pathId], responses: { "200": { description: "Registro actualizado" } } },
+            delete: { tags: ["Registros"], summary: "Eliminar un registro de forma lógica", security: sessionSecurity, parameters: [pathId], responses: { "200": { description: "Registro eliminado" } } },
+        },
+        "/api/admin/registrations/{id}/payments": {
+            post: { tags: ["Pagos"], summary: "Registrar un abono o liquidación", security: sessionSecurity, parameters: [pathId], responses: { "200": { description: "Movimiento registrado" } } },
+        },
+        "/api/admin/registrations/{id}/payments/{paymentId}/void": {
+            post: { tags: ["Pagos"], summary: "Anular un movimiento mediante un contramovimiento", security: sessionSecurity, parameters: [pathId, { ...pathId, name: "paymentId" }], responses: { "200": { description: "Movimiento anulado" } } },
+        },
+        "/api/admin/registrations/{id}/cancel-reservation": {
+            post: { tags: ["Pagos"], summary: "Cancelar un apartado y registrar su ajuste", security: sessionSecurity, parameters: [pathId], responses: { "200": { description: "Apartado cancelado" } } },
+        },
+        "/api/admin/activities": {
+            get: { tags: ["Actividades"], summary: "Listar talleres y visitas", security: sessionSecurity, responses: { "200": { description: "Actividades" } } },
+        },
+        "/api/admin/activities/{type}": {
+            post: { tags: ["Actividades"], summary: "Crear un taller o visita", security: sessionSecurity, parameters: [{ ...pathId, name: "type" }], responses: { "201": { description: "Actividad creada" } } },
+        },
+        "/api/admin/activities/{id}": {
+            patch: { tags: ["Actividades"], summary: "Actualizar una actividad", security: sessionSecurity, parameters: [pathId], responses: { "200": { description: "Actividad actualizada" } } },
+        },
         "/api/admin/attendance-sessions": {
-            get: { tags: ["Asistencias"], summary: "Listar asistencias", responses: { "200": { description: "Sesiones" } } },
-            post: { tags: ["Asistencias"], summary: "Abrir asistencia", responses: { "201": { description: "Sesión abierta" } } },
+            get: { tags: ["Asistencias"], summary: "Listar sesiones por tipo y fecha", security: sessionSecurity, responses: { "200": { description: "Sesiones" } } },
+            post: { tags: ["Asistencias"], summary: "Abrir una sesión con responsable", security: sessionSecurity, responses: { "201": { description: "Sesión abierta" } } },
         },
         "/api/admin/attendance-sessions/{id}/scan": {
-            post: {
-                tags: ["Asistencias"],
-                summary: "Registrar QR o folio",
-                parameters: [{ in: "path", name: "id", required: true, schema: { type: "string" } }],
-                responses: { "201": { description: "Registrada" }, "200": { description: "Ya registrada" } },
-            },
+            post: { tags: ["Asistencias"], summary: "Registrar un QR o folio en la sesión seleccionada", security: sessionSecurity, parameters: [pathId], responses: { "201": { description: "Asistencia registrada" }, "200": { description: "Asistencia existente" }, "409": { description: "Participante no autorizado para la actividad" } } },
+        },
+        "/api/admin/attendance-sessions/{id}/close": {
+            post: { tags: ["Asistencias"], summary: "Cerrar una sesión", security: sessionSecurity, parameters: [pathId], responses: { "200": { description: "Sesión cerrada" } } },
+        },
+        "/api/admin/attendance-sessions/{id}/records": {
+            get: { tags: ["Asistencias"], summary: "Consultar y buscar asistentes", security: sessionSecurity, parameters: [pathId], responses: { "200": { description: "Asistencias registradas" } } },
+        },
+        "/api/admin/attendance-sessions/{id}/export": {
+            get: { tags: ["Asistencias"], summary: "Exportar una asistencia en Excel", security: sessionSecurity, parameters: [pathId], responses: { "200": { description: "Archivo XLSX" } } },
+        },
+        "/api/admin/badges/{registrationId}/preview": {
+            get: { tags: ["Carnets"], summary: "Previsualizar un carnet", security: sessionSecurity, parameters: [registrationId], responses: { "200": { description: "Imagen PNG" } } },
+        },
+        "/api/admin/badges/{registrationId}/png": {
+            get: { tags: ["Carnets"], summary: "Descargar un carnet PNG", security: sessionSecurity, parameters: [registrationId], responses: { "200": { description: "Imagen PNG" } } },
+        },
+        "/api/admin/badges/{registrationId}/pdf": {
+            get: { tags: ["Carnets"], summary: "Descargar un carnet PDF", security: sessionSecurity, parameters: [registrationId], responses: { "200": { description: "Archivo PDF" } } },
+        },
+        "/api/admin/badges/batch-pdf": {
+            post: { tags: ["Carnets"], summary: "Descargar carnets en un PDF general", security: sessionSecurity, responses: { "200": { description: "Archivo PDF" } } },
+        },
+        "/api/admin/badges/{registrationId}/regenerate": {
+            post: { tags: ["Carnets"], summary: "Regenerar un carnet", security: sessionSecurity, parameters: [registrationId], responses: { "200": { description: "Carnet regenerado" } } },
+        },
+        "/api/admin/badges/{registrationId}/revoke": {
+            post: { tags: ["Carnets"], summary: "Revocar un carnet", security: sessionSecurity, parameters: [registrationId], responses: { "200": { description: "Carnet revocado" } } },
+        },
+        "/api/admin/badges/packages/{packageId}": {
+            patch: { tags: ["Configuración"], summary: "Actualizar el precio de un paquete", security: sessionSecurity, parameters: [{ ...pathId, name: "packageId" }], responses: { "200": { description: "Precio actualizado" } } },
+        },
+        "/api/admin/financials": {
+            get: { tags: ["Finanzas"], summary: "Consultar totales diarios, operadores y movimientos", security: sessionSecurity, responses: { "200": { description: "Resumen financiero" } } },
+        },
+        "/api/admin/financials/export": {
+            get: { tags: ["Finanzas"], summary: "Exportar el reporte financiero en Excel", security: sessionSecurity, responses: { "200": { description: "Libro XLSX con varias hojas" } } },
         },
     },
 };

@@ -1,15 +1,8 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { HiCheck, HiCog, HiOutlineCurrencyDollar, HiOutlineSparkles } from "react-icons/hi";
+import { HiCheck, HiCog, HiOutlineCurrencyDollar } from "react-icons/hi";
 import { api, ApiError } from "../../lib/apiClient";
 import "./AdminSettings.css";
-
-const badgeStyles = [
-    { name: "Rosa", color: "#f05fd0" },
-    { name: "Morado", color: "#7b1ae7" },
-    { name: "Azul", color: "#0947d3" },
-    { name: "Verde", color: "#5cc18d" },
-];
 
 export default function AdminSettings() {
     const queryClient = useQueryClient();
@@ -79,20 +72,6 @@ export default function AdminSettings() {
                 </div>
             </section>
 
-            <section className="adminPanel settingsStylesPanel">
-                <header className="adminPanel__header">
-                    <div><h2>Diseños de carnet</h2><p>El diseño se elige al confirmar o regenerar el carnet de cada participante.</p></div>
-                    <div className="adminSettings__headerIcon"><HiOutlineSparkles /></div>
-                </header>
-                <div className="settingsStyleGrid">
-                    {badgeStyles.map((style) => (
-                        <div className="settingsStyleCard" key={style.name} style={{ "--style-color": style.color } as React.CSSProperties}>
-                            <span />
-                            <b>{style.name}</b>
-                        </div>
-                    ))}
-                </div>
-            </section>
         </div>
     );
 }

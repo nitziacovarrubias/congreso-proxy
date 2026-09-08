@@ -9,7 +9,7 @@ export type ExcelColumn = {
     format?: "currency" | "date" | "datetime" | "integer";
 };
 
-type WorkbookInput = {
+export type WorkbookInput = {
     title: string;
     subtitle: string;
     worksheetName: string;
@@ -37,6 +37,53 @@ function columnLetter(index: number) {
         value = Math.floor((value - 1) / 26);
     }
     return result;
+}
+
+function addCompactSheet(workbook: ExcelJS.Workbook, input: WorkbookInput) {
+    const sheet = workbook.addWorksheet(input.worksheetName.slice(0, 31), { views: [{ state: "frozen", ySplit: 4, showGridLines: false }] });
+    input.columns.forEach((column, index) => { sheet.getColumn(index + 1).width = column.width; });
+    const lastColumn = columnLetter(input.columns.length);
+    sheet.mergeCells(`A1:${lastColumn}1`);
+    sheet.mergeCells(`A2:${lastColumn}2`);
+    Object.assign(sheet.getCell("A1"), { value: input.title });
+    sheet.getCell("A1").font = { name: "Aptos Display", size: 18, bold: true, color: { argb: colors.white } };
+    sheet.getCell("A1").fill = { type: "pattern", pattern: "solid", fgColor: { argb: colors.navy } };
+    sheet.getRow(1).height = 32;
+    sheet.getCell("A2").value = input.subtitle;
+    sheet.getCell("A2").font = { name: "Aptos", size: 10, color: { argb: colors.muted } };
+    sheet.getCell("A2").fill = { type: "pattern", pattern: "solid", fgColor: { argb: colors.paleBlue } };
+    const header = sheet.getRow(4);
+    header.values = input.columns.map((column) => column.header);
+    header.height = 28;
+    header.eachCell((cell) => {
+        cell.font = { name: "Aptos", size: 10, bold: true, color: { argb: colors.white } };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: colors.blue } };
+        cell.alignment = { vertical: "middle", wrapText: true };
+    });
+    input.rows.forEach((data, rowIndex) => {
+        const row = sheet.addRow(input.columns.map((column) => data[column.key] ?? ""));
+        row.height = 23;
+        row.eachCell({ includeEmpty: true }, (cell, columnIndex) => {
+            cell.font = { name: "Aptos", size: 10, color: { argb: colors.text } };
+            cell.alignment = { vertical: "middle", wrapText: true };
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: rowIndex % 2 === 0 ? colors.white : colors.paleRow } };
+            cell.border = { bottom: { style: "hair", color: { argb: colors.border } } };
+            const format = numberFormat(input.columns[columnIndex - 1]?.format);
+            if (format) cell.numFmt = format;
+        });
+    });
+    sheet.autoFilter = `A4:${lastColumn}4`;
+    sheet.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
+    return sheet;
+}
+
+export async function createMultiSheetWorkbook(inputs: WorkbookInput[]) {
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = "Congreso PROXY";
+    workbook.company = "Congreso PROXY";
+    workbook.created = new Date();
+    inputs.forEach((input) => addCompactSheet(workbook, input));
+    return Buffer.from(await workbook.xlsx.writeBuffer());
 }
 
 function numberFormat(format?: ExcelColumn["format"]) {

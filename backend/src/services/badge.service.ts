@@ -155,7 +155,7 @@ async function getBadgeRegistration(registrationId: string) {
         include: { badge: true },
     });
     if (!registration) throw new AppError(404, "REGISTRATION_NOT_FOUND", "No se encontró el participante.");
-    if (registration.status !== "CONFIRMED") {
+    if (registration.financialStatus !== "PAID") {
         throw new AppError(409, "REGISTRATION_NOT_CONFIRMED", "El carnet solo está disponible para participantes confirmados.");
     }
     if (!registration.badge || registration.badge.status !== "ACTIVE") {
@@ -218,7 +218,7 @@ function drawCutMarks(page: ReturnType<PDFDocument["addPage"]>, x: number, y: nu
 export async function renderBatchBadgePdf(filters: { packageId?: string; registrationIds?: string[] }) {
     const registrations = await prisma.registration.findMany({
         where: {
-            status: "CONFIRMED",
+            financialStatus: "PAID",
             deletedAt: null,
             badge: { status: "ACTIVE" },
             ...(filters.packageId ? { packageId: filters.packageId } : {}),
