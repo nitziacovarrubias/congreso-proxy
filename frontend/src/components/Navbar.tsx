@@ -104,7 +104,7 @@ const Navbar = () => {
             onClick={(e) => handleNavClick(e, "top")}
             aria-label="Ir al inicio"
           >
-            <img src="/logo_navbar.png" alt="Proxy Logo" className="logo" />
+            <img src="/logo.png" alt="Proxy Logo" className="logo" />
           </a>
         </div>
 
