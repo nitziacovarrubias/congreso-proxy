@@ -448,30 +448,10 @@
 }
 
 .scannerSession__info span {
-    color: #168152;
-    font-size: 1rem;
-    font-weight: 900;
-    line-height: 1.1;
-}
-
-.scannerSession__counter {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-}
-
-.scannerSession__counter strong {
-    color: #168152;
-    font-size: 1.45rem;
-    font-weight: 900;
-    line-height: 1;
-}
-
-.scannerSession__counter span {
     color: #758b9a;
-    font-size: .68rem;
-    font-weight: 700;
+    font-size: .64rem;
 }
+
 .scannerSession__live {
     margin-left: auto;
     display: inline-flex;
@@ -920,103 +900,4 @@
         transition: none;
     }
 }
-
-
-.attendanceSuccessOverlay {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    padding: 24px;
-
-    background: rgba(0, 0, 0, 0.35);
-    backdrop-filter: blur(3px);
-
-    animation: attendanceOverlayIn 0.18s ease-out;
-}
-
-.attendanceSuccessModal {
-    width: min(420px, 100%);
-
-    display: flex;
-    align-items: center;
-    gap: 18px;
-
-    padding: 24px 26px;
-
-    color: #fff;
-    background: #16a34a;
-
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 18px;
-
-    box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.28),
-        0 8px 24px rgba(22, 163, 74, 0.25);
-
-    animation: attendanceModalIn 0.22s ease-out;
-}
-
-.attendanceSuccessModal__icon {
-    flex: 0 0 auto;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 54px;
-    height: 54px;
-
-    font-size: 34px;
-
-    color: #16a34a;
-    background: #fff;
-    border-radius: 50%;
-}
-
-.attendanceSuccessModal__content {
-    min-width: 0;
-}
-
-.attendanceSuccessModal__content h3 {
-    margin: 0 0 4px;
-
-    font-size: 22px;
-    font-weight: 800;
-    line-height: 1.1;
-}
-
-.attendanceSuccessModal__content p {
-    margin: 0;
-
-    font-size: 14px;
-    line-height: 1.45;
-
-    color: rgba(255, 255, 255, 0.9);
-}
-
-@keyframes attendanceOverlayIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-
-@keyframes attendanceModalIn {
-    from {
-        opacity: 0;
-        transform: translateY(12px) scale(0.96);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
+.scannerSessionPicker{display:grid;gap:7px;margin-bottom:12px}.scannerSessionPicker span{color:#6e8798;font-size:.7rem;font-weight:750}.scannerSessionPicker select{width:100%;padding:11px 12px;border:1px solid #d5e3eb;border-radius:11px;background:#fff;color:#21465f;font:inherit;font-size:.78rem;font-weight:750;outline:none}.scannerSessionPicker select:focus{border-color:#58acd3;box-shadow:0 0 0 3px rgba(49,147,192,.12)}

@@ -1,107 +1,95 @@
 # Congreso PROXY
 
-Sistema web de producción para registro de participantes, administración de pagos, generación de carnets QR y control de asistencias del Congreso PROXY.
+Sistema de producción para registro de participantes, control de pagos, generación de carnets QR, actividades, asistencias y reportes financieros del Congreso PROXY.
 
 ## Requisitos
 
 - Node.js 20 o superior.
 - npm 10 o superior.
-- PostgreSQL 15 o superior, o Docker para el entorno local.
+- PostgreSQL 15 o superior, o Docker para desarrollo local.
 
 ## Instalación local
 
-1. Instala las dependencias desde la raíz:
+```bash
+npm run install:all
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+docker compose up -d postgres
+npm run db:generate
+npm run db:deploy
+npm run db:seed
+npm run accounts:provision
+```
 
-   ```bash
-   npm run install:all
-   ```
+Define antes las contraseñas del administrador, de asistencias y la contraseña compartida de los ocho operadores, todas con al menos 10 caracteres. Usa también un `JWT_SECRET` aleatorio de al menos 32 caracteres. En Windows PowerShell puedes ejecutar los mismos comandos con `npm.cmd` si la política de ejecución bloquea `npm.ps1`.
 
-2. Crea los archivos de entorno:
+Inicia cada aplicación en una terminal:
 
-   ```bash
-   cp backend/.env.example backend/.env
-   cp frontend/.env.example frontend/.env
-   ```
+```bash
+npm run dev:backend
+npm run dev:frontend
+```
 
-3. Define en `backend/.env` una contraseña administrativa, un NIP y un secreto JWT propios. No uses los valores de ejemplo.
+- Frontend: `http://localhost:5173`
+- API: `http://localhost:4000/api`
+- OpenAPI: `http://localhost:4000/api/docs`
 
-4. Inicia PostgreSQL:
+## Roles y permisos
 
-   ```bash
-   docker compose up -d postgres
-   ```
+| Rol | Acceso |
+| --- | --- |
+| Administrador general | Todas las secciones, carnets, actividades, finanzas y configuración. |
+| Operadores de venta de carnets | Ocho cuentas personales identificadas por número de control, con acceso a registros, edición, pagos, apartados, elección de color y contacto por WhatsApp. No pueden visualizar ni descargar carnets. |
+| Operador de asistencias | Consulta de registros, asistencias y escáner. No puede modificar participantes ni pagos. |
 
-   El contenedor queda disponible únicamente en `127.0.0.1:15432`.
+Todas las cuentas pueden consultar su nombre, usuario, correo cuando corresponda, teléfono y rol en Perfil. Las acciones financieras y destructivas solicitan nuevamente la contraseña de la cuenta activa.
 
-5. Prepara la base de datos:
+## Pagos y carnets
 
-   ```bash
-   npm run db:generate
-   npm run db:deploy
-   npm run db:seed
-   ```
+- Estados financieros: `NO PAGADO`, `APARTADO` y `PAGADO`.
+- Cada abono o pago queda como movimiento inmutable con fecha, hora y cuenta operadora.
+- Un movimiento erróneo se anula mediante un contramovimiento y una justificación; no se elimina.
+- Al completar el importe pendiente se genera automáticamente el carnet con el color elegido.
+- Los diseños fijos están en `backend/src/assets/badge-templates/`.
+- Solo el administrador general puede visualizar, descargar, regenerar o revocar carnets.
+- Al cambiar de paquete se conserva el precio histórico del registro y se recalculan saldo o crédito según los movimientos existentes.
 
-6. Inicia la API y el frontend en terminales separadas:
+## Talleres, visitas y asistencias
 
-   ```bash
-   npm run dev:backend
-   npm run dev:frontend
-   ```
+- Megabyte no incluye actividad.
+- Gigabyte permite un taller o una visita.
+- Terabyte y Petabyte permiten un taller y una visita.
+- Las capacidades son informativas y se pueden sobrepasar.
+- El administrador gestiona talleres y visitas; las asignaciones se editan desde el expediente del participante.
+- Las asistencias se separan en evento, taller y visita, requieren el nombre del responsable y admiten varias sesiones abiertas simultáneamente.
+- Cada pestaña del escáner debe seleccionar explícitamente la sesión donde guardará los accesos.
+- Un intento en una actividad no asignada se rechaza y muestra las actividades autorizadas para el participante.
 
-El frontend se abre en `http://localhost:5173`; la API, en `http://localhost:4000/api`; y la documentación OpenAPI, en `http://localhost:4000/api/docs`.
+## Variables de entorno
 
-## Variables de producción
+Consulta `backend/.env.example` y `frontend/.env.example`. En producción son esenciales:
 
-Backend (`backend/.env`):
+- `DATABASE_URL`
+- `FRONTEND_ORIGIN`
+- `COOKIE_DOMAIN`
+- `JWT_SECRET`
+- `TRUST_PROXY=true`
+- Variables `ADMIN_SEED_*`, `PAYMENT_OPERATORS_PASSWORD` y `ATTENDANCE_OPERATOR_*` para provisionar las cuentas.
+- `VITE_API_URL` en Vercel, con la URL HTTPS de Render terminada en `/api`.
 
-- `NODE_ENV=production`
-- `PORT`: puerto interno de la API.
-- `DATABASE_URL`: conexión PostgreSQL con TLS según el proveedor.
-- `FRONTEND_ORIGIN`: origen HTTPS exacto del frontend, sin ruta final.
-- `JWT_SECRET`: secreto aleatorio de al menos 32 caracteres.
-- `ADMIN_SEED_EMAIL`: correo del administrador inicial.
-- `ADMIN_SEED_PASSWORD`: contraseña inicial de al menos 10 caracteres.
-- `ADMIN_CONFIRMATION_PIN`: NIP administrativo de 4 a 12 caracteres.
-- `TRUST_PROXY=true`: cuando Express se ejecuta detrás de un proxy inverso confiable.
+`FRONTEND_ORIGIN` acepta varios orígenes separados por coma. Las variables `VITE_*` se incorporan durante el build del frontend y requieren un nuevo despliegue al cambiar.
 
-Frontend (`frontend/.env`):
+## Base de datos y cuentas
 
-- `VITE_API_URL`: URL pública HTTPS de la API terminada en `/api`.
+En una instalación nueva:
 
-Las variables `VITE_*` se integran durante el build; cualquier cambio requiere volver a construir el frontend.
+```bash
+npm run db:deploy
+npm run db:seed
+npm run accounts:provision
+```
 
-## Despliegue
-
-1. Configura PostgreSQL y las variables de entorno.
-2. Conserva las variables de entorno configuradas en el panel del proveedor.
-3. Ejecuta:
-
-   ```bash
-   npm run install:all
-   npm run db:generate
-   npm run db:deploy
-   npm run db:seed
-   npm run verify
-   ```
-
-4. Inicia la API con:
-
-   ```bash
-   npm --prefix backend start
-   ```
-
-5. Publica `frontend/dist` en un servidor estático con redirección de rutas desconocidas a `index.html`.
-
-El `seed` crea los paquetes y el administrador en la primera ejecución. En ejecuciones posteriores conserva los precios modificados desde el panel.
-
-## Operación administrativa
-
-- Acceso: `/admin/login`.
-- Registros: búsqueda, filtros PAGADO/NO PAGADO, contacto administrativo por WhatsApp, edición y descarga Excel.
-- Pago: cantidad, diseño de carnet y NIP; al confirmarlo se genera o reactiva el carnet.
-- Asistencias: sesiones agrupadas por fecha, escáner QR, folio manual y exportación Excel.
-- Configuración: precios vigentes por paquete.
-- Diseños incluidos: `backend/src/assets/badge-templates/`.
+En una base de datos existente, crea primero un respaldo, despliega las migraciones y ejecuta `accounts:provision`. El aprovisionamiento actualiza roles, nombres, teléfonos y contraseñas solo cuando se proporcionan variables válidas, y crea el catálogo inicial de actividades. No ejecutes el seed general sobre producción salvo que hayas verificado expresamente sus efectos.
 
 ## Verificación
 
@@ -110,4 +98,4 @@ npm run verify
 npm run test:integration
 ```
 
-`verify` ejecuta lint, validación de tipos, pruebas unitarias y builds de producción. La prueba de integración crea una PostgreSQL efímera, aplica todas las migraciones y elimina la instancia al terminar.
+`verify` ejecuta lint, validación de tipos, pruebas unitarias y builds de producción. La integración usa una PostgreSQL temporal, aplica todas las migraciones, provisiona las cuentas y elimina la instancia al terminar.

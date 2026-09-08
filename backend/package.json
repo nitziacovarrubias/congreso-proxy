@@ -18,6 +18,7 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "prisma:seed": "prisma db seed",
+    "accounts:provision": "node --import tsx prisma/provisionAccounts.ts",
     "prisma:validate": "prisma validate"
   },
   "dependencies": {

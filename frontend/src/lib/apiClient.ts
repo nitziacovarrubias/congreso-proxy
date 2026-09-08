@@ -1,9 +1,11 @@
 import type {
     AdminUser,
+    Activity,
     AttendanceScanResult,
     AttendanceSession,
     BadgeStyle,
     EventInfo,
+    FinancialSummary,
     PackageRegistrationSummary,
     Pagination,
     ProtectedAction,
@@ -16,6 +18,8 @@ import type {
 } from "./types";
 
 const API_BASE = (import.meta.env.VITE_API_URL || "http://localhost:4000/api").replace(/\/$/, "");
+const CSRF_STORAGE_KEY = "proxy_csrf_token";
+let csrfToken = typeof window === "undefined" ? null : window.sessionStorage.getItem(CSRF_STORAGE_KEY);
 
 type ApiEnvelope<T> = { success: true; data: T; message: string; requestId: string };
 type ApiErrorEnvelope = {
@@ -52,6 +56,17 @@ function cookie(name: string) {
         ?.slice(prefix.length);
 }
 
+function rememberCsrf(value: unknown) {
+    if (typeof value !== "string" || !value) return;
+    csrfToken = value;
+    window.sessionStorage.setItem(CSRF_STORAGE_KEY, value);
+}
+
+function forgetCsrf() {
+    csrfToken = null;
+    window.sessionStorage.removeItem(CSRF_STORAGE_KEY);
+}
+
 async function parseError(response: Response) {
     const body = (await response.json().catch(() => null)) as ApiErrorEnvelope | null;
     return new ApiError(body?.message || `La solicitud falló (${response.status}).`, response.status, body?.error?.code, body?.error?.details);
@@ -61,19 +76,22 @@ async function request<T>(path: string, options: RequestInit = {}) {
     const headers = new Headers(options.headers);
     if (options.body && !(options.body instanceof FormData)) headers.set("Content-Type", "application/json");
     if (options.method && !["GET", "HEAD"].includes(options.method.toUpperCase())) {
-        const csrf = cookie("proxy_csrf");
+        const csrf = csrfToken || cookie("proxy_csrf");
         if (csrf) headers.set("X-CSRF-Token", decodeURIComponent(csrf));
     }
     const response = await fetch(`${API_BASE}${path}`, { ...options, headers, credentials: "include" });
     if (!response.ok) throw await parseError(response);
     const body = (await response.json()) as ApiEnvelope<T>;
+    if (body.data && typeof body.data === "object" && "csrfToken" in body.data) {
+        rememberCsrf((body.data as { csrfToken?: unknown }).csrfToken);
+    }
     return body.data;
 }
 
 async function download(path: string, options: RequestInit, fileName: string) {
     const headers = new Headers(options.headers);
     if (options.method && !["GET", "HEAD"].includes(options.method.toUpperCase())) {
-        const csrf = cookie("proxy_csrf");
+        const csrf = csrfToken || cookie("proxy_csrf");
         if (csrf) headers.set("X-CSRF-Token", decodeURIComponent(csrf));
         if (options.body && !(options.body instanceof FormData)) headers.set("Content-Type", "application/json");
     }
@@ -116,17 +134,23 @@ export const api = {
             }),
     },
     auth: {
-        login: (email: string, password: string) =>
+        login: (identifier: string, password: string) =>
             request<{ user: AdminUser; csrfToken: string }>("/admin/auth/login", {
                 method: "POST",
-                body: JSON.stringify({ email, password }),
+                body: JSON.stringify({ identifier, password }),
             }),
-        me: () => request<{ user: AdminUser }>("/admin/auth/me"),
-        logout: () => request<null>("/admin/auth/logout", { method: "POST" }),
-        authorize: (pin: string, action: ProtectedAction, resourceId: string) =>
+        me: () => request<{ user: AdminUser; csrfToken?: string | null }>("/admin/auth/me"),
+        logout: async () => {
+            try {
+                return await request<null>("/admin/auth/logout", { method: "POST" });
+            } finally {
+                forgetCsrf();
+            }
+        },
+        authorize: (password: string, action: ProtectedAction, resourceId: string) =>
             request<{ token: string; expiresAt: string }>("/admin/auth/confirm-action", {
                 method: "POST",
-                body: JSON.stringify({ pin, action, resourceId }),
+                body: JSON.stringify({ password, action, resourceId }),
             }),
     },
     registrations: {
@@ -144,12 +168,16 @@ export const api = {
                 headers: { "X-Action-Authorization": authorization },
                 body: JSON.stringify(data),
             }),
-        markPaid: (id: string, amount: number, badgeStyle: BadgeStyle, authorization: string) =>
-            request(`/admin/registrations/${id}/mark-paid`, {
+        recordPayment: (id: string, data: { amount: number; targetStatus: "PARTIAL" | "PAID"; badgeStyle: BadgeStyle; workshopId?: string | null; visitId?: string | null }, authorization: string) =>
+            request(`/admin/registrations/${id}/payments`, {
                 method: "POST",
                 headers: { "X-Action-Authorization": authorization },
-                body: JSON.stringify({ amount, badgeStyle }),
+                body: JSON.stringify(data),
             }),
+        voidPayment: (registrationId: string, paymentId: string, reason: string, authorization: string) =>
+            request(`/admin/registrations/${registrationId}/payments/${paymentId}/void`, { method: "POST", headers: { "X-Action-Authorization": authorization }, body: JSON.stringify({ reason }) }),
+        cancelReservation: (id: string, reason: string, authorization: string) =>
+            request(`/admin/registrations/${id}/cancel-reservation`, { method: "POST", headers: { "X-Action-Authorization": authorization }, body: JSON.stringify({ reason }) }),
         cancel: (id: string, authorization: string) =>
             request(`/admin/registrations/${id}/cancel`, { method: "POST", headers: { "X-Action-Authorization": authorization } }),
         remove: (id: string, authorization: string) =>
@@ -183,7 +211,7 @@ export const api = {
     },
     attendance: {
         list: () => request<AttendanceSession[]>("/admin/attendance-sessions"),
-        create: (data: { name: string; description?: string }) =>
+        create: (data: { name: string; description?: string; type: "EVENT" | "WORKSHOP" | "VISIT"; activityId?: string | null; responsibleName: string }) =>
             request<AttendanceSession>("/admin/attendance-sessions", { method: "POST", body: JSON.stringify(data) }),
         close: (id: string) => request<AttendanceSession>(`/admin/attendance-sessions/${id}/close`, { method: "POST" }),
         scan: (id: string, data: { qrToken?: string; folio?: string; source: "QR_CAMERA" | "MANUAL" }) =>
@@ -191,6 +219,15 @@ export const api = {
         records: (id: string, q = "") =>
             request<{ items: Array<Record<string, unknown>>; pagination: Pagination }>(`/admin/attendance-sessions/${id}/records${queryString({ q, pageSize: 100 })}`),
         exportUrl: (id: string) => `${API_BASE}/admin/attendance-sessions/${id}/export`,
+    },
+    activities: {
+        list: (type?: "WORKSHOP" | "VISIT", active = false) => request<Activity[]>(`/admin/activities${queryString({ type, active: active ? "true" : undefined })}`),
+        create: (type: "WORKSHOP" | "VISIT", data: unknown) => request<Activity>(`/admin/activities/${type}`, { method: "POST", body: JSON.stringify(data) }),
+        update: (id: string, data: unknown) => request<Activity>(`/admin/activities/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+    },
+    financials: {
+        summary: () => request<FinancialSummary>("/admin/financials"),
+        exportUrl: `${API_BASE}/admin/financials/export`,
     },
 };
 

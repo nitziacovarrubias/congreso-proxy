@@ -1,24 +1,25 @@
 {
-    "name": "congreso-proxy",
-    "version": "2.0.0",
-    "private": true,
-    "description": "Registro, administración, carnets QR y control de asistencias del Congreso PROXY",
-    "scripts": {
-        "install:all": "npm --prefix backend ci && npm --prefix frontend ci",
-        "dev:backend": "npm --prefix backend run dev",
-        "dev:frontend": "npm --prefix frontend run dev",
-        "db:generate": "npm --prefix backend run prisma:generate",
-        "db:migrate": "npm --prefix backend run prisma:migrate",
-        "db:deploy": "npm --prefix backend run prisma:deploy",
-        "db:seed": "npm --prefix backend run prisma:seed",
-        "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
-        "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
-        "test": "npm --prefix backend test",
-        "test:integration": "npm --prefix backend run test:integration",
-        "build": "npm --prefix backend run build && npm --prefix frontend run build",
-        "verify": "npm run lint && npm run typecheck && npm test && npm run build"
-    },
-    "engines": {
-        "node": ">=20"
-    }
+  "name": "congreso-proxy",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Registro, administración, carnets QR y control de asistencias del Congreso PROXY",
+  "scripts": {
+    "install:all": "npm --prefix backend ci && npm --prefix frontend ci",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "db:generate": "npm --prefix backend run prisma:generate",
+    "db:migrate": "npm --prefix backend run prisma:migrate",
+    "db:deploy": "npm --prefix backend run prisma:deploy",
+    "db:seed": "npm --prefix backend run prisma:seed",
+    "accounts:provision": "npm --prefix backend run accounts:provision",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
+    "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
+    "test": "npm --prefix backend test",
+    "test:integration": "npm --prefix backend run test:integration",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "verify": "npm run lint && npm run typecheck && npm test && npm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }

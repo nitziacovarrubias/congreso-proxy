@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { prisma } from "../db/prisma.js";
-import { requireAdmin } from "../middleware/auth.js";
+import { requireAdmin, requirePermission } from "../middleware/auth.js";
 import { requireCsrf } from "../middleware/csrf.js";
 import { consumeProtectedAction } from "../services/actionAuthorization.service.js";
 import { writeAudit } from "../services/audit.service.js";
@@ -13,7 +13,7 @@ import { batchBadgeSchema, packageSettingsSchema, regenerateBadgeSchema } from "
 export const adminBadgesRouter = Router();
 adminBadgesRouter.use(requireAdmin);
 
-adminBadgesRouter.get("/:registrationId/preview", async (req, res) => {
+adminBadgesRouter.get("/:registrationId/preview", requirePermission("BADGES_MANAGE"), async (req, res) => {
     const registrationId = requiredParam(req.params.registrationId, "registrationId");
     const buffer = await renderBadgePng(registrationId);
     res.setHeader("Content-Type", "image/png");
@@ -21,7 +21,7 @@ adminBadgesRouter.get("/:registrationId/preview", async (req, res) => {
     return res.send(buffer);
 });
 
-adminBadgesRouter.get("/:registrationId/png", async (req, res) => {
+adminBadgesRouter.get("/:registrationId/png", requirePermission("BADGES_MANAGE"), async (req, res) => {
     const registrationId = requiredParam(req.params.registrationId, "registrationId");
     const registration = await prisma.registration.findUnique({ where: { id: registrationId }, select: { folio: true } });
     if (!registration) throw new AppError(404, "REGISTRATION_NOT_FOUND", "No se encontró el participante.");
@@ -31,7 +31,7 @@ adminBadgesRouter.get("/:registrationId/png", async (req, res) => {
     return res.send(buffer);
 });
 
-adminBadgesRouter.get("/:registrationId/pdf", async (req, res) => {
+adminBadgesRouter.get("/:registrationId/pdf", requirePermission("BADGES_MANAGE"), async (req, res) => {
     const registrationId = requiredParam(req.params.registrationId, "registrationId");
     const registration = await prisma.registration.findUnique({ where: { id: registrationId }, select: { folio: true } });
     if (!registration) throw new AppError(404, "REGISTRATION_NOT_FOUND", "No se encontró el participante.");
@@ -41,7 +41,7 @@ adminBadgesRouter.get("/:registrationId/pdf", async (req, res) => {
     return res.send(buffer);
 });
 
-adminBadgesRouter.post("/batch-pdf", requireCsrf, async (req, res) => {
+adminBadgesRouter.post("/batch-pdf", requirePermission("BADGES_MANAGE"), requireCsrf, async (req, res) => {
     const filters = batchBadgeSchema.parse(req.body);
     const buffer = await renderBatchBadgePdf(filters);
     res.setHeader("Content-Type", "application/pdf");
@@ -49,7 +49,7 @@ adminBadgesRouter.post("/batch-pdf", requireCsrf, async (req, res) => {
     return res.send(buffer);
 });
 
-adminBadgesRouter.post("/:registrationId/regenerate", requireCsrf, async (req, res) => {
+adminBadgesRouter.post("/:registrationId/regenerate", requirePermission("BADGES_MANAGE"), requireCsrf, async (req, res) => {
     const registrationId = requiredParam(req.params.registrationId, "registrationId");
     const data = regenerateBadgeSchema.parse(req.body);
     await consumeProtectedAction({
@@ -59,13 +59,14 @@ adminBadgesRouter.post("/:registrationId/regenerate", requireCsrf, async (req, r
         resourceId: registrationId,
     });
     const result = await prisma.$transaction(async (tx) => {
-        const registration = await tx.registration.findFirst({ where: { id: registrationId, status: "CONFIRMED", deletedAt: null } });
+        const registration = await tx.registration.findFirst({ where: { id: registrationId, financialStatus: "PAID", deletedAt: null } });
         if (!registration) throw new AppError(409, "REGISTRATION_NOT_CONFIRMED", "El participante no está confirmado.");
         const current = await tx.badge.findUnique({ where: { registrationId } });
         const style = data.badgeStyle ?? current?.style ?? "BLUE";
         const badge = current
             ? await tx.badge.update({ where: { id: current.id }, data: { qrToken: randomToken(), style, status: "ACTIVE", generatedAt: new Date() } })
             : await tx.badge.create({ data: { registrationId, qrToken: randomToken(), style } });
+        await tx.registration.update({ where: { id: registrationId }, data: { badgeStyle: style } });
         await writeAudit(tx, {
             adminId: req.admin!.id,
             action: "BADGE_REGENERATED",
@@ -79,7 +80,7 @@ adminBadgesRouter.post("/:registrationId/regenerate", requireCsrf, async (req, r
     return sendSuccess(res, result, "Carnet regenerado. El QR anterior dejó de ser válido.");
 });
 
-adminBadgesRouter.post("/:registrationId/revoke", requireCsrf, async (req, res) => {
+adminBadgesRouter.post("/:registrationId/revoke", requirePermission("BADGES_MANAGE"), requireCsrf, async (req, res) => {
     const registrationId = requiredParam(req.params.registrationId, "registrationId");
     await consumeProtectedAction({
         token: req.header("x-action-authorization"),
@@ -102,7 +103,7 @@ adminBadgesRouter.post("/:registrationId/revoke", requireCsrf, async (req, res) 
     return sendSuccess(res, result, "Carnet revocado.");
 });
 
-adminBadgesRouter.patch("/packages/:packageId", requireCsrf, async (req, res) => {
+adminBadgesRouter.patch("/packages/:packageId", requirePermission("SETTINGS_MANAGE"), requireCsrf, async (req, res) => {
     const packageId = requiredParam(req.params.packageId, "packageId");
     const input = packageSettingsSchema.parse(req.body);
     const pkg = await prisma.package.update({

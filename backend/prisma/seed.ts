@@ -5,14 +5,12 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 const seedPassword = process.env.ADMIN_SEED_PASSWORD;
-const seedPin = process.env.ADMIN_CONFIRMATION_PIN;
 const seedEmail = (process.env.ADMIN_SEED_EMAIL || "admin@proxy.com").trim().toLowerCase();
+const seedFullName = (process.env.ADMIN_SEED_FULL_NAME || "Administración Congreso PROXY").trim();
+const seedPhone = process.env.ADMIN_SEED_PHONE?.trim() || null;
 
 if (!seedPassword || seedPassword.length < 10) {
     throw new Error("Define ADMIN_SEED_PASSWORD con al menos 10 caracteres antes de ejecutar el seed.");
-}
-if (!seedPin || seedPin.length < 4 || seedPin.length > 12) {
-    throw new Error("Define ADMIN_CONFIRMATION_PIN con 4 a 12 caracteres antes de ejecutar el seed.");
 }
 
 const packages = [
@@ -20,7 +18,7 @@ const packages = [
         slug: "megabyte",
         name: "MEGABYTE",
         description: "Acceso esencial a la experiencia PROXY.",
-        price: "700.00",
+        price: "1000.00",
         color: "#1769aa",
         displayOrder: 1,
     },
@@ -28,7 +26,7 @@ const packages = [
         slug: "gigabyte",
         name: "GIGABYTE",
         description: "Más aprendizaje con talleres incluidos.",
-        price: "900.00",
+        price: "1150.00",
         color: "#168aad",
         displayOrder: 2,
     },
@@ -36,7 +34,7 @@ const packages = [
         slug: "terabyte",
         name: "TERABYTE",
         description: "La mejor relación valor/precio.",
-        price: "980.00",
+        price: "1300.00",
         color: "#2f6fd0",
         displayOrder: 3,
     },
@@ -44,10 +42,18 @@ const packages = [
         slug: "petabyte",
         name: "PETABYTE",
         description: "La experiencia completa PROXY.",
-        price: "1150.00",
+        price: "1500.00",
         color: "#2444a7",
         displayOrder: 4,
     },
+];
+
+const activities = [
+    ...["Storytelling", "Visión por computadora", "Sistemas distribuidos", "React básico + bonus de IA", "Ethical Hacking"].map((name, index) => ({ type: "WORKSHOP" as const, name, capacity: 35, displayOrder: index + 1 })),
+    ...[
+        ["Interlogic", 30], ["Coforge", 30], ["Aviada", 30], ["Intugo", 30],
+        ["Pinnacle Aerospace", 25], ["Compuproveedores", 35],
+    ].map(([name, capacity], index) => ({ type: "VISIT" as const, name: String(name), capacity: Number(capacity), displayOrder: index + 1 })),
 ];
 
 async function main() {
@@ -94,19 +100,24 @@ async function main() {
         });
     }
 
-    const [passwordHash, pinHash] = await Promise.all([
-        bcrypt.hash(seedPassword!, 12),
-        bcrypt.hash(seedPin!, 12),
-    ]);
+    const passwordHash = await bcrypt.hash(seedPassword!, 12);
 
     const admin = await prisma.adminUser.upsert({
         where: { email: seedEmail },
-        update: { passwordHash, pinHash, role: "SUPER_ADMIN", isActive: true },
-        create: { email: seedEmail, passwordHash, pinHash, role: "SUPER_ADMIN" },
-        select: { id: true, email: true, role: true },
+        update: { username: seedEmail, passwordHash, fullName: seedFullName, phone: seedPhone, role: "SUPER_ADMIN", isActive: true },
+        create: { username: seedEmail, email: seedEmail, passwordHash, fullName: seedFullName, phone: seedPhone, role: "SUPER_ADMIN" },
+        select: { id: true, username: true, email: true, role: true },
     });
 
-    console.log(JSON.stringify({ event: { id: event.id, edition: event.edition }, packages: packages.length, admin }));
+    for (const activity of activities) {
+        await prisma.activity.upsert({
+            where: { eventId_type_name: { eventId: event.id, type: activity.type, name: activity.name } },
+            update: {},
+            create: { ...activity, eventId: event.id },
+        });
+    }
+
+    console.log(JSON.stringify({ event: { id: event.id, edition: event.edition }, packages: packages.length, activities: activities.length, admin }));
 }
 
 main()

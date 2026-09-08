@@ -5,18 +5,29 @@ const optionalText = z.string().trim().max(500).optional().nullable();
 const availableSemesters = [1, 3, 5, 7, 9, 11] as const;
 export const badgeStyleSchema = z.enum(["PINK", "PURPLE", "BLUE", "GREEN"]);
 
-export const loginSchema = z.object({
-    email: z.string().trim().toLowerCase().email("Correo inválido"),
-    password: z.string().min(1, "La contraseña es obligatoria").max(200),
-});
+export const loginSchema = z
+    .object({
+        identifier: z.string().trim().min(3).max(120).optional(),
+        email: z.string().trim().min(3).max(120).optional(),
+        password: z.string().min(1, "La contraseña es obligatoria").max(200),
+    })
+    .superRefine((data, ctx) => {
+        if (!data.identifier && !data.email) {
+            ctx.addIssue({ code: "custom", path: ["identifier"], message: "Escribe tu usuario o correo" });
+        }
+    })
+    .transform((data) => ({ identifier: (data.identifier || data.email)!.trim(), password: data.password }));
 
 export const protectedActionSchema = z.object({
-    pin: z.string().min(4).max(12),
+    password: z.string().min(1).max(200),
     action: z.enum([
         "EDIT_REGISTRATION",
         "CANCEL_REGISTRATION",
         "DELETE_REGISTRATION",
         "PAYMENT_OVERRIDE",
+        "RECORD_PAYMENT",
+        "VOID_PAYMENT",
+        "CANCEL_RESERVATION",
         "REVOKE_BADGE",
         "REGENERATE_BADGE",
     ]),
@@ -90,9 +101,30 @@ export const adminRegistrationSchema = registrationFields.superRefine(validateAc
 
 export const registrationPatchSchema = registrationFields.partial();
 
-export const markPaidSchema = z.object({
+export const paymentSchema = z.object({
     amount: z.coerce.number().positive("La cantidad debe ser mayor a cero").max(999999.99),
+    targetStatus: z.enum(["PARTIAL", "PAID"]),
     badgeStyle: badgeStyleSchema.default("BLUE"),
+    workshopId: z.string().min(1).optional().nullable(),
+    visitId: z.string().min(1).optional().nullable(),
+});
+
+export const voidPaymentSchema = z.object({
+    reason: z.string().trim().min(5, "Escribe el motivo de la cancelación").max(500),
+});
+
+export const cancelReservationSchema = z.object({
+    reason: z.string().trim().min(5, "Escribe el motivo de la cancelación").max(500),
+});
+
+export const activitySchema = z.object({
+    name: z.string().trim().min(2).max(120),
+    location: z.string().trim().max(180).optional().nullable(),
+    capacity: z.coerce.number().int().positive().max(10000),
+    startsAt: z.string().datetime().optional().nullable(),
+    endsAt: z.string().datetime().optional().nullable(),
+    isActive: z.boolean().default(true),
+    displayOrder: z.coerce.number().int().min(0).max(10000).default(0),
 });
 
 export const regenerateBadgeSchema = z.object({
@@ -106,6 +138,9 @@ export const packageSettingsSchema = z.object({
 export const attendanceSessionSchema = z.object({
     name: z.string().trim().min(3, "Escribe un nombre para la asistencia").max(120),
     description: z.string().trim().max(500).optional().nullable(),
+    type: z.enum(["EVENT", "WORKSHOP", "VISIT"]),
+    activityId: z.string().min(1).optional().nullable(),
+    responsibleName: z.string().trim().min(2, "Escribe el nombre de la persona responsable").max(120),
 });
 
 export const attendanceScanSchema = z

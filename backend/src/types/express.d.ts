@@ -1,16 +1,21 @@
 import type { AdminRole } from "@prisma/client";
+import type { Permission } from "../auth/permissions.js";
 
 declare global {
-    namespace Express {
-        interface Request {
-            requestId: string;
-            admin?: {
-                id: string;
-                email: string;
-                role: AdminRole;
-            };
-        }
+  namespace Express {
+    interface Request {
+      requestId: string;
+      admin?: {
+        id: string;
+        username: string;
+        email: string | null;
+        fullName: string;
+        phone: string | null;
+        role: AdminRole;
+        permissions: Permission[];
+      };
     }
+  }
 }
 
-export { };
+export {};

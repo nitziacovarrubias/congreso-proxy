@@ -1,0 +1,16 @@
+import { useQuery } from "@tanstack/react-query";
+import { HiDownload, HiOutlineCash, HiOutlineChartBar, HiOutlineRefresh } from "react-icons/hi";
+import Table from "../../components/Admin/Table";
+import { api } from "../../lib/apiClient";
+import "./AdminFinancials.css";
+
+const money = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
+export default function AdminFinancials() {
+  const query = useQuery({ queryKey: ["financial-summary"], queryFn: api.financials.summary, refetchInterval: 30_000 });
+  const data = query.data;
+  return <div className="adminPage adminFinancials"><div className="financialCards"><article><HiOutlineCash /><span>Recibido</span><b>{money.format(data?.totals.received ?? 0)}</b></article><article><HiOutlineChartBar /><span>Neto</span><b>{money.format(data?.totals.net ?? 0)}</b></article><article><span>Abonos</span><b>{data?.totals.partialCount ?? 0}</b></article><article><span>Pagos completados</span><b>{data?.totals.paidCount ?? 0}</b></article></div>
+    <section className="adminPanel"><header className="adminPanel__header"><div><h2>Ingresos por día</h2><p>Importes calculados con la zona horaria de Hermosillo.</p></div><div className="adminInlineActions"><button className="adminButton adminButton--ghost" onClick={() => void query.refetch()}><HiOutlineRefresh /> Actualizar</button><a className="adminButton" href={api.financials.exportUrl}><HiDownload /> Excel</a></div></header><Table><table className="table"><thead><tr><th>Fecha</th><th>Abonos</th><th>Pagos</th><th>Ajustes</th><th>Recibido</th><th>Neto</th></tr></thead><tbody>{data?.daily.map((row) => <tr key={row.day}><td><b>{row.day}</b></td><td>{row.partialCount}</td><td>{row.paidCount}</td><td>{row.adjustmentCount}</td><td>{money.format(row.received)}</td><td><b>{money.format(row.net)}</b></td></tr>)}</tbody></table></Table></section>
+    <section className="adminPanel"><header className="adminPanel__header"><div><h2>Por operador</h2><p>Pagos, abonos y ajustes registrados por cada cuenta.</p></div></header><Table><table className="table"><thead><tr><th>Operador</th><th>Abonos</th><th>Pagos</th><th>Ajustes</th><th>Recibido</th><th>Neto</th></tr></thead><tbody>{data?.operators.map((row) => <tr key={row.operatorId}><td><b>{row.operator}</b></td><td>{row.partialCount}</td><td>{row.paidCount}</td><td>{row.adjustmentCount}</td><td>{money.format(row.received)}</td><td><b>{money.format(row.net)}</b></td></tr>)}</tbody></table></Table></section>
+    <section className="adminPanel"><header className="adminPanel__header"><div><h2>Movimientos</h2><p>Historial completo de ventas con fecha y hora de Hermosillo.</p></div></header><Table><table className="table"><thead><tr><th>Fecha y hora</th><th>Tipo</th><th>Monto</th><th>Folio</th><th>Participante</th><th>Operador</th></tr></thead><tbody>{data?.movements.map((row) => <tr key={row.id}><td>{new Intl.DateTimeFormat("es-MX", { dateStyle: "short", timeStyle: "short", timeZone: "America/Hermosillo" }).format(new Date(row.occurredAt))}</td><td>{row.movementType}</td><td className={row.amount < 0 ? "financialNegative" : ""}>{money.format(row.amount)}</td><td>{row.folio}</td><td>{row.participant}</td><td>{row.operator}</td></tr>)}</tbody></table></Table></section>
+  </div>;
+}
