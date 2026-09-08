@@ -858,7 +858,7 @@ export default function RegistrationPage() {
 
                     <div className="registrationBrand">
                         <img
-                            src="/logo.png"
+                            src="/logo_navbar.png"
                             alt="Congreso PROXY"
                         />
 
