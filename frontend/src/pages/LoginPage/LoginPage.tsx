@@ -67,7 +67,7 @@ export default function LoginPage() {
                 <section className="portalCard">
                     {/* Logo en esquina superior izquierda */}
                     <div className="portalBrand">
-                        <img className="portalLogo" src="/logo.png" alt="PROXY" />
+                        <img className="portalLogo" src="/logo_navbar.png" alt="PROXY" />
                         <div>
                             <div className="portalTitle">PROXY</div>
                             <div className="portalSub">2026</div>
