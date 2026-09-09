@@ -200,18 +200,22 @@ export default function AdminLayout() {
 
                     </div>
 
-                    {can("REGISTRATIONS_WRITE") && <div className="adminLayoutTopbar__actions">
-                        <button
-                            type="button"
-                            className="adminLayoutTopbar__newButton"
-                            onClick={() =>
-                                navigate("/admin/participants/new")
-                            }
-                        >
-                            <HiOutlineUserAdd />
-                            <span>Nuevo participante</span>
-                        </button>
-                    </div>}
+                    {can("REGISTRATIONS_WRITE") &&
+                        pathname === "/admin/participants" && (
+                            <div className="adminLayoutTopbar__actions">
+                                <button
+                                    type="button"
+                                    className="adminLayoutTopbar__newButton"
+                                    onClick={() =>
+                                        navigate("/admin/participants/new")
+                                    }
+                                    aria-label="Agregar participante"
+                                >
+                                    <HiOutlineUserAdd />
+                                    <span>Agregar</span>
+                                </button>
+                            </div>
+                        )}
                 </header>
 
                 <Outlet />

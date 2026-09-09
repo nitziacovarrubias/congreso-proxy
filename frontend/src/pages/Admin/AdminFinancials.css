@@ -1,1 +1,295 @@
-.financialCards{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}.financialCards article{min-height:118px;padding:20px;border:1px solid var(--admin-line);border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(22,58,87,.05);display:flex;flex-direction:column;gap:7px}.financialCards svg{width:24px;height:24px;color:#2385b8}.financialCards span{color:#71899a;font-size:.72rem;font-weight:800;text-transform:uppercase}.financialCards b{color:#153e5b;font-size:1.35rem}.adminFinancials .adminPanel{margin-bottom:18px}.financialNegative{color:#b2414c;font-weight:800}@media(max-width:900px){.financialCards{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.financialCards{grid-template-columns:1fr}}
+.adminFinancials {
+    width: 100%;
+
+    --financial-blue: #1769aa;
+    --financial-blue-dark: #10588f;
+    --financial-text: #203d50;
+    --financial-muted: #758b99;
+}
+
+/* =========================================================
+   ACCIONES
+   ========================================================= */
+
+.financialTopActions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+
+    margin-bottom: 14px;
+}
+
+.financialActionButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    min-height: 39px;
+    padding: 0 13px;
+
+    border: 0;
+    border-radius: 7px;
+
+    background: #edf3f7;
+    color: #456477;
+
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 750;
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition:
+        background-color 150ms ease,
+        color 150ms ease;
+}
+
+.financialActionButton svg {
+    font-size: 1rem;
+}
+
+.financialActionButton:hover:not(:disabled) {
+    background: #e2edf3;
+    color: #234f6b;
+}
+
+.financialActionButton--primary {
+    background: var(--financial-blue);
+    color: #fff;
+}
+
+.financialActionButton--primary:hover {
+    background: var(--financial-blue-dark);
+    color: #fff;
+}
+
+.financialActionButton:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+/* =========================================================
+   RESUMEN
+   ========================================================= */
+
+.financialSummary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px;
+
+    margin-bottom: 34px;
+    padding: 23px 26px;
+
+    background: #09223a;
+}
+
+.financialMetric {
+    display: grid;
+    gap: 5px;
+
+    min-width: 0;
+}
+
+.financialMetric span {
+    color: #7f9aae;
+
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.financialMetric strong {
+    overflow: hidden;
+
+    color: #f5fbff;
+
+    font-size: clamp(1.35rem, 2vw, 1.85rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.financialMetric:nth-child(1) strong,
+.financialMetric:nth-child(2) strong {
+    color: #50b7ea;
+}
+
+/* =========================================================
+   SECCIONES
+   ========================================================= */
+
+.financialSection {
+    margin-bottom: 38px;
+
+    padding: 0;
+
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.financialSection:last-child {
+    margin-bottom: 0;
+}
+
+.financialSection__header {
+    margin-bottom: 12px;
+}
+
+.financialSection__header h2 {
+    margin: 0;
+
+    color: var(--financial-text);
+
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+/* =========================================================
+   TABLAS
+   ========================================================= */
+
+.adminFinancials .financialTable {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    background: transparent;
+}
+
+.adminFinancials .financialTable th {
+    padding: 10px 12px;
+
+    border: 0;
+
+    background: #edf3f7;
+    color: #607b8c;
+
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.035em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.adminFinancials .financialTable td {
+    padding: 13px 12px;
+
+    border: 0 !important;
+
+    color: #3b5667;
+
+    font-size: 0.8rem;
+    vertical-align: middle;
+}
+
+.adminFinancials .financialTable tbody tr:nth-child(even) td {
+    background: #fafcfd;
+}
+
+.adminFinancials .financialTable tbody tr:hover td {
+    background: #f3f7fa;
+}
+
+.adminFinancials .financialTable td b {
+    color: #29495d;
+    font-weight: 750;
+}
+
+.financialTable__total {
+    color: #1769aa !important;
+    font-weight: 800;
+}
+
+.financialAmount {
+    color: #284f65 !important;
+    font-weight: 750;
+}
+
+.financialAmount--negative {
+    color: #b2414c !important;
+}
+
+/* =========================================================
+   TIPO DE MOVIMIENTO
+   ========================================================= */
+
+.financialMovementType {
+    color: #607c8d;
+
+    font-size: 0.73rem;
+    font-weight: 750;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 900px) {
+    .financialSummary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px 30px;
+    }
+}
+
+@media (max-width: 600px) {
+    .financialTopActions {
+        margin-bottom: 12px;
+    }
+
+    .financialActionButton {
+        min-height: 38px;
+    }
+
+    .financialSummary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 18px;
+
+        margin-bottom: 28px;
+        padding: 20px 18px;
+    }
+
+    .financialMetric strong {
+        font-size: 1.4rem;
+    }
+
+    .financialSection {
+        margin-bottom: 30px;
+    }
+
+    .financialSection__header h2 {
+        font-size: 0.95rem;
+    }
+}
+
+@media (max-width: 390px) {
+    .financialTopActions span {
+        display: none;
+    }
+
+    .financialActionButton {
+        width: 39px;
+        padding: 0;
+    }
+
+    .financialSummary {
+        gap: 20px 14px;
+        padding: 18px 15px;
+    }
+
+    .financialMetric span {
+        font-size: 0.65rem;
+    }
+
+    .financialMetric strong {
+        font-size: 1.2rem;
+    }
+}

@@ -1,166 +1,232 @@
-.adminSettings__headerIcon {
-    width: 42px;
-    height: 42px;
+.adminSettings {
+    width: 100%;
+    max-width: 980px;
+}
+
+/* Quita cualquier apariencia de panel/card heredada */
+
+.adminSettings .adminPanel {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+/* MENSAJE */
+
+.settingsNotice {
+    width: fit-content;
+    max-width: 100%;
+
+    margin: 0 0 20px auto;
+    padding: 8px 11px;
+
+    border: 0;
+    border-radius: 6px;
+
+    background: #e8f6ee;
+    color: #176d4b;
+
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.settingsNotice--error {
+    background: #fff0f1;
+    color: #a23d46;
+}
+
+/* PAQUETES */
+
+.settingsPackages {
     display: grid;
-    place-items: center;
-    border-radius: 13px;
-    background: #eaf4fa;
-    color: #277aa9;
-    font-size: 1.25rem;
+    gap: 10px;
 }
 
-.settingsPackageGrid {
+.settingsPackage {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: minmax(170px, 0.7fr) minmax(300px, 1fr);
+    align-items: center;
+    gap: 30px;
+
+    min-width: 0;
+    padding: 18px 20px;
+
+    background: #f5f8fa;
 }
 
-.settingsPackageCard {
-    position: relative;
-    overflow: hidden;
-    padding: 18px;
-    border: 1px solid color-mix(in srgb, var(--package-color) 20%, #d9e5ec);
-    border-radius: 18px;
-    background: linear-gradient(145deg, #fff, color-mix(in srgb, var(--package-color) 5%, #f7fbfd));
-    box-shadow: 0 12px 34px rgba(24, 72, 104, .07);
+.settingsPackage:nth-child(even) {
+    background: #f8fafb;
 }
 
-.settingsPackageCard::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 4px;
+/* INFO */
+
+.settingsPackage__info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-width: 0;
+}
+
+.settingsPackage__dot {
+    width: 7px;
+    height: 32px;
+    flex: 0 0 auto;
+
     background: var(--package-color);
 }
 
-.settingsPackageCard__header {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    margin-bottom: 16px;
-}
-
-.settingsPackageCard__mark {
-    width: 38px;
-    height: 38px;
-    display: grid;
-    place-items: center;
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--package-color) 12%, white);
-    color: var(--package-color);
-}
-
-.settingsPackageCard__header span {
-    color: #8194a2;
-    font-size: .58rem;
-    font-weight: 900;
-    letter-spacing: .14em;
-}
-
-.settingsPackageCard__header h3 {
-    margin: 2px 0 0;
-    color: #183d55;
-    font-size: .86rem;
-}
-
-.settingsField {
-    display: grid;
-    gap: 7px;
-}
-
-.settingsField > span {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: #536b7b;
-    font-size: .64rem;
-    font-weight: 800;
-}
-
-.settingsPriceInput {
-    height: 44px;
-    display: flex;
-    align-items: center;
-    overflow: hidden;
-    border: 1px solid #cfdee8;
-    border-radius: 11px;
-    background: #fff;
-}
-
-.settingsPriceInput:focus-within {
-    border-color: var(--package-color);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--package-color) 14%, transparent);
-}
-
-.settingsPriceInput b,
-.settingsPriceInput small {
-    display: grid;
-    place-items: center;
-    align-self: stretch;
-    padding: 0 12px;
-    background: #eef5f9;
-    color: #53758a;
-    font-size: .7rem;
-}
-
-.settingsPriceInput input {
+.settingsPackage__info > div {
     min-width: 0;
-    flex: 1;
-    height: 100%;
-    padding: 0 12px;
-    border: 0;
-    outline: 0;
-    color: #173d55;
-    background: transparent;
-    font: inherit;
+}
+
+.settingsPackage__info h3 {
+    margin: 0;
+
+    color: var(--package-color);
+    font-size: 1rem;
     font-weight: 850;
-}
-
-.settingsPackageCard__save {
-    width: 100%;
-    margin-top: 10px;
-}
-
-.settingsStylesPanel {
-    margin-top: 16px;
-}
-
-.settingsStyleGrid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-}
-
-.settingsStyleCard {
-    min-height: 92px;
-    display: grid;
-    align-content: center;
-    gap: 10px;
-    padding: 16px;
-    border: 1px solid color-mix(in srgb, var(--style-color) 32%, #d9e5ec);
-    border-radius: 16px;
-    background: linear-gradient(145deg, #050608, color-mix(in srgb, var(--style-color) 20%, #050608));
-    color: #fff;
-    box-shadow: 0 12px 32px color-mix(in srgb, var(--style-color) 14%, transparent);
-}
-
-.settingsStyleCard span {
-    width: 34px;
-    height: 5px;
-    border-radius: 999px;
-    background: var(--style-color);
-    box-shadow: 0 0 18px var(--style-color);
-}
-
-.settingsStyleCard b {
-    font-size: .82rem;
-    letter-spacing: .08em;
+    letter-spacing: 0.025em;
     text-transform: uppercase;
 }
 
-@media (max-width: 760px) {
-    .settingsPackageGrid,
-    .settingsStyleGrid {
+.settingsPackage__info > div > span {
+    display: block;
+    margin-top: 3px;
+
+    color: #8294a0;
+    font-size: 0.72rem;
+}
+
+/* CONTROLES */
+
+.settingsPackage__controls {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) 105px;
+    align-items: center;
+    gap: 10px;
+
+    min-width: 0;
+}
+
+.settingsPriceInput {
+    display: flex;
+    align-items: center;
+
+    height: 44px;
+    min-width: 0;
+
+    background: #fff;
+}
+
+.settingsPriceInput > span,
+.settingsPriceInput > small {
+    display: grid;
+    height: 100%;
+    place-items: center;
+    flex: 0 0 auto;
+
+    padding: 0 12px;
+
+    background: #edf3f6;
+    color: #617b8b;
+
+    font-size: 0.75rem;
+    font-weight: 750;
+}
+
+.settingsPriceInput input {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+
+    padding: 0 13px;
+
+    border: 0;
+    outline: 0;
+
+    background: transparent;
+    color: #183d55;
+
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 800;
+}
+
+.settingsPriceInput:focus-within {
+    box-shadow: inset 0 -2px 0 var(--package-color);
+}
+
+/* GUARDAR */
+
+.settingsSaveButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    height: 44px;
+    padding: 0 14px;
+
+    border: 0;
+    border-radius: 7px;
+
+    background: #1769aa;
+    color: #fff;
+
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 750;
+
+    cursor: pointer;
+
+    transition: background-color 150ms ease;
+}
+
+.settingsSaveButton svg {
+    font-size: 1rem;
+}
+
+.settingsSaveButton:hover:not(:disabled) {
+    background: #10588f;
+}
+
+.settingsSaveButton:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 720px) {
+    .settingsPackage {
         grid-template-columns: 1fr;
+        gap: 15px;
+
+        padding: 17px 16px;
+    }
+
+    .settingsPackage__controls {
+        grid-template-columns: 1fr auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .settingsPackages {
+        gap: 7px;
+    }
+
+    .settingsPackage {
+        padding: 16px 14px;
+    }
+
+    .settingsPackage__controls {
+        grid-template-columns: 1fr;
+    }
+
+    .settingsSaveButton {
+        width: 100%;
     }
 }

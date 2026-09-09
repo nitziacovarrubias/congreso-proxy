@@ -27,20 +27,11 @@ type Feedback = {
 const FOLIO_SUFFIX_LENGTH = 10;
 
 const messages: Record<string, string> = {
-    QR_NOT_FOUND:
-        "El QR o folio no pertenece a un carnet válido.",
-
-    BADGE_REVOKED:
-        "El carnet fue revocado.",
-
-    REGISTRATION_NOT_CONFIRMED:
-        "El participante no cuenta con un pago confirmado.",
-
-    ATTENDANCE_CLOSED:
-        "La asistencia ya fue finalizada.",
-
-    ATTENDANCE_SESSION_NOT_FOUND:
-        "La sesión no existe.",
+    QR_NOT_FOUND: "QR no válido.",
+    BADGE_REVOKED: "Carnet revocado.",
+    REGISTRATION_NOT_CONFIRMED: "Pago no confirmado.",
+    ATTENDANCE_CLOSED: "Asistencia finalizada.",
+    ATTENDANCE_SESSION_NOT_FOUND: "Asistencia no disponible.",
 };
 
 export default function AdminScanner() {
@@ -57,9 +48,28 @@ export default function AdminScanner() {
         queryFn: api.public.event,
     });
 
-    const openSessions = useMemo(() => sessions.data?.filter((item) => item.status === "OPEN") ?? [], [sessions.data]);
-    const [selectedSessionId, setSelectedSessionId] = useState(() => window.sessionStorage.getItem("proxy_scanner_session") ?? "");
-    const openSession = useMemo(() => openSessions.find((item) => item.id === selectedSessionId) ?? null, [openSessions, selectedSessionId]);
+    const openSessions = useMemo(
+        () =>
+            sessions.data?.filter(
+                (item) => item.status === "OPEN",
+            ) ?? [],
+        [sessions.data],
+    );
+
+    const [selectedSessionId, setSelectedSessionId] = useState(
+        () =>
+            window.sessionStorage.getItem(
+                "proxy_scanner_session",
+            ) ?? "",
+    );
+
+    const openSession = useMemo(
+        () =>
+            openSessions.find(
+                (item) => item.id === selectedSessionId,
+            ) ?? null,
+        [openSessions, selectedSessionId],
+    );
 
     const readerRef = useRef<Html5Qrcode | null>(null);
     const processingRef = useRef(false);
@@ -69,43 +79,78 @@ export default function AdminScanner() {
         at: 0,
     });
 
-    const [cameraRunning, setCameraRunning] =
-        useState(false);
-
-    const [starting, setStarting] =
-        useState(false);
+    const [cameraRunning, setCameraRunning] = useState(false);
+    const [starting, setStarting] = useState(false);
 
     const [manualCells, setManualCells] = useState<string[]>(
-        () => Array.from({ length: FOLIO_SUFFIX_LENGTH }, () => "")
+        () =>
+            Array.from(
+                { length: FOLIO_SUFFIX_LENGTH },
+                () => "",
+            ),
     );
 
-    const manualInputRefs = useRef<Array<HTMLInputElement | null>>([]);
+    const manualInputRefs = useRef<
+        Array<HTMLInputElement | null>
+    >([]);
 
     const [feedback, setFeedback] =
         useState<Feedback | null>(null);
 
-    const [sound, setSound] =
-        useState(true);
-
-    const selectSession = (id: string) => {
-        void stopCamera();
-        setSelectedSessionId(id);
-        setFeedback(null);
-        if (id) window.sessionStorage.setItem("proxy_scanner_session", id);
-        else window.sessionStorage.removeItem("proxy_scanner_session");
-    };
+    const [sound, setSound] = useState(true);
 
     const folioPrefix = useMemo(() => {
-        const edition = event.data?.edition.replace(/\D/g, "").slice(-2);
+        const edition = event.data?.edition
+            .replace(/\D/g, "")
+            .slice(-2);
+
         return `PX${edition || "26"}`;
     }, [event.data?.edition]);
 
     const manualCode = `${folioPrefix}-${manualCells.join("")}`;
 
-    const manualComplete = manualCells.every((cell) => cell !== "");
+    const manualComplete = manualCells.every(
+        (cell) => cell !== "",
+    );
+
+    const stopCamera = async () => {
+        const reader = readerRef.current;
+
+        readerRef.current = null;
+
+        if (reader?.isScanning) {
+            await reader.stop().catch(() => undefined);
+        }
+
+        reader?.clear();
+        setCameraRunning(false);
+    };
+
+    const selectSession = (id: string) => {
+        void stopCamera();
+
+        setSelectedSessionId(id);
+        setFeedback(null);
+
+        if (id) {
+            window.sessionStorage.setItem(
+                "proxy_scanner_session",
+                id,
+            );
+        } else {
+            window.sessionStorage.removeItem(
+                "proxy_scanner_session",
+            );
+        }
+    };
 
     const resetManualCode = () => {
-        setManualCells(Array.from({ length: FOLIO_SUFFIX_LENGTH }, () => ""));
+        setManualCells(
+            Array.from(
+                { length: FOLIO_SUFFIX_LENGTH },
+                () => "",
+            ),
+        );
 
         window.setTimeout(() => {
             manualInputRefs.current[0]?.focus();
@@ -114,16 +159,14 @@ export default function AdminScanner() {
 
     const handleManualCellChange = (
         index: number,
-        value: string
+        value: string,
     ) => {
         const nextValue = value
             .toUpperCase()
             .replace(/[^A-F0-9]/g, "")
             .slice(-1);
 
-        if (!nextValue) {
-            return;
-        }
+        if (!nextValue) return;
 
         setManualCells((current) => {
             const next = [...current];
@@ -143,15 +186,11 @@ export default function AdminScanner() {
 
     const handleManualKeyDown = (
         index: number,
-        event: React.KeyboardEvent<HTMLInputElement>
+        event: React.KeyboardEvent<HTMLInputElement>,
     ) => {
         if (event.key === "Backspace") {
             event.preventDefault();
 
-            /*
-            * Si la celda tiene contenido:
-            * lo borra y brinca a la anterior.
-            */
             if (manualCells[index]) {
                 setManualCells((current) => {
                     const next = [...current];
@@ -171,10 +210,6 @@ export default function AdminScanner() {
                 return;
             }
 
-            /*
-            * Si ya estaba vacía:
-            * brinca atrás y borra la anterior.
-            */
             if (index > 0) {
                 setManualCells((current) => {
                     const next = [...current];
@@ -211,7 +246,7 @@ export default function AdminScanner() {
     };
 
     const handleManualPaste = (
-        event: React.ClipboardEvent<HTMLInputElement>
+        event: React.ClipboardEvent<HTMLInputElement>,
     ) => {
         event.preventDefault();
 
@@ -220,13 +255,12 @@ export default function AdminScanner() {
             .toUpperCase()
             .replace(/[^A-Z0-9]/g, "");
 
-        if (!pasted) {
-            return;
-        }
+        if (!pasted) return;
 
         const suffix = pasted.startsWith(folioPrefix)
             ? pasted.slice(folioPrefix.length)
             : pasted;
+
         const values = suffix
             .replace(/[^A-F0-9]/g, "")
             .slice(0, FOLIO_SUFFIX_LENGTH)
@@ -235,12 +269,17 @@ export default function AdminScanner() {
         setManualCells((current) => {
             const next = [...current];
 
-            values.forEach((value, index) => { next[index] = value; });
+            values.forEach((value, index) => {
+                next[index] = value;
+            });
 
             return next;
         });
 
-        const nextEmptyIndex = Math.min(values.length, FOLIO_SUFFIX_LENGTH - 1);
+        const nextEmptyIndex = Math.min(
+            values.length,
+            FOLIO_SUFFIX_LENGTH - 1,
+        );
 
         window.setTimeout(() => {
             manualInputRefs.current[nextEmptyIndex]?.focus();
@@ -256,17 +295,16 @@ export default function AdminScanner() {
             const oscillator = context.createOscillator();
             const gain = context.createGain();
 
-            oscillator.frequency.value =
-                success ? 720 : 210;
+            oscillator.frequency.value = success ? 720 : 210;
 
             gain.gain.setValueAtTime(
                 0.08,
-                context.currentTime
+                context.currentTime,
             );
 
             gain.gain.exponentialRampToValueAtTime(
                 0.001,
-                context.currentTime + 0.16
+                context.currentTime + 0.16,
             );
 
             oscillator
@@ -274,23 +312,17 @@ export default function AdminScanner() {
                 .connect(context.destination);
 
             oscillator.start();
-
-            oscillator.stop(
-                context.currentTime + 0.17
-            );
+            oscillator.stop(context.currentTime + 0.17);
         } catch {
-            /* El sonido es opcional */
+            // Sonido opcional
         }
     };
 
     const processCode = async (
         value: string,
-        source: "QR_CAMERA" | "MANUAL"
+        source: "QR_CAMERA" | "MANUAL",
     ) => {
-        if (
-            !openSession ||
-            processingRef.current
-        ) {
+        if (!openSession || processingRef.current) {
             return;
         }
 
@@ -313,75 +345,60 @@ export default function AdminScanner() {
         try {
             const payload =
                 source === "QR_CAMERA" ||
-                !value
-                    .toUpperCase()
-                    .startsWith("PX")
+                !value.toUpperCase().startsWith("PX")
                     ? {
-                        qrToken: value,
-                        source,
-                    }
+                          qrToken: value,
+                          source,
+                      }
                     : {
-                        folio: value,
-                        source,
-                    };
+                          folio: value,
+                          source,
+                      };
 
-            const result =
-                await api.attendance.scan(
-                    openSession.id,
-                    payload
-                );
+            const result = await api.attendance.scan(
+                openSession.id,
+                payload,
+            );
 
             const already =
-                result.status ===
-                "ALREADY_REGISTERED";
+                result.status === "ALREADY_REGISTERED";
+
+            const time = new Date(
+                result.scannedAt,
+            ).toLocaleTimeString("es-MX", {
+                timeZone: "America/Hermosillo",
+                hour: "2-digit",
+                minute: "2-digit",
+            });
 
             setFeedback({
-                kind: already
-                    ? "warning"
-                    : "success",
+                kind: already ? "warning" : "success",
 
                 title: already
-                    ? "Ya estaba registrado"
+                    ? "Ya registrada"
                     : "Asistencia registrada",
 
-                message:
-                    `${result.participant.fullName} · ` +
-                    `${result.participant.package} · ` +
-                    `${new Date(
-                        result.scannedAt
-                    ).toLocaleTimeString(
-                        "es-MX",
-                        {
-                            timeZone:
-                                "America/Hermosillo",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                        }
-                    )}`,
+                message: `${result.participant.fullName} · ${result.participant.package} · ${time}`,
 
                 result,
             });
 
             beep(!already);
-
             resetManualCode();
 
-            await queryClient.invalidateQueries({ queryKey: ["attendance-sessions"] });
+            await queryClient.invalidateQueries({
+                queryKey: ["attendance-sessions"],
+            });
         } catch (reason) {
             const apiError =
-                reason instanceof ApiError
-                    ? reason
-                    : null;
+                reason instanceof ApiError ? reason : null;
 
             setFeedback({
                 kind: "error",
-                title: "No se registró",
-
+                title: "No registrada",
                 message:
                     (apiError?.code &&
-                        messages[
-                            apiError.code
-                        ]) ||
+                        messages[apiError.code]) ||
                     apiError?.message ||
                     "Error de conexión.",
             });
@@ -394,28 +411,8 @@ export default function AdminScanner() {
         }
     };
 
-    const stopCamera = async () => {
-        const reader =
-            readerRef.current;
-
-        readerRef.current = null;
-
-        if (reader?.isScanning) {
-            await reader
-                .stop()
-                .catch(() => undefined);
-        }
-
-        reader?.clear();
-
-        setCameraRunning(false);
-    };
-
     const startCamera = async () => {
-        if (
-            !openSession ||
-            cameraRunning
-        ) {
+        if (!openSession || cameraRunning) {
             return;
         }
 
@@ -423,40 +420,30 @@ export default function AdminScanner() {
         setFeedback(null);
 
         try {
-            const cameras =
-                await Html5Qrcode.getCameras();
+            const cameras = await Html5Qrcode.getCameras();
 
             if (!cameras.length) {
-                throw new Error(
-                    "No se encontró una cámara."
-                );
+                throw new Error("Cámara no disponible.");
             }
 
             const preferred =
-                cameras.find(
-                    (camera) =>
-                        /back|rear|environment|trasera/i.test(
-                            camera.label
-                        )
-                ) ??
-                cameras[
-                    cameras.length - 1
-                ]!;
+                cameras.find((camera) =>
+                    /back|rear|environment|trasera/i.test(
+                        camera.label,
+                    ),
+                ) ?? cameras[cameras.length - 1]!;
 
-            const reader =
-                new Html5Qrcode(
-                    "qr-reader",
-                    {
-                        verbose: false,
-                    }
-                );
+            const reader = new Html5Qrcode(
+                "qr-reader",
+                {
+                    verbose: false,
+                },
+            );
 
-            readerRef.current =
-                reader;
+            readerRef.current = reader;
 
             await reader.start(
                 preferred.id,
-
                 {
                     fps: 10,
 
@@ -471,10 +458,10 @@ export default function AdminScanner() {
                 (decodedText) =>
                     void processCode(
                         decodedText,
-                        "QR_CAMERA"
+                        "QR_CAMERA",
                     ),
 
-                () => undefined
+                () => undefined,
             );
 
             setCameraRunning(true);
@@ -482,13 +469,12 @@ export default function AdminScanner() {
             setFeedback({
                 kind: "error",
 
-                title:
-                    "Cámara no disponible",
+                title: "Cámara no disponible",
 
                 message:
                     reason instanceof Error
                         ? reason.message
-                        : "Revisa el permiso de cámara. En producción se requiere HTTPS.",
+                        : "Revisa el permiso de cámara.",
             });
 
             await stopCamera();
@@ -501,7 +487,7 @@ export default function AdminScanner() {
         () => () => {
             void stopCamera();
         },
-        []
+        [],
     );
 
     useEffect(() => {
@@ -512,28 +498,31 @@ export default function AdminScanner() {
 
     return (
         <div className="adminPage scannerPage">
-
             <div className="scannerConsole">
-
-                {/* LEFT */}
                 <section className="scannerVisual">
+                    <div className="scannerVisual__glow" />
 
-                    <div className="scannerVisual__top">
-                        <span className="scannerVisual__eyebrow">
-                            CONTROL DE ACCESO
-                        </span>
+                    <header className="scannerVisual__top">
+                        <div className="scannerVisual__brand">
+                            <span className="scannerVisual__statusDot" />
+
+                            <span>
+                                {cameraRunning
+                                    ? "SCANNER ACTIVO"
+                                    : "PROXY SCANNER"}
+                            </span>
+                        </div>
 
                         <label
                             className="scannerSoundToggle"
-                            title="Activar o desactivar sonido"
+                            title="Sonido"
                         >
                             <input
                                 type="checkbox"
                                 checked={sound}
                                 onChange={(event) =>
                                     setSound(
-                                        event.target
-                                            .checked
+                                        event.target.checked,
                                     )
                                 }
                             />
@@ -542,10 +531,9 @@ export default function AdminScanner() {
                                 <HiOutlineVolumeUp />
                             </span>
                         </label>
-                    </div>
+                    </header>
 
                     <div className="scannerViewport">
-
                         <div
                             id="qr-reader"
                             className="scannerReader"
@@ -553,29 +541,27 @@ export default function AdminScanner() {
 
                         {!cameraRunning && (
                             <div className="scannerViewport__idle">
-
-                                <div className="scannerIdleIcon">
+                                <div className="scannerIdleSymbol">
                                     <HiOutlineCamera />
                                 </div>
 
+                                <span className="scannerIdleLabel">
+                                    CÁMARA
+                                </span>
+
                                 <h3>
                                     {starting
-                                        ? "Preparando cámara…"
-                                        : "Escanear carnet"}
+                                        ? "Activando..."
+                                        : openSession
+                                          ? "Lista para escanear"
+                                          : "Selecciona una asistencia"}
                                 </h3>
-
-                                <p>
-                                    Coloca el código QR
-                                    dentro del marco.
-                                </p>
 
                                 {openSession && (
                                     <button
                                         type="button"
                                         className="scannerCameraButton"
-                                        disabled={
-                                            starting
-                                        }
+                                        disabled={starting}
                                         onClick={() =>
                                             void startCamera()
                                         }
@@ -583,7 +569,7 @@ export default function AdminScanner() {
                                         <HiOutlineCamera />
 
                                         {starting
-                                            ? "Activando…"
+                                            ? "Activando..."
                                             : "Activar cámara"}
                                     </button>
                                 )}
@@ -601,6 +587,11 @@ export default function AdminScanner() {
                                     <span className="scannerLine" />
                                 </div>
 
+                                <div className="scannerLiveLabel">
+                                    <span />
+                                    EN VIVO
+                                </div>
+
                                 <button
                                     type="button"
                                     className="scannerStopButton"
@@ -615,108 +606,112 @@ export default function AdminScanner() {
                         )}
                     </div>
 
-                    <div className="scannerProtocol">
+                    <div className="scannerVisual__footer">
+                        <span className="scannerVisual__line" />
 
-                        <div className="scannerProtocol__line" />
+                        <span>
+                            QR · CARNET · PROXY 2026
+                        </span>
 
-                        <h3>
-                            Escaneo QR
-                        </h3>
-
-                        <p>
-                            Mantén el QR dentro del
-                            marco hasta que sea
-                            reconocido.
-                        </p>
+                        <span className="scannerVisual__line" />
                     </div>
-
                 </section>
 
-                {/* RIGHT */}
                 <section className="scannerControl">
-
                     <header className="scannerControl__header">
-                        <div>
-                            <span className="scannerControl__eyebrow">
-                                CONGRESO PROXY
-                            </span>
+                        <span>CONTROL DE ACCESO</span>
 
-                            <h2>
-                                Registrar asistencia
-                            </h2>
+                        <h2>Registrar asistencia</h2>
 
-                            <p>
-                                Escanea el carnet o
-                                ingresa manualmente
-                                el folio del
-                                participante.
-                            </p>
-                        </div>
+                        <p>
+                            Escanea un carnet o ingresa el folio.
+                        </p>
                     </header>
 
-                    {/* Session */}
                     <div className="scannerBlock">
+                        <label className="scannerField">
+                            <span>Asistencia</span>
 
-                        <div className="scannerBlock__label">Asistencia de destino</div>
+                            <select
+                                value={selectedSessionId}
+                                onChange={(event) =>
+                                    selectSession(
+                                        event.target.value,
+                                    )
+                                }
+                            >
+                                <option value="">
+                                    Seleccionar asistencia
+                                </option>
 
-                        <label className="scannerSessionPicker">
-                            <span>Selecciona antes de escanear</span>
-                            <select value={selectedSessionId} onChange={(event) => selectSession(event.target.value)}>
-                                <option value="">Seleccionar asistencia abierta</option>
-                                {openSessions.map((session) => <option key={session.id} value={session.id}>{session.name} · {session.activity?.name || "Evento general"} · {session.responsibleName}</option>)}
+                                {openSessions.map(
+                                    (session) => (
+                                        <option
+                                            key={session.id}
+                                            value={session.id}
+                                        >
+                                            {session.name} ·{" "}
+                                            {session.activity
+                                                ?.name ||
+                                                "Evento general"}{" "}
+                                            ·{" "}
+                                            {session.responsibleName}
+                                        </option>
+                                    ),
+                                )}
                             </select>
                         </label>
 
                         {openSession ? (
                             <div className="scannerSession">
-
                                 <div className="scannerSession__icon">
                                     <HiOutlineClock />
                                 </div>
 
                                 <div className="scannerSession__info">
                                     <strong>
-                                        {
-                                            openSession.name
-                                        }
+                                        {openSession.name}
                                     </strong>
 
                                     <span>
-                                        {openSession
-                                            ._count
-                                            ?.records ??
-                                            0}{" "}
-                                        registros
+                                        {openSession.activity
+                                            ?.name ||
+                                            "Evento general"}
                                     </span>
+                                </div>
+
+                                <div className="scannerSession__count">
+                                    <strong>
+                                        {openSession._count
+                                            ?.records ?? 0}
+                                    </strong>
+
+                                    <span>registros</span>
                                 </div>
 
                                 <span className="scannerSession__live">
-                                    <span />
-                                    EN VIVO
+                                    <i />
+                                    ACTIVA
                                 </span>
                             </div>
                         ) : (
-                            <div className="scannerNoSession">
-
-                                <HiOutlineClock />
-
-                                <div>
-                                    <strong>
-                                        Sin asistencia seleccionada
-                                    </strong>
-
-                                    <span>
-                                        Selecciona una asistencia abierta para comenzar.
-                                    </span>
-                                </div>
+                            <div className="scannerSessionEmpty">
+                                Selecciona una asistencia para comenzar.
                             </div>
                         )}
                     </div>
 
-                    {/* Manual */}
-                    <div className="scannerBlock">
-                        <div className="scannerBlock__label">
-                            Folio manual
+                    <div className="scannerDivider">
+                        <span>O</span>
+                    </div>
+
+                    <div className="scannerBlock scannerBlock--manual">
+                        <div className="scannerBlock__heading">
+                            <span>Folio manual</span>
+
+                            <small>
+                                {folioPrefix}
+                            </small>
                         </div>
 
                         <form
@@ -727,49 +722,73 @@ export default function AdminScanner() {
                                 if (manualComplete) {
                                     void processCode(
                                         manualCode,
-                                        "MANUAL"
+                                        "MANUAL",
                                     );
                                 }
                             }}
                         >
                             <div className="scannerCodeEntry">
-                                <div className="scannerCodePrefix" aria-label={`Prefijo ${folioPrefix}`}>{folioPrefix}</div>
+                                <div className="scannerCodePrefix">
+                                    {folioPrefix}
+                                </div>
 
-                                <span
-                                    className="scannerCodeSeparator"
-                                    aria-hidden="true"
-                                >
+                                <span className="scannerCodeSeparator">
                                     −
                                 </span>
 
-                                <div className="scannerCodeGroup scannerCodeGroup--folio">
-                                    {manualCells.map((value, index) => (
-                                        <input
-                                            key={index}
-                                            ref={(element) => { manualInputRefs.current[index] = element; }}
-                                            type="text"
-                                            maxLength={1}
-                                            className="scannerCodeCell"
-                                            value={value}
-                                            placeholder="·"
-                                            aria-label={`Carácter del folio ${index + 1}`}
-                                            autoComplete="off"
-                                            spellCheck={false}
-                                            onChange={(event) => handleManualCellChange(index, event.target.value)}
-                                            onKeyDown={(event) => handleManualKeyDown(index, event)}
-                                            onPaste={handleManualPaste}
-                                            onFocus={(event) => event.currentTarget.select()}
-                                        />
-                                    ))}
+                                <div className="scannerCodeGroup">
+                                    {manualCells.map(
+                                        (value, index) => (
+                                            <input
+                                                key={index}
+                                                ref={(
+                                                    element,
+                                                ) => {
+                                                    manualInputRefs.current[
+                                                        index
+                                                    ] =
+                                                        element;
+                                                }}
+                                                type="text"
+                                                maxLength={1}
+                                                className="scannerCodeCell"
+                                                value={value}
+                                                placeholder="·"
+                                                aria-label={`Carácter ${
+                                                    index + 1
+                                                }`}
+                                                autoComplete="off"
+                                                spellCheck={false}
+                                                onChange={(
+                                                    event,
+                                                ) =>
+                                                    handleManualCellChange(
+                                                        index,
+                                                        event
+                                                            .target
+                                                            .value,
+                                                    )
+                                                }
+                                                onKeyDown={(
+                                                    event,
+                                                ) =>
+                                                    handleManualKeyDown(
+                                                        index,
+                                                        event,
+                                                    )
+                                                }
+                                                onPaste={
+                                                    handleManualPaste
+                                                }
+                                                onFocus={(
+                                                    event,
+                                                ) =>
+                                                    event.currentTarget.select()
+                                                }
+                                            />
+                                        ),
+                                    )}
                                 </div>
-                            </div>
-
-                            <div className="scannerCodePreview">
-                                <span>Folio</span>
-
-                                <strong>
-                                    {folioPrefix}-{manualCells.map((value) => value || "•").join("")}
-                                </strong>
                             </div>
 
                             <button
@@ -782,70 +801,70 @@ export default function AdminScanner() {
                                 }
                             >
                                 <HiCheckCircle />
-                                Registrar asistencia
+                                Registrar
                             </button>
                         </form>
                     </div>
 
-                    {/* Feedback */}
-                    {feedback ? (
-                        <section
-                            className={`scanResult scanResult--${feedback.kind}`}
-                            aria-live="assertive"
-                        >
-
-                            <div className="scanResult__icon">
-                                {feedback.kind ===
-                                "success" ? (
-                                    <HiCheckCircle />
-                                ) : feedback.kind ===
-                                "warning" ? (
-                                    <HiExclamation />
-                                ) : (
-                                    <HiXCircle />
-                                )}
-                            </div>
-
-                            <div className="scanResult__content">
-
-                                <h3>
-                                    {feedback.title}
-                                </h3>
-
-                                <p>
-                                    {
-                                        feedback.message
-                                    }
-                                </p>
-
-                            </div>
-
-                            <button
-                                type="button"
-                                className="scanResult__nextButton"
-                                onClick={() => {
-                                    setFeedback(null);
-                                    resetManualCode();
-                                }}
+                    <div className="scannerFeedbackArea">
+                        {feedback ? (
+                            <section
+                                className={`scanResult scanResult--${feedback.kind}`}
+                                aria-live="assertive"
                             >
-                                <HiRefresh />
-                                Siguiente
-                            </button>
+                                <div className="scanResult__icon">
+                                    {feedback.kind ===
+                                    "success" ? (
+                                        <HiCheckCircle />
+                                    ) : feedback.kind ===
+                                      "warning" ? (
+                                        <HiExclamation />
+                                    ) : (
+                                        <HiXCircle />
+                                    )}
+                                </div>
 
-                        </section>
-                    ) : (
-                        <div className="scannerWaiting">
+                                <div className="scanResult__content">
+                                    <h3>
+                                        {feedback.title}
+                                    </h3>
 
-                            <span className="scannerWaiting__dot" />
+                                    <p>
+                                        {feedback.message}
+                                    </p>
+                                </div>
 
-                            Esperando lectura
-                        </div>
-                    )}
+                                <button
+                                    type="button"
+                                    className="scanResult__nextButton"
+                                    onClick={() => {
+                                        setFeedback(null);
+                                        resetManualCode();
+                                    }}
+                                    aria-label="Siguiente"
+                                    title="Siguiente"
+                                >
+                                    <HiRefresh />
+                                </button>
+                            </section>
+                        ) : (
+                            <div className="scannerWaiting">
+                                <span />
 
+                                <div>
+                                    <strong>
+                                        Esperando lectura
+                                    </strong>
+
+                                    <small>
+                                        QR o folio
+                                    </small>
+                                </div>
+                            </div>
+                        )}
+                    </div>
                 </section>
-
             </div>
-
         </div>
     );
 }

@@ -5,7 +5,6 @@ import {
   HiBadgeCheck,
   HiDownload,
   HiEye,
-  HiFlag,
   HiOutlineCash,
   HiOutlinePencil,
   HiOutlineSearch,
@@ -196,7 +195,7 @@ export default function AdminParticipants() {
       setActionError(
         error instanceof ApiError
           ? error.message
-          : "No fue posible completar la acción.",
+          : "No se pudo completar."
       );
       throw error;
     }
@@ -231,7 +230,7 @@ export default function AdminParticipants() {
   const askPassword = (request: PasswordRequest) => setPasswordRequest(request);
   const restrictedBadge = () =>
     setActionError(
-      "Tu cuenta puede elegir el diseño, pero solo el administrador general puede visualizar, descargar o regenerar carnets.",
+      "No tienes permiso para ver carnets <3",
     );
 
   const saveEdit = () => {
@@ -256,7 +255,7 @@ export default function AdminParticipants() {
               },
               token,
             ),
-          "Datos actualizados correctamente.",
+          "Datos actualizados."
         );
         setEditOpen(false);
       },
@@ -271,7 +270,7 @@ export default function AdminParticipants() {
     const amount =
       payment.targetStatus === "PAID" ? remaining : Number(payment.amount);
     if (!Number.isFinite(amount) || amount <= 0) {
-      setActionError("Escribe una cantidad válida para el abono.");
+      setActionError("Cantidad no válida.");
       return;
     }
     askPassword({
@@ -279,8 +278,8 @@ export default function AdminParticipants() {
       resourceId: detail.data.id,
       title:
         payment.targetStatus === "PAID"
-          ? "Confirmar pago total"
-          : "Registrar abono",
+          ? "Pago registrado."
+          : "Abono registrado.",
       description: `Se registrarán ${money.format(amount)} en este expediente.`,
       onAuthorized: async (token) => {
         await run(
@@ -358,7 +357,7 @@ export default function AdminParticipants() {
     }));
 
   return (
-    <div className="adminPage">
+    <div className="adminPage adminParticipantsPage">
       {message && (
         <div className="adminAlert adminAlert--success adminParticipants__successAlert">
           <span>{message}</span>
@@ -378,9 +377,6 @@ export default function AdminParticipants() {
             key={item.packageId}
             style={{ "--package-color": item.color } as React.CSSProperties}
           >
-            <div className="packageCounter__flag">
-              <HiFlag />
-            </div>
             <div className="packageCounter__heading">
               <span>{item.name}</span>
               <strong>{item.registered}</strong>
@@ -397,28 +393,15 @@ export default function AdminParticipants() {
         ))}
       </section>
       <section className="adminPanel">
-        <header className="adminPanel__header">
-          <div>
-            <h2>Registros y participantes</h2>
-            <p>Consulta el estado financiero, asignaciones y asistencias.</p>
-          </div>
-          <div className="adminInlineActions">
+        <div className="adminParticipants__topActions">
             <a
-              className="adminButton adminButton--ghost"
-              href={api.registrations.exportUrl}
+                className="adminButton adminButton--ghost"
+                href={api.registrations.exportUrl}
             >
-              <HiDownload /> Excel
+                <HiDownload />
+                <span>Excel</span>
             </a>
-            {canWrite && (
-              <button
-                className="adminButton"
-                onClick={() => navigate("/admin/participants/new")}
-              >
-                Nuevo
-              </button>
-            )}
-          </div>
-        </header>
+        </div>
         <form
           className="adminToolbar"
           onSubmit={(event) => {
@@ -470,7 +453,7 @@ export default function AdminParticipants() {
         </form>
         {canBadges && selectedPaid.length > 0 && (
           <div className="adminAlert adminParticipants__selectionAlert">
-            <span>{selectedPaid.length} carnet(es) seleccionado(s)</span>
+            <span>{selectedPaid.length} seleccionados</span>
             <button
               className="adminButton adminButton--small"
               onClick={() =>
@@ -479,7 +462,7 @@ export default function AdminParticipants() {
                 })
               }
             >
-              <HiDownload /> Descargar PDF
+              <HiDownload /> PDF
             </button>
           </div>
         )}
@@ -814,7 +797,7 @@ export default function AdminParticipants() {
                       </>
                     )}
                     <button className="adminButton" onClick={savePayment}>
-                      <HiOutlineCash /> Confirmar movimiento
+                      <HiOutlineCash /> Confirmar
                     </button>
                   </div>
                 )}
@@ -850,7 +833,7 @@ export default function AdminParticipants() {
                         : restrictedBadge()
                     }
                   >
-                    <HiEye /> Ver carnet
+                    <HiEye /> Ver
                   </button>
                   <button
                     className="adminButton adminButton--ghost adminButton--small"
@@ -1140,7 +1123,7 @@ export default function AdminParticipants() {
             Cancelar
           </button>
           <button className="adminButton" onClick={saveEdit}>
-            Guardar cambios
+            Guardar
           </button>
         </div>
       </Modal>

@@ -1,1 +1,360 @@
-.adminActivities .table td{vertical-align:middle}.activityCapacity{display:inline-flex;padding:6px 10px;border-radius:999px;background:#eaf5fb;color:#176b98;font-weight:850}.activityCapacity--over{background:#fff0e8;color:#a34d24}.activityForm{display:grid;grid-template-columns:1fr 1fr;gap:15px}.activityToggle,.activityForm .adminFormActions,.activityForm .adminAlert{grid-column:1/-1}.activityToggle{display:flex;align-items:center;gap:9px;color:#466276;font-weight:750}@media(max-width:640px){.activityForm{grid-template-columns:1fr}}
+.adminActivities {
+    width: 100%;
+
+    --activities-blue: #1769aa;
+    --activities-blue-dark: #10588f;
+    --activities-text: #274659;
+    --activities-muted: #788d9a;
+}
+
+/* =========================================================
+   ACCIONES
+   ========================================================= */
+
+.adminActivities__actions {
+    display: flex;
+    justify-content: flex-end;
+
+    margin-bottom: 14px;
+}
+
+.activityNewButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    min-height: 40px;
+    padding: 0 14px;
+
+    border: 0;
+    border-radius: 7px;
+
+    background: var(--activities-blue);
+    color: #fff;
+
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 750;
+
+    cursor: pointer;
+
+    transition: background-color 150ms ease;
+}
+
+.activityNewButton svg {
+    font-size: 1.05rem;
+}
+
+.activityNewButton:hover {
+    background: var(--activities-blue-dark);
+}
+
+/* =========================================================
+   CONTENIDO
+   ========================================================= */
+
+.adminActivities__content {
+    padding: 0;
+
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+/* =========================================================
+   TABLA
+   ========================================================= */
+
+.adminActivities .activitiesTable {
+    width: 100%;
+    border-collapse: collapse;
+
+    background: transparent;
+}
+
+.adminActivities .activitiesTable th {
+    padding: 11px 12px;
+
+    border: 0;
+
+    background: #edf3f7;
+    color: #607989;
+
+    font-size: 0.69rem;
+    font-weight: 800;
+    letter-spacing: 0.035em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.adminActivities .activitiesTable td {
+    padding: 14px 12px;
+
+    border: 0 !important;
+
+    color: #405c6d;
+
+    font-size: 0.8rem;
+    vertical-align: middle;
+}
+
+.adminActivities .activitiesTable td b {
+    color: #29485b;
+    font-weight: 750;
+}
+
+.adminActivities .activitiesTable tbody tr:nth-child(even) td {
+    background: #fafcfd;
+}
+
+.adminActivities .activitiesTable tbody tr:hover td {
+    background: #f3f7fa;
+}
+
+/* =========================================================
+   CAPACIDAD
+   ========================================================= */
+
+.activityCapacity {
+    color: #315a72;
+
+    font-size: 0.79rem;
+    font-weight: 750;
+}
+
+.activityCapacity--over {
+    color: #b04b36;
+}
+
+/* =========================================================
+   ESTADO
+   ========================================================= */
+
+.activityStatus {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    font-size: 0.75rem;
+    font-weight: 750;
+}
+
+.activityStatus::before {
+    content: "";
+
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+}
+
+.activityStatus--active {
+    color: #237453;
+}
+
+.activityStatus--active::before {
+    background: #35a773;
+}
+
+.activityStatus--inactive {
+    color: #8797a1;
+}
+
+.activityStatus--inactive::before {
+    background: #a8b4bb;
+}
+
+/* =========================================================
+   EDITAR
+   ========================================================= */
+
+.activityEditButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    min-height: 34px;
+    padding: 0 9px;
+
+    border: 0;
+    border-radius: 6px;
+
+    background: transparent;
+    color: #557183;
+
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background-color 150ms ease,
+        color 150ms ease;
+}
+
+.activityEditButton:hover {
+    background: #edf3f7;
+    color: #1769aa;
+}
+
+.activityEditButton svg {
+    font-size: 1rem;
+}
+
+/* =========================================================
+   VACÍO
+   ========================================================= */
+
+.activitiesTable__empty {
+    padding: 30px 12px !important;
+
+    background: transparent !important;
+
+    color: #899aa5 !important;
+    text-align: center;
+}
+
+/* =========================================================
+   FORMULARIO
+   ========================================================= */
+
+.activityForm {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px 15px;
+}
+
+.activityForm .adminField {
+    min-width: 0;
+}
+
+.activityForm .adminField > span {
+    font-size: 0.76rem;
+}
+
+/* Campos sin borde visual */
+
+.activityForm .adminInput {
+    border: 0;
+
+    background: #f1f5f7;
+
+    box-shadow: none;
+}
+
+.activityForm .adminInput:focus {
+    outline: 0;
+
+    background: #edf4f8;
+
+    box-shadow:
+        inset 0 -2px 0 var(--activities-blue);
+}
+
+/* =========================================================
+   ERROR
+   ========================================================= */
+
+.activityForm__error {
+    grid-column: 1 / -1;
+
+    width: fit-content;
+    max-width: 100%;
+
+    padding: 8px 11px;
+
+    border: 0;
+    border-radius: 6px;
+
+    background: #fff0f1;
+    color: #a13f47;
+
+    font-size: 0.77rem;
+    font-weight: 700;
+}
+
+/* =========================================================
+   DISPONIBLE
+   ========================================================= */
+
+.activityToggle {
+    grid-column: 1 / -1;
+
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 8px;
+
+    margin-top: 2px;
+
+    color: #496779;
+
+    font-size: 0.8rem;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.activityToggle input {
+    width: 16px;
+    height: 16px;
+
+    accent-color: var(--activities-blue);
+}
+
+/* =========================================================
+   ACCIONES FORMULARIO
+   ========================================================= */
+
+.activityForm .adminFormActions {
+    grid-column: 1 / -1;
+
+    margin-top: 8px;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 640px) {
+    .activityForm {
+        grid-template-columns: 1fr;
+    }
+
+    .activityForm__error,
+    .activityToggle,
+    .activityForm .adminFormActions {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .adminActivities__actions {
+        margin-bottom: 10px;
+    }
+
+    .activityNewButton {
+        min-height: 38px;
+    }
+
+    .activityNewButton span {
+        display: none;
+    }
+
+    .activityNewButton {
+        width: 38px;
+        padding: 0;
+    }
+
+    .activityEditButton span {
+        display: none;
+    }
+
+    .activityEditButton {
+        width: 34px;
+        padding: 0;
+    }
+}

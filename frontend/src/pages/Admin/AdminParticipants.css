@@ -1,266 +1,699 @@
+.adminParticipantsPage {
+    --participants-text: #203846;
+    --participants-muted: #738896;
+    --participants-blue: #1769aa;
+    --participants-blue-dark: #10588f;
+    --participants-soft: #f4f8fa;
+    --participants-soft-blue: #eef5f9;
+}
+
+/* =========================================================
+   RESUMEN DE PAQUETES
+   ========================================================= */
+/* =========================================================
+   PAQUETES
+   ========================================================= */
+
 .packageCounters {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin-bottom: 16px;
+    gap: 34px;
+
+    margin-bottom: 26px;
+    padding: 22px 26px;
+
+    background: #07182a;
 }
 
 .packageCounter {
-    position: relative;
     min-width: 0;
+    padding: 2px 0;
+
+    background: transparent;
+}
+
+.packageCounter__heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+}
+
+.packageCounter__heading span {
+    max-width: 100%;
     overflow: hidden;
-    padding: 15px 16px 14px 20px;
-    border: 1px solid color-mix(in srgb, var(--package-color) 22%, #dbe7ef);
-    border-radius: 16px;
-    background: linear-gradient(145deg, #fff, color-mix(in srgb, var(--package-color) 6%, #f7fbfd));
-    box-shadow: 0 10px 28px rgba(28, 80, 112, .06);
-}
 
-.packageCounter::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 5px;
-    background: var(--package-color);
-}
-
-.packageCounter__flag {
-    width: 32px;
-    height: 32px;
-    display: grid;
-    place-items: center;
-    margin-bottom: 11px;
-    border-radius: 10px;
-    background: color-mix(in srgb, var(--package-color) 12%, white);
     color: var(--package-color);
-    font-size: 1rem;
+    font-size: 0.74rem;
+    font-weight: 900;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    text-shadow:
+        0 0 12px color-mix(
+            in srgb,
+            var(--package-color) 38%,
+            transparent
+        );
 }
 
-.packageCounter__heading,
+.packageCounter__heading strong {
+    color: #f5fbff;
+
+    font-size: clamp(1.8rem, 2.4vw, 2.3rem);
+    font-weight: 850;
+    line-height: 1;
+    letter-spacing: -0.045em;
+}
+
+.packageCounter__heading strong::after {
+    content: " registros";
+
+    margin-left: 6px;
+
+    color: #7290a4;
+    font-size: 0.67rem;
+    font-weight: 650;
+    letter-spacing: 0;
+}
+
 .packageCounter__metrics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+
+    margin-top: 10px;
+
+    color: #728da1;
+    font-size: 0.7rem;
+}
+
+.packageCounter__metrics span {
+    padding: 0;
+    background: transparent;
+}
+
+.packageCounter__metrics b {
+    margin-right: 2px;
+
+    color: #dbe9f2;
+    font-weight: 800;
+}
+/* =========================================================
+   PANEL PRINCIPAL
+   ========================================================= */
+
+.adminParticipantsPage .adminPanel {
+    padding: 0;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+    box-shadow: none;
+}
+
+.adminParticipants__topActions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+
+    margin-bottom: 12px;
+}
+
+.adminParticipants__topActions .adminButton {
+    min-height: 39px;
+}
+
+.adminParticipantsPage .adminButton--ghost {
+    border: 0;
+    background: #edf3f7;
+    color: #405f72;
+}
+
+.adminParticipantsPage .adminButton--ghost:hover {
+    background: #e3edf3;
+    color: #214b68;
+}
+/* =========================================================
+   ALERTAS
+   ========================================================= */
+
+.adminParticipants__successAlert {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+
+    width: fit-content;
+    max-width: 100%;
+
+    margin: 0 0 16px auto;
+    padding: 9px 12px;
+
+    border: 0;
+    border-radius: 7px;
+
+    background: #e8f6ee;
+    color: #176d4b;
+
+    box-shadow: none;
+
+    font-size: 0.78rem;
+    font-weight: 700;
 }
 
-.packageCounter__heading span {
-    overflow: hidden;
-    color: #24485f;
-    font-size: .72rem;
-    font-weight: 900;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.adminParticipants__successAlert .iconButton {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+
+    border: 0;
+
+    background: transparent;
+    color: inherit;
 }
 
-.packageCounter__heading strong {
-    color: var(--package-color);
-    font-size: 1.25rem;
+.adminParticipants__successAlert .iconButton:hover {
+    background: rgba(23, 109, 75, 0.08);
 }
 
-.packageCounter__metrics {
-    justify-content: flex-start;
-    margin-top: 9px;
-    color: #718797;
-    font-size: .62rem;
+.adminParticipants__selectionAlert {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+
+    margin: 12px 0;
+
+    padding: 0;
+
+    border: 0;
+
+    background: transparent;
+    color: #607989;
+
+    box-shadow: none;
+
+    font-size: 0.75rem;
+    font-weight: 700;
 }
 
-.packageCounter__metrics span {
-    padding: 5px 7px;
-    border-radius: 8px;
+.adminParticipants__selectionAlert .adminButton {
+    min-height: 35px;
+}
+/* =========================================================
+   FILTROS
+   ========================================================= */
+
+.adminParticipantsPage .adminToolbar {
+    display: grid;
+    grid-template-columns:
+        minmax(260px, 1fr)
+        minmax(150px, 190px)
+        minmax(145px, 175px)
+        44px;
+    align-items: center;
+    gap: 9px;
+
+    margin-bottom: 10px;
+    padding: 0;
+
+    border: 0;
+    background: transparent;
+}
+
+.adminParticipantsPage .adminSearch {
+    min-width: 0;
+}
+
+.adminParticipantsPage .adminToolbar > .adminButton {
+    width: 44px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0;
+}
+
+/* =========================================================
+   TABLA
+   ========================================================= */
+
+.adminParticipants__table {
+    margin-top: 10px;
+}
+
+.adminParticipantsPage table.table {
+    width: 100%;
+    border-collapse: collapse;
+
+    background: transparent;
+}
+
+.adminParticipantsPage .table th {
+    padding: 11px 12px;
+
+    border: 0;
+
+    background: #edf3f7;
+    color: #607989;
+
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.035em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.adminParticipantsPage .table td {
+    padding: 14px 12px;
+
+    border: 0 !important;
+
+    color: #314e60;
+    font-size: 0.81rem;
+    vertical-align: middle;
+}
+
+.adminParticipantsPage .table tbody tr:nth-child(even) td {
+    background: #fafcfd;
+}
+
+.adminParticipantsPage .table tbody tr {
+    transition: background-color 140ms ease;
+}
+
+.adminParticipantsPage .table tbody tr:hover td {
     background: #f2f7fa;
 }
 
-.packageCounter__metrics b {
-    color: #24485f;
-}
-
-.adminParticipants__successAlert,
-.adminParticipants__selectionAlert {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-}
-
-.adminParticipants__table {
-    margin-top: 14px;
+.adminParticipantsPage .table td b {
+    color: #253f50;
+    font-weight: 750;
 }
 
 .adminParticipants__secondaryText {
     display: block;
-    color: #8598a6;
+
+    margin-top: 3px;
+
+    color: #8598a5;
+    font-size: 0.68rem;
 }
 
 .adminParticipants__packageName {
-    color: var(--package-color, var(--admin-blue));
-    font-weight: 900;
+    color: var(--package-color, var(--participants-blue));
+    font-weight: 800;
+}
+
+/* =========================================================
+   ESTADOS FINANCIEROS
+   ========================================================= */
+
+.financialPill {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 5px 8px;
+
+    border-radius: 6px;
+
+    font-size: 0.67rem;
+    font-weight: 850;
+    letter-spacing: 0.025em;
+}
+
+.financialPill--unpaid {
+    background: #edf1f3;
+    color: #607381;
+}
+
+.financialPill--partial {
+    background: #fff3ce;
+    color: #8c6500;
+}
+
+.financialPill--paid {
+    background: #dff4e8;
+    color: #176d4b;
+}
+
+/* =========================================================
+   ACCIONES TABLA
+   ========================================================= */
+
+.adminParticipantsPage .rowActions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.adminParticipantsPage .rowActions .iconButton {
+    border: 0;
+
+    background: #edf3f7;
+    color: #526d7d;
+
+    box-shadow: none;
+}
+
+.adminParticipantsPage .rowActions .iconButton:hover {
+    background: #dfeaf1;
+    color: #1769aa;
 }
 
 .iconButton--whatsapp {
-    color: #168454;
-    background: #e9f8f0;
-    border-color: #c9ead8;
+    border: 0 !important;
+
+    background: #e6f5ed !important;
+    color: #168454 !important;
+
     text-decoration: none;
 }
 
 .iconButton--whatsapp:hover {
-    color: #fff;
-    background: #168454;
+    background: #168454 !important;
+    color: #fff !important;
 }
+
+/* =========================================================
+   PAGINACIÓN
+   ========================================================= */
 
 .adminPagination {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-top: 14px;
-    color: #718797;
-    font-size: .7rem;
+    justify-content: space-between;
+    gap: 16px;
+
+    margin-top: 16px;
+
+    color: #728796;
+    font-size: 0.75rem;
 }
 
 .adminPagination__buttons {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 9px;
 }
 
 .adminPagination__page {
-    padding: 9px;
+    padding: 8px;
 }
+
+/* =========================================================
+   EXPEDIENTE - ENCABEZADO
+   ========================================================= */
 
 .detailHero {
     display: flex;
     align-items: center;
-    gap: 13px;
-    padding: 14px;
-    border-radius: 15px;
-    background: linear-gradient(135deg, #eef7ff, #f8fbfe);
-    border: 1px solid #dce8f1;
+    gap: 14px;
+
+    padding: 0 0 20px;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
 }
 
 .detailHero__avatar {
-    width: 52px;
-    height: 52px;
-    border-radius: 16px;
     display: grid;
+    width: 50px;
+    height: 50px;
     place-items: center;
-    flex-shrink: 0;
+    flex: 0 0 auto;
+
+    border-radius: 10px;
+
     background: #1769aa;
     color: #fff;
-    font-weight: 950;
-    font-size: 1rem;
+
+    font-size: 0.95rem;
+    font-weight: 850;
 }
 
 .detailHero h3 {
-    font-size: .9rem;
     margin: 0;
+
+    color: #203b4d;
+    font-size: 1.05rem;
+    font-weight: 800;
 }
 
 .detailHero p {
-    font-size: .68rem;
     margin: 4px 0 0;
-    color: #6c8293;
+
+    color: #758a98;
+    font-size: 0.76rem;
 }
 
+.detailHero > .financialPill,
 .detailHero__status {
     margin-left: auto;
 }
 
+/* =========================================================
+   EXPEDIENTE - SECCIONES
+   ========================================================= */
+
 .detailSections {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-top: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px 40px;
+
+    margin-top: 20px;
 }
 
 .detailSection {
-    border: 1px solid var(--admin-line);
-    border-radius: 14px;
-    padding: 14px;
+    min-width: 0;
+    padding: 0;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+    box-shadow: none;
 }
 
 .detailSection--wide {
     grid-column: 1 / -1;
+    margin-top: 5px;
 }
 
 .detailSection h4 {
-    font-size: .7rem;
+    margin: 0 0 14px;
+
+    color: #587486;
+
+    font-size: 0.72rem;
+    font-weight: 850;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
-    letter-spacing: .1em;
-    color: #5d798e;
-    margin: 0 0 11px;
 }
+
+/* =========================================================
+   LISTAS DE INFORMACIÓN
+   ========================================================= */
 
 .detailList {
     display: grid;
-    gap: 8px;
+    gap: 10px;
+
+    margin: 0;
 }
 
 .detailList div {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    font-size: .69rem;
+    display: grid;
+    grid-template-columns: minmax(90px, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+    gap: 16px;
+
+    font-size: 0.79rem;
 }
 
 .detailList dt {
-    color: #7a8e9e;
+    color: #80939f;
 }
 
 .detailList dd {
     margin: 0;
+
+    color: #314c5d;
+    font-weight: 700;
     text-align: right;
-    font-weight: 750;
+    overflow-wrap: anywhere;
 }
 
 .detailSection__actions {
-    margin-top: 12px;
+    margin-top: 16px;
 }
 
 .detailSection__paymentForm {
-    margin-top: 12px;
+    margin-top: 14px;
 }
 
 .detailSection__paymentButton {
-    margin-top: 10px;
+    margin-top: 11px;
 }
 
 .detailSection__emptyCopy {
     margin: 0;
-    color: #75899a;
-    font-size: .7rem;
+
+    color: #758b99;
+    font-size: 0.77rem;
 }
+
+/* =========================================================
+   EDITOR DE PAGO
+   ========================================================= */
+
+.paymentEditor {
+    display: grid;
+    gap: 13px;
+
+    margin-top: 18px;
+    padding: 16px;
+
+    background: #f4f8fa;
+}
+
+.participantSegmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+
+    padding: 3px;
+
+    background: #e5edf2;
+}
+
+.participantSegmented button {
+    min-height: 38px;
+
+    padding: 8px 10px;
+
+    border: 0;
+
+    background: transparent;
+    color: #647d8d;
+
+    font: inherit;
+    font-size: 0.74rem;
+    font-weight: 800;
+
+    cursor: pointer;
+}
+
+.participantSegmented button.is-active {
+    background: #fff;
+    color: #1769aa;
+
+    box-shadow: none;
+}
+
+.participantSegmented button:hover:not(.is-active) {
+    background: rgba(255, 255, 255, 0.45);
+}
+
+/* =========================================================
+   HISTORIAL DE PAGOS
+   ========================================================= */
+
+.paymentHistory {
+    display: grid;
+    gap: 6px;
+
+    margin-bottom: 14px;
+}
+
+.paymentHistory__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 11px 13px;
+
+    border: 0;
+    border-radius: 0;
+
+    background: #f7fafc;
+}
+
+.paymentHistory__item > div {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.paymentHistory__item b {
+    color: #314d5e;
+    font-size: 0.81rem;
+}
+
+.paymentHistory__item span,
+.paymentHistory__item small {
+    color: #788d9a;
+    font-size: 0.7rem;
+}
+
+.paymentHistory__item.is-negative {
+    background: #fff6f6;
+}
+
+.paymentHistory__item.is-negative b {
+    color: #ad414a;
+}
+
+/* =========================================================
+   HISTORIAL DE ASISTENCIAS
+   ========================================================= */
 
 .timeline {
     display: grid;
-    gap: 10px;
+    gap: 14px;
 }
 
 .timeline__item {
     position: relative;
-    padding-left: 18px;
-    font-size: .68rem;
+
+    padding-left: 20px;
+
+    font-size: 0.77rem;
 }
 
 .timeline__item::before {
     content: "";
+
     position: absolute;
-    left: 2px;
     top: 5px;
+    left: 2px;
+
     width: 7px;
     height: 7px;
+
     border-radius: 50%;
+
     background: #2b8dbd;
 }
 
 .timeline__item::after {
     content: "";
+
     position: absolute;
+    top: 15px;
+    bottom: -15px;
     left: 5px;
-    top: 14px;
-    bottom: -12px;
+
     width: 1px;
-    background: #d6e4ee;
+
+    background: #dbe7ee;
 }
 
 .timeline__item:last-child::after {
@@ -269,24 +702,62 @@
 
 .timeline__item b {
     display: block;
+
+    margin-bottom: 2px;
+
+    color: #345266;
+    font-weight: 750;
 }
 
 .timeline__item span,
 .timeline__empty {
-    color: #768a99;
+    color: #788d9a;
 }
 
 .timeline__empty {
-    font-size: .7rem;
+    font-size: 0.77rem;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 980px) {
+    .packageCounters {
+        gap: 18px;
+        padding: 17px 18px;
+    }
+
+    .adminParticipantsPage .adminToolbar {
+        grid-template-columns: minmax(220px, 1fr) 160px 150px 44px;
+    }
+
+    .detailSections {
+        gap: 26px;
+    }
 }
 
 @media (max-width: 760px) {
     .packageCounters {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 28px;
+    }
+
+    .adminParticipantsPage .adminToolbar {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .adminParticipantsPage .adminSearch {
+        grid-column: 1 / -1;
+    }
+
+    .adminParticipantsPage .adminToolbar > .adminButton {
+        width: 100%;
     }
 
     .detailSections {
         grid-template-columns: 1fr;
+        gap: 28px;
     }
 
     .detailSection--wide {
@@ -296,13 +767,34 @@
     .adminPagination {
         align-items: flex-start;
         flex-direction: column;
-        gap: 10px;
+        gap: 12px;
     }
 }
 
 @media (max-width: 580px) {
     .packageCounters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 20px;
+        padding: 16px;
+    }
+
+    .packageCounter__heading strong {
+        font-size: 1.55rem;
+    }
+
+    .packageCounter__metrics {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .adminParticipantsPage .adminToolbar {
         grid-template-columns: 1fr;
+    }
+
+    .adminParticipantsPage .adminSearch {
+        grid-column: auto;
     }
 
     .detailHero {
@@ -310,14 +802,73 @@
         flex-wrap: wrap;
     }
 
+    .detailHero > .financialPill,
     .detailHero__status {
-        width: 100%;
-        margin-left: 65px;
+        width: auto;
+        margin: 2px 0 0 64px;
+    }
+
+    .detailList div {
+        grid-template-columns: 1fr;
+        gap: 3px;
+    }
+
+    .detailList dd {
+        text-align: left;
+    }
+
+    .paymentHistory__item {
+        align-items: flex-start;
+        flex-direction: column;
     }
 
     .adminParticipants__selectionAlert {
         align-items: flex-start;
         flex-direction: column;
     }
+
+    .adminPagination__buttons {
+        width: 100%;
+        justify-content: space-between;
+    }
 }
-.financialPill{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:.68rem;font-weight:900;letter-spacing:.03em}.financialPill--unpaid{background:#f1f4f6;color:#617382}.financialPill--partial{background:#fff3cf;color:#946800}.financialPill--paid{background:#dff5e9;color:#15704a}.participantSegmented{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#edf3f7}.participantSegmented button{padding:9px;border:0;border-radius:9px;background:transparent;color:#667e90;font-weight:850;cursor:pointer}.participantSegmented button.is-active{background:#fff;color:#1769aa;box-shadow:0 3px 10px rgba(20,62,91,.1)}.paymentEditor{display:grid;gap:12px;margin-top:14px}.paymentHistory{display:grid;gap:9px;margin-bottom:12px}.paymentHistory__item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--admin-line);border-radius:12px;background:#f8fbfd}.paymentHistory__item>div{display:grid;gap:2px}.paymentHistory__item span,.paymentHistory__item small{color:#718798;font-size:.72rem}.paymentHistory__item.is-negative b{color:#b2414c}
+
+@media (max-width: 980px) {
+    .packageCounters {
+        gap: 24px;
+        padding: 20px 22px;
+    }
+}
+
+@media (max-width: 760px) {
+    .packageCounters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 26px 30px;
+
+        padding: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .packageCounters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 16px;
+
+        padding: 18px 16px;
+    }
+
+    .packageCounter__heading strong {
+        font-size: 1.7rem;
+    }
+
+    .packageCounter__heading strong::after {
+        display: block;
+        margin: 4px 0 0;
+    }
+
+    .packageCounter__metrics {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 2px;
+    }
+}
