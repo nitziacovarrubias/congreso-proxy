@@ -1,218 +1,684 @@
 #moreSpeakers {
-  margin-top: 2.2rem;
-  padding: 1.1rem 0 0;
+    margin-top: 2.2rem;
+    padding: 1.1rem 0 0;
+    border-top: 1px solid rgba(25, 73, 120, 0.1);
 
-  border-top: 1px solid rgba(25, 73, 120, 0.1);
-
-  --speakerNameSize: 2rem;
-  --accent: #216da8;
-  --accent-dark: #174e80;
+    --speakerNameSize: 2rem;
+    --accent: #216da8;
+    --accent-dark: #174e80;
 }
 
 .moreSpeakers__label {
-  margin: 0 0 0.75rem;
-
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: rgba(16, 45, 75, 0.68);
+    margin: 0 0 0.75rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: rgba(16, 45, 75, 0.68);
 }
 
 .moreSpeakers__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  border-top: 1px solid rgba(25, 73, 120, 0.1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid rgba(25, 73, 120, 0.1);
 }
 
 .moreSpeakers__row {
-  border-bottom: 1px solid rgba(25, 73, 120, 0.1);
+    border-bottom: 1px solid rgba(25, 73, 120, 0.1);
 }
 
 .moreSpeakers__rowBtn {
-  position: relative;
+    position: relative;
+    width: 100%;
+    padding: 0.45rem 0;
 
-  width: 100%;
-  padding: 0.45rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem;
+    gap: 1.25rem;
 
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
+    border: 0;
+    background: transparent;
+
+    text-align: left;
 }
 
-/* Lado izquierdo */
 .moreSpeakers__left {
-  position: relative;
+    position: relative;
 
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  min-width: 0;
+    display: flex;
+    align-items: center;
+
+    gap: 0.9rem;
+    min-width: 0;
 }
 
 .moreSpeakers__thumb {
-  position: relative;
+    position: relative;
 
-  width: 44px;
-  height: 44px;
-  flex: 0 0 auto;
-  overflow: hidden;
+    width: 44px;
+    height: 44px;
 
-  background: rgba(33, 109, 168, 0.06);
-  border: 1px solid rgba(25, 73, 120, 0.12);
+    flex: 0 0 auto;
+    overflow: hidden;
 
-  opacity: 0;
-  transform: translateX(-16px);
+    background: rgba(33, 109, 168, 0.06);
+    border: 1px solid rgba(25, 73, 120, 0.12);
 
-  text-align: center;
-  line-height: 44px;
+    opacity: 0;
+    transform: translateX(-16px);
 
-  transition:
-    transform 0.22s ease,
-    opacity 0.22s ease;
+    text-align: center;
+    line-height: 44px;
+
+    transition:
+        transform 0.22s ease,
+        opacity 0.22s ease;
 }
 
 .moreSpeakers__thumb img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+    display: block;
 
-  filter:
-    grayscale(0.12)
-    saturate(0.78)
-    contrast(0.94)
-    brightness(0.97);
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    filter:
+        grayscale(0.12)
+        saturate(0.78)
+        contrast(0.94)
+        brightness(0.97);
 }
 
 .moreSpeakers__thumb::after {
-  content: "";
-  position: absolute;
-  inset: 0;
+    content: "";
 
-  background: rgba(33, 109, 168, 0.2);
-  mix-blend-mode: multiply;
-  pointer-events: none;
+    position: absolute;
+    inset: 0;
+
+    background: rgba(33, 109, 168, 0.2);
+    mix-blend-mode: multiply;
+
+    pointer-events: none;
 }
 
 .moreSpeakers__rowBtn:hover .moreSpeakers__thumb {
-  opacity: 1;
-  transform: translateX(0);
+    opacity: 1;
+    transform: translateX(0);
 }
 
 .moreSpeakers__name {
-  overflow: hidden;
+    overflow: hidden;
 
-  font-size: var(--speakerNameSize);
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  color: rgba(16, 45, 75, 0.92);
+    font-size: var(--speakerNameSize);
+    font-weight: 650;
 
-  white-space: nowrap;
-  text-overflow: ellipsis;
+    letter-spacing: -0.03em;
+    color: rgba(16, 45, 75, 0.92);
 
-  transition:
-    transform 0.22s ease,
-    color 0.18s ease;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    transition:
+        transform 0.22s ease,
+        color 0.18s ease;
 }
 
 .moreSpeakers__rowBtn:hover .moreSpeakers__name {
-  transform: translateX(6px);
+    transform: translateX(6px);
 }
 
 .moreSpeakers__first {
-  font-weight: 550;
-  transition: color 0.18s ease;
+    font-weight: 550;
+    transition: color 0.18s ease;
 }
 
 .moreSpeakers__last {
-  font-weight: 800;
-  transition: color 0.18s ease;
+    font-weight: 800;
+    transition: color 0.18s ease;
 }
 
 .moreSpeakers__rowBtn:hover .moreSpeakers__first {
-  color: var(--accent-dark);
+    color: var(--accent-dark);
 }
 
 .moreSpeakers__rowBtn:hover .moreSpeakers__last {
-  color: var(--accent);
+    color: var(--accent);
 }
 
-/* Lado derecho */
+.moreSpeakers__mobileTrigger {
+    display: none;
+}
+
 .moreSpeakers__right {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+
+    gap: 1.25rem;
+    flex: 0 0 auto;
 }
 
 .moreSpeakers__meta {
-  width: min(420px, 40vw);
-  margin-right: 1.5rem;
+    width: min(420px, 40vw);
 
-  display: grid;
-  gap: 0.15rem;
+    margin-right: 1.5rem;
 
-  text-align: left;
+    display: grid;
+    gap: 0.15rem;
+
+    text-align: left;
 }
 
 .moreSpeakers__company {
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: rgba(16, 45, 75, 0.88);
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: rgba(16, 45, 75, 0.88);
 }
 
 .moreSpeakers__role {
-  font-size: 0.95rem;
-  color: rgba(17, 45, 72, 0.6);
+    font-size: 0.95rem;
+    color: rgba(17, 45, 72, 0.6);
 }
 
 .moreSpeakers__in {
-  display: inline-flex;
-  color: #6b7280;
-  text-decoration: none;
-  transition: color .2s ease, transform .2s ease;
-  margin-right: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #6b7280;
+    text-decoration: none;
+
+    transition:
+        color 0.2s ease,
+        transform 0.2s ease;
+
+    margin-right: 2rem;
 }
 
 .moreSpeakers__in svg {
-  width: 20px;
-  height: 20px;
+    width: 20px;
+    height: 20px;
 }
 
 .moreSpeakers__in:hover {
-  color: #0A66C2;
-  transform: translateY(-1px);
-}
-.moreSpeakers__rowBtn:hover .moreSpeakers__in {
-  transform: translateY(-1px);
-  box-shadow: 0 16px 32px rgba(16, 54, 89, 0.15);
+    color: #0a66c2;
+    transform: translateY(-1px);
 }
 
 .moreSpeakers__foot {
-  margin: 0.9rem 0 0;
+    margin: 0.9rem 0 0;
 
-  font-size: 0.95rem;
-  color: rgba(17, 45, 72, 0.55);
+    font-size: 0.95rem;
+    color: rgba(17, 45, 72, 0.55);
 }
 
-@media (max-width: 780px) {
-  #moreSpeakers {
-    --speakerNameSize: clamp(1.3rem, 6vw, 1.7rem);
-  }
+.moreSpeakers__modal {
+    box-sizing: border-box;
 
-  .moreSpeakers__meta,
-  .moreSpeakers__thumb {
+    width: calc(100% - 32px);
+    max-width: 520px;
+
+    padding: 0;
+
+    border: 1px solid rgba(25, 73, 120, 0.1);
+    border-radius: 22px;
+
+    background: #ffffff;
+
+    color: #102d4b;
+
+    box-shadow:
+        0 24px 80px rgba(7, 21, 52, 0.18);
+
+    overflow: hidden;
+}
+
+.moreSpeakers__modal:not([open]) {
     display: none;
-  }
+}
 
-  .moreSpeakers__rowBtn {
-    padding: 0.6rem 0;
-  }
+.moreSpeakers__modal::backdrop {
+    background: rgba(7, 21, 52, 0.65);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.moreSpeakers__modalContent {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    max-height: 85dvh;
+    overflow-y: auto;
+
+    padding: 28px;
+
+    box-sizing: border-box;
+}
+
+.moreSpeakers__modalHandle {
+    display: none;
+}
+
+.moreSpeakers__modalHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 16px;
+}
+
+.moreSpeakers__modalLabel {
+    font-size: 0.7rem;
+    font-weight: 800;
+
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+
+    color: var(--accent);
+}
+
+.moreSpeakers__modalClose {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    padding: 0;
+
+    border: 0;
+    border-radius: 50%;
+
+    background: #eef4f9;
+
+    color: #52708a;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.moreSpeakers__modalClose svg {
+    width: 20px;
+    height: 20px;
+}
+
+.moreSpeakers__modalClose:hover {
+    background: #dceaf5;
+    color: var(--accent-dark);
+    transform: rotate(90deg);
+}
+
+.moreSpeakers__modalBody {
+    padding-top: 22px;
+}
+
+.moreSpeakers__modalAvatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 56px;
+    height: 56px;
+
+    margin-bottom: 22px;
+
+    background: #e9f2fa;
+
+    color: var(--accent);
+
+    font-size: 1.1rem;
+    font-weight: 800;
+
+    letter-spacing: -0.04em;
+}
+
+.moreSpeakers__modalEyebrow {
+    margin: 0 0 6px;
+
+    color: #648198;
+
+    font-size: 0.7rem;
+    font-weight: 800;
+
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.moreSpeakers__modalName {
+    margin: 0;
+
+    color: #102d4b;
+
+    font-size: clamp(1.65rem, 5vw, 2.1rem);
+    font-weight: 800;
+
+    line-height: 1.15;
+    letter-spacing: -0.045em;
+
+    overflow-wrap: break-word;
+}
+
+.moreSpeakers__modalDivider {
+    height: 1px;
+
+    margin: 26px 0;
+
+    background: rgba(25, 73, 120, 0.12);
+}
+
+.moreSpeakers__modalSectionLabel {
+    margin: 0 0 10px;
+
+    color: var(--accent);
+
+    font-size: 0.72rem;
+    font-weight: 800;
+
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.moreSpeakers__modalWorkshop {
+    margin: 0;
+
+    color: #102d4b;
+
+    font-size: 1.15rem;
+    font-weight: 650;
+
+    line-height: 1.5;
+    letter-spacing: -0.02em;
+
+    overflow-wrap: break-word;
+}
+
+.moreSpeakers__modalFooter {
+    margin-top: 34px;
+}
+
+.moreSpeakers__modalButton {
+    width: 100%;
+    min-height: 48px;
+
+    padding: 12px 20px;
+
+    border: 0;
+    border-radius: 10px;
+
+    background: #174e80;
+
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.moreSpeakers__modalButton:hover {
+    background: #216da8;
+}
+
+.moreSpeakers__modalButton:active {
+    transform: scale(0.98);
+}
+
+
+@media (max-width: 780px) {
+    #moreSpeakers {
+        --speakerNameSize: clamp(1.3rem, 6vw, 1.7rem);
+    }
+
+    .moreSpeakers__meta,
+    .moreSpeakers__thumb {
+        display: none;
+    }
+
+    .moreSpeakers__rowBtn {
+        padding: 0.75rem 0;
+        gap: 0.75rem;
+    }
+
+    .moreSpeakers__left {
+        flex: 1 1 auto;
+
+        min-width: 0;
+        min-height: 32px;
+
+        display: flex;
+        align-items: center;
+    }
+
+    .moreSpeakers__name {
+        display: block;
+
+        width: 100%;
+        min-width: 0;
+
+        font-size: var(--speakerNameSize);
+        line-height: 1.25;
+
+        white-space: normal;
+        overflow-wrap: break-word;
+
+        cursor: pointer;
+    }
+
+    .moreSpeakers__rowBtn:hover .moreSpeakers__name {
+        transform: none;
+    }
+
+    .moreSpeakers__mobileTrigger {
+        display: block;
+
+        position: absolute;
+        inset: 0;
+
+        width: 100%;
+        height: 100%;
+
+        padding: 0;
+
+        border: 0;
+        border-radius: 4px;
+
+        background: transparent;
+
+        cursor: pointer;
+
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .moreSpeakers__mobileTrigger:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+    }
+
+    .moreSpeakers__right {
+        flex: 0 0 auto;
+        gap: 0;
+
+        position: relative;
+        z-index: 1;
+    }
+
+    .moreSpeakers__in {
+        width: 36px;
+        height: 36px;
+
+        margin-right: 0;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        color: #648198;
+    }
+
+    .moreSpeakers__in svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .moreSpeakers__foot {
+        margin-top: 1.1rem;
+        font-size: 0.85rem;
+    }
+
+    .moreSpeakers__modal {
+        position: fixed;
+
+        inset: auto 0 0;
+
+        width: 100%;
+        max-width: 100%;
+
+        max-height: 90dvh;
+
+        margin: auto auto 0;
+
+        border: 0;
+        border-radius: 22px 22px 0 0;
+
+        box-shadow:
+            0 -12px 50px rgba(7, 21, 52, 0.18);
+
+        background: #ffffff;
+
+        animation: moreSpeakersModalIn 0.28s ease-out both;
+    }
+
+    .moreSpeakers__modal::backdrop {
+        background: rgba(7, 21, 52, 0.68);
+
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+
+        animation: moreSpeakersBackdropIn 0.25s ease-out both;
+    }
+
+    .moreSpeakers__modalContent {
+        max-height: 90dvh;
+
+        padding:
+            14px
+            24px
+            calc(24px + env(safe-area-inset-bottom));
+
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .moreSpeakers__modalHandle {
+        display: block;
+
+        width: 38px;
+        height: 4px;
+
+        margin: 0 auto 22px;
+
+        border-radius: 20px;
+
+        background: #d8e3ed;
+    }
+
+    .moreSpeakers__modalHeader {
+        align-items: center;
+    }
+
+    .moreSpeakers__modalLabel {
+        font-size: 0.68rem;
+    }
+
+    .moreSpeakers__modalClose {
+        width: 34px;
+        height: 34px;
+    }
+
+    .moreSpeakers__modalBody {
+        padding-top: 18px;
+    }
+
+    .moreSpeakers__modalAvatar {
+        width: 52px;
+        height: 52px;
+
+        margin-bottom: 20px;
+
+        font-size: 1rem;
+    }
+
+    .moreSpeakers__modalEyebrow {
+        margin-bottom: 8px;
+        font-size: 0.68rem;
+    }
+
+    .moreSpeakers__modalName {
+        font-size: clamp(1.6rem, 7vw, 2rem);
+        line-height: 1.15;
+    }
+
+    .moreSpeakers__modalDivider {
+        margin: 24px 0;
+    }
+
+    .moreSpeakers__modalSectionLabel {
+        margin-bottom: 10px;
+    }
+
+    .moreSpeakers__modalWorkshop {
+        font-size: 1.08rem;
+        line-height: 1.5;
+    }
+
+    .moreSpeakers__modalFooter {
+        margin-top: 32px;
+    }
+
+    .moreSpeakers__modalButton {
+        min-height: 50px;
+        border-radius: 10px;
+    }
+}
+
+@keyframes moreSpeakersModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(35px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes moreSpeakersBackdropIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .moreSpeakers__modal,
+    .moreSpeakers__modal::backdrop {
+        animation: none;
+    }
 }
