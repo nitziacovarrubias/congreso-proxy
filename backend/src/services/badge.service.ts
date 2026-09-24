@@ -26,6 +26,51 @@ const badgeStyles: Record<BadgeStyle, { label: string; file: string; color: stri
     GREEN: { label: "Verde", file: "green.svg", color: "#5cc18d" },
 };
 
+// Four fixed templates; promises also collapse simultaneous first requests.
+const templateCache: Partial<Record<BadgeStyle, Promise<Buffer>>> = {};
+const MAX_WAITING_BADGES = 5;
+const BADGE_WAIT_MS = 20_000;
+let badgeRenderBusy = false;
+const badgeRenderQueue: Array<{
+    resolve: () => void;
+    reject: (error: AppError) => void;
+    timer: ReturnType<typeof setTimeout>;
+}> = [];
+
+async function withBadgeRenderSlot<T>(work: () => Promise<T>): Promise<T> {
+    if (badgeRenderBusy) {
+        if (badgeRenderQueue.length >= MAX_WAITING_BADGES) {
+            throw new AppError(503, "BADGE_RENDER_BUSY", "Hay varias descargas de carnets en curso. Inténtalo de nuevo en unos segundos.");
+        }
+        await new Promise<void>((resolve, reject) => {
+            const waiter = {
+                resolve,
+                reject,
+                timer: setTimeout(() => {
+                    const index = badgeRenderQueue.indexOf(waiter);
+                    if (index !== -1) badgeRenderQueue.splice(index, 1);
+                    reject(new AppError(503, "BADGE_RENDER_BUSY", "La generación de carnets está ocupada. Inténtalo de nuevo en unos segundos."));
+                }, BADGE_WAIT_MS),
+            };
+            badgeRenderQueue.push(waiter);
+        });
+    } else {
+        badgeRenderBusy = true;
+    }
+
+    try {
+        return await work();
+    } finally {
+        const next = badgeRenderQueue.shift();
+        if (next) {
+            clearTimeout(next.timer);
+            next.resolve();
+        } else {
+            badgeRenderBusy = false;
+        }
+    }
+}
+
 function mmToPoints(mm: number) {
     return (mm / 25.4) * 72;
 }
@@ -92,19 +137,29 @@ function fallbackTemplate(style: BadgeStyle) {
     `);
 }
 
-async function templatePng(style: BadgeStyle) {
+async function buildTemplatePng(style: BadgeStyle) {
     try {
         const template = await readBadgeTemplate(style);
-        return await sharp(template, { density: 300, limitInputPixels: false })
+        return await sharp(template, { limitInputPixels: 16_000_000 })
             .resize(BADGE_SIZE.widthPx, BADGE_SIZE.heightPx, { fit: "cover" })
             .png()
             .toBuffer();
     } catch (error) {
         if (error instanceof AppError) throw error;
-        return sharp(fallbackTemplate(style), { density: 300, limitInputPixels: false })
+        return sharp(fallbackTemplate(style), { limitInputPixels: 16_000_000 })
             .resize(BADGE_SIZE.widthPx, BADGE_SIZE.heightPx, { fit: "cover" })
             .png()
             .toBuffer();
+    }
+}
+
+async function templatePng(style: BadgeStyle) {
+    if (!templateCache[style]) templateCache[style] = buildTemplatePng(style);
+    try {
+        return await templateCache[style];
+    } catch (error) {
+        delete templateCache[style];
+        throw error;
     }
 }
 
@@ -166,29 +221,64 @@ async function getBadgeRegistration(registrationId: string) {
 
 export async function renderBadgePng(registrationId: string) {
     const registration = await getBadgeRegistration(registrationId);
-    const style = registration.badge!.style;
-    const base = await templatePng(style);
-    const fullName = [registration.firstName, registration.lastName, registration.secondLastName].filter(Boolean).join(" ");
-    const qr = await QRCode.toBuffer(registration.badge!.qrToken, {
-        errorCorrectionLevel: "H",
-        width: 350,
-        margin: 2,
-        color: { dark: "#000000", light: "#ffffff" },
+    return withBadgeRenderSlot(async () => {
+        const startedAt = Date.now();
+        const diagnostics = process.env.BADGE_MEMORY_DIAGNOSTICS === "1" ? [] as Array<{
+            stage: string; rssMb: number; heapUsedMb: number; externalMb: number; arrayBuffersMb: number;
+        }> : null;
+        const recordMemory = (stage: string) => {
+            if (!diagnostics) return;
+            const memory = process.memoryUsage();
+            diagnostics.push({
+                stage,
+                rssMb: Math.round(memory.rss / 1048576),
+                heapUsedMb: Math.round(memory.heapUsed / 1048576),
+                externalMb: Math.round(memory.external / 1048576),
+                arrayBuffersMb: Math.round(memory.arrayBuffers / 1048576),
+            });
+        };
+        recordMemory("before");
+        try {
+            const style = registration.badge!.style;
+            const base = await templatePng(style);
+            recordMemory("template");
+            const fullName = [registration.firstName, registration.lastName, registration.secondLastName].filter(Boolean).join(" ");
+            const qr = await QRCode.toBuffer(registration.badge!.qrToken, {
+                errorCorrectionLevel: "H",
+                width: 350,
+                margin: 2,
+                color: { dark: "#000000", light: "#ffffff" },
+            });
+            recordMemory("qr");
+            const overlay = textOverlay({
+                fullName,
+                packageName: registration.packageNameSnapshot,
+                folio: registration.folio,
+                style,
+            });
+            const png = await sharp(base)
+                .composite([
+                    { input: overlay, left: 0, top: 0 },
+                    { input: qr, left: 77, top: 276 },
+                ])
+                .withMetadata({ density: BADGE_SIZE.dpi })
+                .png({ compressionLevel: 9, adaptiveFiltering: true })
+                .toBuffer();
+            recordMemory("done");
+            if (diagnostics) console.info(JSON.stringify({
+                level: "info", message: "Badge PNG diagnostic", durationMs: Date.now() - startedAt,
+                outputBytes: png.length, memory: diagnostics,
+            }));
+            return png;
+        } catch (error) {
+            recordMemory("error");
+            if (diagnostics) console.error(JSON.stringify({
+                level: "error", message: "Badge PNG diagnostic failed", durationMs: Date.now() - startedAt,
+                memory: diagnostics,
+            }));
+            throw error;
+        }
     });
-    const overlay = textOverlay({
-        fullName,
-        packageName: registration.packageNameSnapshot,
-        folio: registration.folio,
-        style,
-    });
-
-    return sharp(base)
-        .composite([
-            { input: overlay, left: 0, top: 0 },
-            { input: qr, left: 77, top: 276 },
-        ])
-        .png({ compressionLevel: 9, adaptiveFiltering: true })
-        .toBuffer();
 }
 
 export async function renderBadgePdf(registrationId: string) {
