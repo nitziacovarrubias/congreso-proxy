@@ -19,7 +19,7 @@ export type Package = {
 export const PACKAGES: Package[] = [
     {
         name: "MEGABYTE",
-        price: 700,
+        price: 750,
         deposit: 400,
         tagline: "Acceso esencial al Congreso PROXY.",
         features: [
@@ -31,7 +31,7 @@ export const PACKAGES: Package[] = [
 
     {
         name: "GIGABYTE",
-        price: 900,
+        price: 950,
         deposit: 400,
         tagline: "Conferencias y una actividad especializada.",
         features: [
@@ -41,9 +41,10 @@ export const PACKAGES: Package[] = [
         cta: "Elegir GIGABYTE",
         accent: "gigabyte",
     },
+
     {
         name: "TERABYTE",
-        price: 980,
+        price: 1125,
         deposit: 600,
         tagline: "Una experiencia PROXY más completa.",
         features: [
@@ -59,7 +60,7 @@ export const PACKAGES: Package[] = [
 
     {
         name: "PETABYTE",
-        price: 1150,
+        price: 1270,
         deposit: 600,
         tagline: "La experiencia completa del Congreso PROXY.",
         features: [
