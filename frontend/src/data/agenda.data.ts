@@ -289,8 +289,10 @@ export const agenda: AgendaDay[] = [
                         speakers: [
                             "Eduardo Díaz Almada",
                             "Carlos Martínez",
+                            "Karina Lerma",
+                            "Arnulfo Ochoa",
                         ],
-                        note: "Participan Eduardo Díaz Almada y Carlos Martínez.",
+                        note: "Participan Eduardo Díaz Almada, Carlos Martínez, Karina Lerma y Arnulfo Ochoa.",
                     },
 
                     {
@@ -305,8 +307,11 @@ export const agenda: AgendaDay[] = [
 
                     {
                         time: "11:30–13:00",
-                        title: "Conferencia Especial",
+                        title: "Raquel Torres",
+                        subtitle: "Conferencia Especial",
                         tag: "normal",
+                        status: "confirmed",
+                        speakers: ["Raquel Torres"],
                     },
 
                     {

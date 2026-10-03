@@ -11,6 +11,9 @@ import fernandaImg from '../assets/speakers/fernanda_ochoa.jpeg';
 import jesusImg from '../assets/speakers/jesus_eduardo.jpeg'
 import helenaImg from '../assets/speakers/HelenaNoyola.jpg'
 import emmaImg from '../assets/speakers/EmmaMuller.jpg'
+import luicaImg from "../assets/speakers/luica_larios.jpeg";
+import karinaImg from "../assets/speakers/karina_lerma.jpeg";
+import arnulfoImg from "../assets/speakers/arnulfo_ochoa.jpeg";
 
 type Speaker = {
     name: string;
@@ -87,6 +90,24 @@ export default function SpeakersSection() {
                 img: helenaImg,
                 link: "https://www.linkedin.com/in/helenanoyola/",
                 linkType: "linkedin",
+            },
+            {
+                name: "Luica Larios",
+                role: "",
+                company: "Conferencista",
+                img: luicaImg,
+            },
+            {
+                name: "Karina Lerma",
+                role: "",
+                company: "Panelista",
+                img: karinaImg,
+            },
+            {
+                name: "Arnulfo Ochoa",
+                role: "",
+                company: "Panelista",
+                img: arnulfoImg,
             },
         ],
         []

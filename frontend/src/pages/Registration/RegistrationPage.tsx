@@ -12,6 +12,8 @@ import {
     HiOutlineIdentification,
     HiOutlineMail,
     HiOutlinePhone,
+    HiOutlineSearch,
+    HiOutlineLocationMarker,
 } from "react-icons/hi";
 import { Helmet } from "react-helmet-async";
 
@@ -33,7 +35,7 @@ import type {
 } from "../../lib/types";
 
 import InstitutionInput from "../../components/InstitutionInput";
-import { NSS_URL } from "../../lib/institutions";
+import { L5_MAPS_URL, NSS_URL } from "../../lib/institutions";
 import { isHighSchoolPackage } from "../../lib/packages";
 
 import "./RegistrationPage.css";
@@ -204,6 +206,8 @@ export default function RegistrationPage() {
     const [fieldErrors, setFieldErrors] =
         useState<FieldErrors>({});
 
+    const [academicNotice, setAcademicNotice] = useState<string | null>(null);
+
     const [submitting, setSubmitting] =
         useState(false);
 
@@ -335,6 +339,20 @@ export default function RegistrationPage() {
             ...current,
             [key]: value,
         }));
+    };
+
+    const selectAcademicLevel = (level: AcademicLevel) => {
+        if (highSchoolPackage && level === "UNIVERSITY") {
+            setAcademicNotice(`Seleccionaste ${selectedPackage?.name}, un paquete para preparatoria. Para elegir universidad, cambia el paquete en el paso 1.`);
+            return;
+        }
+        if (!highSchoolPackage && level === "HIGH_SCHOOL") {
+            setAcademicNotice(`Seleccionaste ${selectedPackage?.name}, un paquete para universidad. Para elegir preparatoria, cambia el paquete en el paso 1.`);
+            return;
+        }
+        setAcademicNotice(null);
+        set("academicLevel", level);
+        if (level === "HIGH_SCHOOL") set("isITHStudent", false);
     };
 
     const changeCountry = (
@@ -832,7 +850,9 @@ export default function RegistrationPage() {
                     {["PENDING_CONTACT", "PAYMENT_PENDING", "PAYMENT_REVIEW"].includes(receipt.status) && (
                         <div className="registrationSuccess__contactNotice">
                             Acude al edificio L5 del ITH, de lunes a viernes de 11:00 a. m. a 3:00 p. m., para realizar tu pago y obtener tu recibo.{" "}
-                            <a href="https://www.google.com/maps/place/Lab+Sistemas+e+Inform%C3%A1tica+L5/@29.098017,-110.997934,19z/data=!4m14!1m7!3m6!1s0x86ce84005d866af1:0x2038522b05fb76c!2sInstituto+Tecnol%C3%B3gico+de+Hermosillo!8m2!3d29.0990283!4d-110.9976819!16s%2Fg%2F122czvtd!3m5!1s0x86ce85000c9b249f:0x89194509ea907c47!8m2!3d29.0982104!4d-110.9982972!16s%2Fg%2F11wbgp0dhv?entry=ttu&g_ep=EgoyMDI2MDkzMC4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">Ver ubicación</a>
+                            <a className="institutionHelpLink" href={L5_MAPS_URL} target="_blank" rel="noopener noreferrer">
+                                <HiOutlineLocationMarker aria-hidden="true" /> Ver ubicación en Google Maps
+                            </a>
                         </div>
                     )}
 
@@ -1070,7 +1090,10 @@ export default function RegistrationPage() {
                                                             item.color,
                                                     } as React.CSSProperties
                                                 }
-                                                onClick={() => selectPackage(item.id)}
+                                                onClick={() => {
+                                                    setAcademicNotice(null);
+                                                    selectPackage(item.id);
+                                                }}
                                                 aria-pressed={
                                                     form.packageId ===
                                                     item.id
@@ -1617,7 +1640,6 @@ export default function RegistrationPage() {
                                         {/* Nivel académico */}
 
                                         <fieldset
-                                            disabled={highSchoolPackage}
                                             className={`registrationChoice ${
                                                 fieldErrors.academicLevel
                                                     ? "is-invalid"
@@ -1642,18 +1664,8 @@ export default function RegistrationPage() {
                                                             ? "is-selected"
                                                             : ""
                                                     }
-                                                    disabled={!highSchoolPackage}
-                                                    onClick={() => {
-                                                        set(
-                                                            "academicLevel",
-                                                            "HIGH_SCHOOL"
-                                                        );
-
-                                                        set(
-                                                            "isITHStudent",
-                                                            false
-                                                        );
-                                                    }}
+                                                    aria-pressed={form.academicLevel === "HIGH_SCHOOL"}
+                                                    onClick={() => selectAcademicLevel("HIGH_SCHOOL")}
                                                 >
                                                     Preparatoria
                                                 </button>
@@ -1666,12 +1678,8 @@ export default function RegistrationPage() {
                                                             ? "is-selected"
                                                             : ""
                                                     }
-                                                    onClick={() =>
-                                                        set(
-                                                            "academicLevel",
-                                                            "UNIVERSITY"
-                                                        )
-                                                    }
+                                                    aria-pressed={form.academicLevel === "UNIVERSITY"}
+                                                    onClick={() => selectAcademicLevel("UNIVERSITY")}
                                                 >
                                                     Universidad
                                                 </button>
@@ -1687,6 +1695,13 @@ export default function RegistrationPage() {
                                                 </small>
                                             )}
                                         </fieldset>
+
+                                        {academicNotice && (
+                                            <p className="registrationAcademicNotice" role="status">
+                                                <HiExclamationCircle aria-hidden="true" />
+                                                {academicNotice}
+                                            </p>
+                                        )}
 
                                         {/* ¿ITH? */}
 
@@ -1898,7 +1913,7 @@ export default function RegistrationPage() {
                                                     <input value={form.nss} required inputMode="numeric" maxLength={11} autoComplete="off"
                                                         onChange={(event) => set("nss", event.target.value.replace(/\D/g, "").slice(0, 11))}
                                                         aria-invalid={Boolean(fieldErrors.nss)} aria-describedby="registration-nss-help" />
-                                                    <small id="registration-nss-help"><a href={NSS_URL} target="_blank" rel="noopener noreferrer">Consulta tu NSS</a></small>
+                                                    <small id="registration-nss-help"><a className="institutionHelpLink" href={NSS_URL} target="_blank" rel="noopener noreferrer"><HiOutlineSearch aria-hidden="true" /> Consulta tu NSS</a></small>
                                                     {fieldErrors.nss && <small className="registrationFieldError"><HiExclamationCircle />{fieldErrors.nss}</small>}
                                                 </label>
                                             </div>

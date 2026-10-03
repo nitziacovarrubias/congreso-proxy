@@ -1145,7 +1145,7 @@ export default function AdminParticipants() {
             <span>NSS (opcional)</span>
             <input className="adminInput" value={edit.nss} inputMode="numeric" maxLength={11}
               onChange={(event) => setEdit({ ...edit, nss: event.target.value.replace(/\D/g, "").slice(0, 11) })} />
-            <small><a href={NSS_URL} target="_blank" rel="noopener noreferrer">Consulta tu NSS</a></small>
+            <small><a className="institutionHelpLink" href={NSS_URL} target="_blank" rel="noopener noreferrer"><HiOutlineSearch aria-hidden="true" /> Consulta tu NSS</a></small>
           </label>}
           {edit.isStudent && !edit.isITHStudent && <label className="adminField adminField--wide">
             <span>Institución</span>

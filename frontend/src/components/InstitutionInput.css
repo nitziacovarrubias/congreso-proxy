@@ -1,0 +1,29 @@
+.institutionHelpLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    max-width: 100%;
+    color: #075bd7;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+    transition: color 160ms ease;
+}
+
+.institutionHelpLink:hover {
+    color: #003f9b;
+    text-decoration-thickness: 2px;
+}
+
+.institutionHelpLink:focus-visible {
+    outline: 2px solid #075bd7;
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+.institutionHelpLink svg {
+    width: 1.1em;
+    height: 1.1em;
+    flex-shrink: 0;
+}

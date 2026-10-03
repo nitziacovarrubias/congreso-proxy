@@ -1626,6 +1626,23 @@ button:not(.is-selected) {
    SUMMARY
 ============================================================ */
 
+.registrationAcademicNotice {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: -10px 0 24px;
+    color: #28577d;
+    font-size: 0.85rem;
+    line-height: 1.55;
+}
+
+.registrationAcademicNotice svg {
+    flex-shrink: 0;
+    margin-top: 3px;
+    width: 18px;
+    height: 18px;
+}
+
 .registrationSummary {
     display: grid;
 
@@ -2634,6 +2651,8 @@ button:not(.is-selected) {
 
     .registrationChoice button {
         min-width: 0;
+        padding: 0 10px;
+        font-size: 0.9rem;
     }
 
 

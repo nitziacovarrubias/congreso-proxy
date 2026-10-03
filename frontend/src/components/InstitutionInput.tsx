@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { UNIVERSITIES } from "../lib/institutions";
+import { HIGH_SCHOOLS, UNIVERSITIES } from "../lib/institutions";
+import "./InstitutionInput.css";
 
 type Props = {
     value: string;
@@ -11,29 +12,28 @@ type Props = {
 };
 
 export default function InstitutionInput({ value, onChange, university, invalid, selectClassName, inputClassName }: Props) {
-    const [otherSelected, setOtherSelected] = useState(false);
-    const known = UNIVERSITIES.some((name) => name === value);
-    const other = otherSelected || Boolean(value && !known);
-
-    if (!university) return (
-        <input className={inputClassName} value={value} maxLength={150} placeholder="Nombre de tu preparatoria"
-            onChange={(event) => onChange(event.target.value)} aria-invalid={invalid} />
-    );
+    const kind = university ? "university" : "high-school";
+    const [otherSelected, setOtherSelected] = useState<typeof kind | null>(null);
+    const institutions: readonly string[] = university ? UNIVERSITIES : HIGH_SCHOOLS;
+    const known = institutions.includes(value);
+    const other = otherSelected === kind || Boolean(value && !known);
+    const label = university ? "Universidad" : "Preparatoria";
+    const placeholder = university ? "Nombre de tu universidad" : "Nombre de tu preparatoria";
 
     return (
         <>
             <select className={selectClassName} value={other ? "OTHER" : value}
-                aria-label="Universidad" aria-invalid={invalid}
+                aria-label={label} aria-invalid={invalid}
                 onChange={(event) => {
-                    setOtherSelected(event.target.value === "OTHER");
+                    setOtherSelected(event.target.value === "OTHER" ? kind : null);
                     onChange(event.target.value === "OTHER" ? "" : event.target.value);
                 }}>
-                <option value="">Selecciona tu universidad</option>
-                {UNIVERSITIES.map((name) => <option key={name} value={name}>{name}</option>)}
+                <option value="">{university ? "Selecciona tu universidad" : "Selecciona tu preparatoria"}</option>
+                {institutions.map((name) => <option key={name} value={name}>{name}</option>)}
                 <option value="OTHER">Otra…</option>
             </select>
             {other && <input className={inputClassName} value={value} maxLength={150}
-                aria-label="Nombre de tu universidad" placeholder="Nombre de tu universidad"
+                aria-label={placeholder} placeholder={placeholder}
                 onChange={(event) => onChange(event.target.value)} aria-invalid={invalid} />}
         </>
     );
