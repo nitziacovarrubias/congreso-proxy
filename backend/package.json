@@ -19,7 +19,8 @@
     "prisma:deploy": "prisma migrate deploy",
     "prisma:seed": "prisma db seed",
     "accounts:provision": "node --import tsx prisma/provisionAccounts.ts",
-    "prisma:validate": "prisma validate"
+    "prisma:validate": "prisma validate",
+    "release:check": "node --import tsx scripts/check-production-upgrade.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.2",

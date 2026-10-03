@@ -47,6 +47,7 @@ const registrationFields = z.object({
     controlNumber: z.string().trim().max(30).optional().nullable(),
     institutionName: z.string().trim().max(150).optional().nullable(),
     career: z.string().trim().max(150).optional().nullable(),
+    nss: z.string().trim().regex(/^\d{11}$/, "El NSS debe contener 11 dígitos").or(z.literal("")).optional().nullable(),
     semester: z.coerce
         .number()
         .int()
@@ -95,11 +96,20 @@ export const publicRegistrationSchema = registrationFields
         privacyConsent: z.literal(true, { error: "Debes aceptar el aviso de privacidad" }),
         website: z.string().max(0).optional(),
     })
-    .superRefine(validateAcademicFields);
+    .superRefine((data, ctx) => {
+        validateAcademicFields(data, ctx);
+        if (data.isStudent && data.isITHStudent && !data.nss?.trim()) {
+            ctx.addIssue({ code: "custom", path: ["nss"], message: "El NSS es obligatorio para estudiantes del ITH" });
+        }
+    });
 
-export const adminRegistrationSchema = registrationFields.superRefine(validateAcademicFields);
+const adminRegistrationFields = registrationFields.extend({
+    shirtSize: z.enum(["XS", "S", "M", "L", "XL", "XXL"]).optional().nullable(),
+});
 
-export const registrationPatchSchema = registrationFields.partial();
+export const adminRegistrationSchema = adminRegistrationFields.superRefine(validateAcademicFields);
+
+export const registrationPatchSchema = adminRegistrationFields.partial();
 
 export const paymentSchema = z.object({
     amount: z.coerce.number().positive("La cantidad debe ser mayor a cero").max(999999.99),

@@ -165,6 +165,8 @@ model Registration {
   controlNumber        String?
   institutionName      String?
   career               String?
+  nss                  String?            @db.VarChar(11)
+  shirtSize            String?            @db.VarChar(3)
   semester             Int?
   status               RegistrationStatus @default(PENDING_CONTACT)
   source               RegistrationSource @default(PUBLIC_FORM)

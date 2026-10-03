@@ -14,6 +14,8 @@ if (!seedPassword || seedPassword.length < 10) {
 }
 
 const packages = [
+    { slug: "byte", name: "BYTE", description: "Acceso a conferencias para preparatoria.", price: "400.00", color: "#075ff0", displayOrder: -2 },
+    { slug: "kilobyte", name: "KILOBYTE", description: "Conferencias y un taller a elección para preparatoria.", price: "500.00", color: "#7c3aed", displayOrder: -1 },
     {
         slug: "megabyte",
         name: "MEGABYTE",

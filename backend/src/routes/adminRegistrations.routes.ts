@@ -24,6 +24,7 @@ adminRegistrationsRouter.get("/export", async (req, res) => {
     columns: [
       { header: "Folio", key: "folio", width: 22 }, { header: "Participante", key: "name", width: 36 },
       { header: "Correo", key: "email", width: 30 }, { header: "Teléfono", key: "phone", width: 20 },
+      { header: "NSS", key: "nss", width: 18 }, { header: "Talla de camiseta", key: "shirtSize", width: 20 },
       { header: "Paquete", key: "package", width: 18 }, { header: "Estado", key: "financialStatus", width: 16 },
       { header: "Precio", key: "price", width: 16, format: "currency" }, { header: "Recibido", key: "amountPaid", width: 16, format: "currency" },
       { header: "Saldo", key: "balance", width: 16, format: "currency" }, { header: "Responsable", key: "owner", width: 32 },
@@ -33,6 +34,7 @@ adminRegistrationsRouter.get("/export", async (req, res) => {
     ],
     rows: items.map((item) => ({
       folio: item.folio, name: [item.firstName, item.lastName, item.secondLastName].filter(Boolean).join(" "), email: item.email, phone: item.phone,
+      nss: item.nss, shirtSize: item.shirtSize,
       package: item.packageNameSnapshot, financialStatus: labels[item.financialStatus], price: Number(item.packagePriceSnapshot), amountPaid: Number(item.amountPaid),
       balance: Math.max(Number(item.packagePriceSnapshot) - Number(item.amountPaid), 0), owner: item.paymentOwner?.fullName, workshop: item.workshop?.name,
       visit: item.visit?.name, badgeStyle: item.badgeStyle, attendance: item._count.attendanceRecords, createdAt: item.createdAt,

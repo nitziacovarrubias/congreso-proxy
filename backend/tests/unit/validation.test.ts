@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { publicRegistrationSchema } from "../../src/validators/schemas.js";
+import { adminRegistrationSchema, publicRegistrationSchema, registrationPatchSchema } from "../../src/validators/schemas.js";
+import { validatePackageAcademicLevel } from "../../src/utils/packages.js";
 import { normalizeInternationalPhone } from "../../src/utils/phone.js";
 import { randomToken } from "../../src/utils/crypto.js";
 
@@ -16,6 +17,7 @@ const valid = {
     controlNumber: "23330494",
     institutionName: null,
     career: "Ingeniería en Sistemas Computacionales",
+    nss: "01234567890",
     semester: 5,
     privacyConsent: true as const,
     website: "",
@@ -64,5 +66,32 @@ describe("normalización y tokens", () => {
         expect(first).not.toBe(second);
         expect(first).not.toContain("Nitzia");
         expect(first.length).toBeGreaterThan(30);
+    });
+});
+
+describe("nuevos campos compatibles con registros existentes", () => {
+    it("exige NSS solo en nuevos registros públicos del ITH", () => {
+        expect(publicRegistrationSchema.safeParse({ ...valid, nss: null }).success).toBe(false);
+        expect(adminRegistrationSchema.safeParse({ ...valid, nss: null }).success).toBe(true);
+        expect(registrationPatchSchema.safeParse({ shirtSize: "XL" }).success).toBe(true);
+    });
+    it("conserva ceros iniciales y rechaza NSS de longitud incorrecta", () => {
+        expect(publicRegistrationSchema.parse(valid).nss).toBe("01234567890");
+        expect(publicRegistrationSchema.safeParse({ ...valid, nss: "123" }).success).toBe(false);
+        expect(adminRegistrationSchema.safeParse({ ...valid, nss: "1234567890x" }).success).toBe(false);
+    });
+    it("no exige NSS para estudiantes externos", () => {
+        expect(publicRegistrationSchema.safeParse({ ...valid, isITHStudent: false, nss: null, institutionName: "Universidad de Sonora" }).success).toBe(true);
+    });
+    it("permite seis tallas o ausencia de talla", () => {
+        for (const shirtSize of ["XS", "S", "M", "L", "XL", "XXL", null]) {
+            expect(registrationPatchSchema.safeParse({ shirtSize }).success).toBe(true);
+        }
+        expect(registrationPatchSchema.safeParse({ shirtSize: "XXXL" }).success).toBe(false);
+    });
+    it("reserva BYTE y KILOBYTE para preparatoria", () => {
+        expect(() => validatePackageAcademicLevel("byte", valid)).toThrow();
+        expect(() => validatePackageAcademicLevel("kilobyte", { ...valid, academicLevel: "HIGH_SCHOOL", isITHStudent: false })).not.toThrow();
+        expect(() => validatePackageAcademicLevel("megabyte", { ...valid, academicLevel: "HIGH_SCHOOL", isITHStudent: false })).toThrow();
     });
 });

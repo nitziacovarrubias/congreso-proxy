@@ -6,6 +6,8 @@ import { writeAudit } from "./audit.service.js";
 
 export function packageEntitlements(packageSlug: string) {
   const slug = packageSlug.toLowerCase();
+  if (slug === "byte") return { workshop: false, visit: false, exclusive: false };
+  if (slug === "kilobyte") return { workshop: true, visit: false, exclusive: false };
   if (slug.includes("megabyte")) return { workshop: false, visit: false, exclusive: false };
   if (slug.includes("gigabyte")) return { workshop: true, visit: true, exclusive: true };
   return { workshop: true, visit: true, exclusive: false };
@@ -18,8 +20,8 @@ export async function validateAssignments(input: {
   visitId?: string | null;
 }) {
   const entitlement = packageEntitlements(input.packageSlug);
-  if (!entitlement.workshop && (input.workshopId || input.visitId)) {
-    throw new AppError(400, "ACTIVITY_NOT_INCLUDED", "El paquete Megabyte no incluye taller ni visita industrial.");
+  if ((!entitlement.workshop && input.workshopId) || (!entitlement.visit && input.visitId)) {
+    throw new AppError(400, "ACTIVITY_NOT_INCLUDED", "La actividad seleccionada no está incluida en este paquete.");
   }
   if (entitlement.exclusive && input.workshopId && input.visitId) {
     throw new AppError(400, "ACTIVITY_SELECTION_EXCLUSIVE", "El paquete Gigabyte permite elegir un taller o una visita industrial, no ambos.");
@@ -32,6 +34,19 @@ export async function validateAssignments(input: {
   if ((input.workshopId && !workshop) || (input.visitId && !visit)) {
     throw new AppError(400, "INVALID_ACTIVITY", "El taller o visita seleccionado no está disponible.");
   }
+}
+
+// La fila bloqueada evita que dos pagos simultáneos ocupen la última plaza.
+export async function validateHighSchoolWorkshopCapacity(tx: Prisma.TransactionClient, input: {
+  packageSlug: string; workshopId?: string | null; registrationId: string;
+}) {
+  if (input.packageSlug.toLowerCase() !== "kilobyte" || !input.workshopId) return;
+  await tx.$queryRaw`SELECT "id" FROM "Activity" WHERE "id" = ${input.workshopId} FOR UPDATE`;
+  const workshop = await tx.activity.findUniqueOrThrow({ where: { id: input.workshopId } });
+  const assigned = await tx.registration.count({ where: {
+    workshopId: input.workshopId, deletedAt: null, id: { not: input.registrationId },
+  } });
+  if (assigned >= workshop.capacity) throw new AppError(409, "ACTIVITY_FULL", "El taller seleccionado ya no tiene cupo.");
 }
 
 export async function listActivities(type?: ActivityType, includeInactive = true) {

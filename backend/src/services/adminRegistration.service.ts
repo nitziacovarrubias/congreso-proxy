@@ -4,7 +4,8 @@ import { AppError } from "../utils/errors.js";
 import { cleanOptional } from "../utils/text.js";
 import { normalizeInternationalPhone } from "../utils/phone.js";
 import { consumeProtectedAction } from "./actionAuthorization.service.js";
-import { packageEntitlements, validateAssignments } from "./activity.service.js";
+import { packageEntitlements, validateAssignments, validateHighSchoolWorkshopCapacity } from "./activity.service.js";
+import { isHighSchoolPackage, validatePackageAcademicLevel } from "../utils/packages.js";
 import { writeAudit } from "./audit.service.js";
 import { ensureBadge, getActiveEvent } from "./registration.service.js";
 
@@ -89,6 +90,9 @@ function assignmentsForPackage(input: {
   currentPackageSlug: string; nextPackageSlug: string; currentWorkshopId: string | null; currentVisitId: string | null; data: Record<string, unknown>;
 }) {
   const entitlement = packageEntitlements(input.nextPackageSlug);
+  if ((!entitlement.workshop && input.data.workshopId) || (!entitlement.visit && input.data.visitId)) {
+    throw new AppError(400, "ACTIVITY_NOT_INCLUDED", "La actividad seleccionada no está incluida en este paquete.");
+  }
   if (!entitlement.workshop) return { workshopId: null, visitId: null };
   const packageChanged = input.currentPackageSlug !== input.nextPackageSlug;
   const hasWorkshop = Object.hasOwn(input.data, "workshopId");
@@ -96,7 +100,7 @@ function assignmentsForPackage(input: {
   if (entitlement.exclusive && packageChanged && input.currentWorkshopId && input.currentVisitId && !hasWorkshop && !hasVisit) return { workshopId: null, visitId: null };
   return {
     workshopId: hasWorkshop ? (typeof input.data.workshopId === "string" ? input.data.workshopId : null) : input.currentWorkshopId,
-    visitId: hasVisit ? (typeof input.data.visitId === "string" ? input.data.visitId : null) : input.currentVisitId,
+    visitId: entitlement.visit ? (hasVisit ? (typeof input.data.visitId === "string" ? input.data.visitId : null) : input.currentVisitId) : null,
   };
 }
 
@@ -106,41 +110,64 @@ export async function updateRegistration(input: { id: string; data: Record<strin
   const packageId = typeof input.data.packageId === "string" ? input.data.packageId : current.packageId;
   const selectedPackage = packageId !== current.packageId ? await prisma.package.findFirst({ where: { id: packageId, eventId: current.eventId, isActive: true } }) : current.package;
   if (!selectedPackage) throw new AppError(400, "INVALID_PACKAGE", "El paquete seleccionado no está disponible.");
-  const assignments = assignmentsForPackage({ currentPackageSlug: current.package.slug, nextPackageSlug: selectedPackage.slug, currentWorkshopId: current.workshopId, currentVisitId: current.visitId, data: input.data });
-  await validateAssignments({ eventId: current.eventId, packageSlug: selectedPackage.slug, ...assignments });
+  const packageChanged = selectedPackage.id !== current.packageId;
+  const assignmentRequested = packageChanged || ["workshopId", "visitId"].some((key) => Object.hasOwn(input.data, key));
+  const assignments = assignmentRequested
+    ? assignmentsForPackage({ currentPackageSlug: current.package.slug, nextPackageSlug: selectedPackage.slug, currentWorkshopId: current.workshopId, currentVisitId: current.visitId, data: input.data })
+    : { workshopId: current.workshopId, visitId: current.visitId };
+  if (assignmentRequested) await validateAssignments({ eventId: current.eventId, packageSlug: selectedPackage.slug, ...assignments });
 
   const isStudent = typeof input.data.isStudent === "boolean" ? input.data.isStudent : current.isStudent;
   const academicLevel = isStudent ? (typeof input.data.academicLevel === "string" ? input.data.academicLevel : current.academicLevel) : "NOT_APPLICABLE";
   const isITHStudent = isStudent && academicLevel === "UNIVERSITY" ? (typeof input.data.isITHStudent === "boolean" ? input.data.isITHStudent : current.isITHStudent) : false;
   const controlNumber = isITHStudent ? cleanOptional(input.data.controlNumber ?? current.controlNumber) ?? null : null;
   const institutionName = isStudent && !isITHStudent ? cleanOptional(input.data.institutionName ?? current.institutionName) ?? null : null;
-  if (isITHStudent && !controlNumber) throw new AppError(400, "CONTROL_NUMBER_REQUIRED", "El número de control es obligatorio para estudiantes del ITH.");
-  if (isStudent && !isITHStudent && !institutionName) throw new AppError(400, "INSTITUTION_REQUIRED", "La institución es obligatoria.");
+  const academicChanged = ["isStudent", "academicLevel", "isITHStudent", "controlNumber", "institutionName", "career", "semester"].some((key) => Object.hasOwn(input.data, key));
+  if (packageChanged || academicChanged) {
+    validatePackageAcademicLevel(selectedPackage.slug, { isStudent, academicLevel, isITHStudent });
+    if (isITHStudent && !controlNumber) throw new AppError(400, "CONTROL_NUMBER_REQUIRED", "El número de control es obligatorio para estudiantes del ITH.");
+    if (isStudent && !isITHStudent && !institutionName) throw new AppError(400, "INSTITUTION_REQUIRED", "La institución es obligatoria.");
+  }
 
-  const price = new Prisma.Decimal(selectedPackage.price);
-  const nextFinancialStatus = calculateFinancialStatus(new Prisma.Decimal(current.amountPaid), price);
+  const price = new Prisma.Decimal(packageChanged ? selectedPackage.price : current.packagePriceSnapshot);
+  const nextFinancialStatus = packageChanged ? calculateFinancialStatus(new Prisma.Decimal(current.amountPaid), price) : current.financialStatus;
+  if (assignmentRequested && isHighSchoolPackage(selectedPackage.slug) && assignments.workshopId && nextFinancialStatus !== "PAID") {
+    throw new AppError(400, "PAYMENT_REQUIRED_FOR_WORKSHOP", "Liquida KILOBYTE antes de elegir un taller.");
+  }
   const badgeStyle = typeof input.data.badgeStyle === "string" ? input.data.badgeStyle as BadgeStyle : current.badgeStyle;
   const data: Prisma.RegistrationUncheckedUpdateInput = {
-    packageId: selectedPackage.id, packageNameSnapshot: selectedPackage.name, packagePriceSnapshot: price,
-    financialStatus: nextFinancialStatus, status: nextFinancialStatus === "PAID" ? "CONFIRMED" : "PAYMENT_PENDING",
-    confirmedAt: nextFinancialStatus === "PAID" ? current.confirmedAt ?? new Date() : null,
-    workshopId: assignments.workshopId, visitId: assignments.visitId, badgeStyle,
+    ...(packageChanged ? {
+      packageId: selectedPackage.id, packageNameSnapshot: selectedPackage.name, packagePriceSnapshot: price,
+      financialStatus: nextFinancialStatus, status: nextFinancialStatus === "PAID" ? "CONFIRMED" : "PAYMENT_PENDING",
+      confirmedAt: nextFinancialStatus === "PAID" ? current.confirmedAt ?? new Date() : null,
+    } : {}),
+    ...(assignmentRequested ? { workshopId: assignments.workshopId, visitId: assignments.visitId } : {}),
+    ...(Object.hasOwn(input.data, "badgeStyle") ? { badgeStyle } : {}),
     ...(typeof input.data.firstName === "string" ? { firstName: input.data.firstName.trim() } : {}),
     ...(typeof input.data.lastName === "string" ? { lastName: input.data.lastName.trim() } : {}),
     ...(Object.hasOwn(input.data, "secondLastName") ? { secondLastName: cleanOptional(input.data.secondLastName) ?? null } : {}),
     ...(Object.hasOwn(input.data, "email") ? { email: cleanOptional(input.data.email)?.toLowerCase() ?? null } : {}),
     ...(typeof input.data.phone === "string" ? { phone: normalizeInternationalPhone(input.data.phone) } : {}),
-    isStudent, academicLevel: academicLevel as AcademicLevel, isITHStudent, controlNumber, institutionName,
-    career: isITHStudent ? cleanOptional(input.data.career ?? current.career) ?? "Ingeniería en Sistemas Computacionales" : null,
-    semester: isITHStudent ? Number(input.data.semester ?? current.semester) || null : null,
+    ...(academicChanged || packageChanged ? {
+      isStudent, academicLevel: academicLevel as AcademicLevel, isITHStudent, controlNumber, institutionName,
+      career: isITHStudent ? cleanOptional(input.data.career ?? current.career) ?? null : null,
+      semester: isITHStudent ? Number(input.data.semester ?? current.semester) || null : null,
+    } : {}),
+    ...(Object.hasOwn(input.data, "nss") ? { nss: cleanOptional(input.data.nss) ?? null } : {}),
+    ...(Object.hasOwn(input.data, "shirtSize") ? { shirtSize: input.data.shirtSize as string | null } : {}),
     ...(Object.hasOwn(input.data, "notes") ? { notes: cleanOptional(input.data.notes) ?? null } : {}),
   };
   return prisma.$transaction(async (tx) => {
+    if (assignments.workshopId !== current.workshopId) {
+      await validateHighSchoolWorkshopCapacity(tx, { packageSlug: selectedPackage.slug, workshopId: assignments.workshopId, registrationId: input.id });
+    }
     const updated = await tx.registration.update({ where: { id: input.id }, data });
-    if (nextFinancialStatus === "PAID") {
-      await ensureBadge(tx, input.id, badgeStyle);
-      await tx.badge.updateMany({ where: { registrationId: input.id }, data: { style: badgeStyle, status: "ACTIVE", generatedAt: new Date() } });
-    } else await tx.badge.updateMany({ where: { registrationId: input.id }, data: { status: "REVOKED" } });
+    if (packageChanged) {
+      if (nextFinancialStatus === "PAID") await ensureBadge(tx, input.id, badgeStyle);
+      else await tx.badge.updateMany({ where: { registrationId: input.id }, data: { status: "REVOKED" } });
+    } else if (badgeStyle !== current.badgeStyle) {
+      await tx.badge.updateMany({ where: { registrationId: input.id }, data: { style: badgeStyle } });
+    }
     await writeAudit(tx, { adminId: input.adminId, action: "REGISTRATION_EDITED", entityType: "Registration", entityId: input.id, metadata: { changedFields: Object.keys(input.data), financialStatus: nextFinancialStatus }, ipAddress: input.ipAddress });
     return updated;
   });
@@ -160,7 +187,11 @@ export async function recordPayment(input: {
   const remaining = Prisma.Decimal.max(new Prisma.Decimal(registration.packagePriceSnapshot).minus(registration.amountPaid), 0);
   if (input.targetStatus === "PAID" && !amount.equals(remaining)) throw new AppError(400, "PAYMENT_MUST_MATCH_REMAINING", `Para marcar como pagado registra exactamente $${remaining.toFixed(2)}.`);
   if (input.targetStatus === "PARTIAL" && amount.greaterThanOrEqualTo(remaining)) throw new AppError(400, "PARTIAL_PAYMENT_TOO_HIGH", `El abono debe ser menor al saldo de $${remaining.toFixed(2)}.`);
+  if (registration.package.slug.toLowerCase() === "kilobyte" && assignments.workshopId && input.targetStatus !== "PAID") {
+    throw new AppError(400, "PAYMENT_REQUIRED_FOR_WORKSHOP", "Liquida KILOBYTE antes de elegir un taller.");
+  }
   return prisma.$transaction(async (tx) => {
+    await validateHighSchoolWorkshopCapacity(tx, { packageSlug: registration.package.slug, workshopId: assignments.workshopId, registrationId: registration.id });
     const now = new Date();
     const nextAmount = new Prisma.Decimal(registration.amountPaid).plus(amount);
     const nextStatus = calculateFinancialStatus(nextAmount, new Prisma.Decimal(registration.packagePriceSnapshot));

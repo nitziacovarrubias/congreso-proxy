@@ -11,6 +11,7 @@
     "db:migrate": "npm --prefix backend run prisma:migrate",
     "db:deploy": "npm --prefix backend run prisma:deploy",
     "db:seed": "npm --prefix backend run prisma:seed",
+    "release:check": "npm --prefix backend run release:check --",
     "accounts:provision": "npm --prefix backend run accounts:provision",
     "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
     "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",

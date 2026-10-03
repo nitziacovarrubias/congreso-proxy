@@ -5,6 +5,7 @@ import { makeFolio, randomToken } from "../utils/crypto.js";
 import { cleanOptional } from "../utils/text.js";
 import { normalizeInternationalPhone } from "../utils/phone.js";
 import { writeAudit } from "./audit.service.js";
+import { validatePackageAcademicLevel } from "../utils/packages.js";
 
 export type RegistrationInput = {
     packageId: string;
@@ -19,6 +20,8 @@ export type RegistrationInput = {
     controlNumber?: string | null;
     institutionName?: string | null;
     career?: string | null;
+    nss?: string | null;
+    shirtSize?: string | null;
     semester?: number | null;
     notes?: string | null;
     privacyConsent?: boolean;
@@ -88,6 +91,10 @@ export async function createRegistration(input: {
 
     const selectedPackage = event.packages.find((item) => item.id === input.data.packageId);
     if (!selectedPackage) throw new AppError(400, "INVALID_PACKAGE", "El paquete seleccionado no está disponible.");
+    validatePackageAcademicLevel(selectedPackage.slug, input.data);
+    if (input.source === "PUBLIC_FORM" && input.data.isStudent && input.data.isITHStudent && !/^\d{11}$/.test(input.data.nss?.trim() ?? "")) {
+        throw new AppError(400, "NSS_REQUIRED", "El NSS debe contener 11 dígitos para estudiantes del ITH.");
+    }
 
     const phone = normalizeInternationalPhone(input.data.phone);
     const email = input.data.email?.trim().toLowerCase() || null;
@@ -120,6 +127,8 @@ export async function createRegistration(input: {
                 controlNumber: input.data.isITHStudent ? controlNumber : null,
                 institutionName: input.data.isStudent && !input.data.isITHStudent ? cleanOptional(input.data.institutionName) ?? null : null,
                 career: input.data.isITHStudent ? cleanOptional(input.data.career) ?? "Ingeniería en Sistemas Computacionales" : null,
+                nss: input.data.isITHStudent ? cleanOptional(input.data.nss) ?? null : null,
+                shirtSize: input.source === "ADMIN" ? input.data.shirtSize ?? null : null,
                 semester: input.data.isITHStudent ? input.data.semester ?? null : null,
                 status: input.source === "PUBLIC_FORM" ? "PENDING_CONTACT" : "PAYMENT_PENDING",
                 source: input.source,
