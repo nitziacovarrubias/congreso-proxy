@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import {
   HiBadgeCheck,
   HiDownload,
@@ -68,13 +68,17 @@ function whatsappLink(
   return `https://wa.me/${item.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hola, ${fullName(item)}. Te contactamos del Congreso PROXY para dar seguimiento a tu registro con folio ${item.folio}.`)}`;
 }
 
+import InstitutionInput from "../../components/InstitutionInput";
+import { NSS_URL, SHIRT_SIZES } from "../../lib/institutions";
+import { isHighSchoolPackage, packageEntitlements } from "../../lib/packages";
+import type { AcademicLevel } from "../../lib/types";
+
 type ReasonAction = { kind: "VOID"; paymentId: string } | { kind: "CANCEL" };
 export default function AdminParticipants() {
   const { user } = useAuth();
   const canWrite = Boolean(user?.permissions.includes("REGISTRATIONS_WRITE"));
   const canPay = Boolean(user?.permissions.includes("PAYMENTS_WRITE"));
   const canBadges = Boolean(user?.permissions.includes("BADGES_MANAGE"));
-  const navigate = useNavigate();
   const location = useLocation() as { state?: { toast?: string } };
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
@@ -102,6 +106,12 @@ export default function AdminParticipants() {
     phone: "",
     packageId: "",
     notes: "",
+    nss: "",
+    shirtSize: "",
+    institutionName: "",
+    isStudent: false,
+    academicLevel: "NOT_APPLICABLE" as AcademicLevel,
+    isITHStudent: false,
     workshopId: "",
     visitId: "",
     badgeStyle: "BLUE" as BadgeStyle,
@@ -159,6 +169,12 @@ export default function AdminParticipants() {
       phone: detail.data.phone,
       packageId: detail.data.package.id,
       notes: detail.data.notes ?? "",
+      nss: detail.data.nss ?? "",
+      shirtSize: detail.data.shirtSize ?? "",
+      institutionName: detail.data.institutionName ?? "",
+      isStudent: detail.data.isStudent,
+      academicLevel: detail.data.academicLevel,
+      isITHStudent: detail.data.isITHStudent,
       workshopId: detail.data.workshopId ?? "",
       visitId: detail.data.visitId ?? "",
       badgeStyle: detail.data.badgeStyle,
@@ -224,9 +240,12 @@ export default function AdminParticipants() {
   const selectedPackage = packages.data?.find(
     (item) => item.id === (editOpen ? edit.packageId : detail.data?.packageId),
   );
-  const entitlement = selectedPackage?.slug.toLowerCase() ?? "";
-  const allowsActivities = !entitlement.includes("megabyte");
-  const exclusiveActivity = entitlement.includes("gigabyte");
+  const entitlement = packageEntitlements(selectedPackage?.slug);
+  const highSchoolPackage = isHighSchoolPackage(selectedPackage?.slug);
+  const allowsActivities = entitlement.workshop && (!highSchoolPackage ||
+    (editOpen ? detail.data?.financialStatus === "PAID" : payment.targetStatus === "PAID"));
+  const allowsVisit = entitlement.visit;
+  const exclusiveActivity = entitlement.exclusive;
   const askPassword = (request: PasswordRequest) => setPasswordRequest(request);
   const restrictedBadge = () =>
     setActionError(
@@ -235,6 +254,19 @@ export default function AdminParticipants() {
 
   const saveEdit = () => {
     if (!detail.data || !canWrite) return;
+    if (edit.nss && !/^\d{11}$/.test(edit.nss)) {
+      setActionError("El NSS debe contener 11 dígitos.");
+      return;
+    }
+    const values = {
+      ...edit, secondLastName: edit.secondLastName || null, email: edit.email || null,
+      notes: edit.notes || null, nss: edit.nss || null, shirtSize: edit.shirtSize || null,
+      institutionName: edit.institutionName || null,
+      workshopId: edit.workshopId || null, visitId: edit.visitId || null,
+    };
+    const changes = Object.fromEntries(Object.entries(values).filter(([key, value]) =>
+      value !== (detail.data as unknown as Record<string, unknown>)[key]
+    ));
     askPassword({
       action: "EDIT_REGISTRATION",
       resourceId: detail.data.id,
@@ -245,14 +277,7 @@ export default function AdminParticipants() {
           () =>
             api.registrations.update(
               detail.data!.id,
-              {
-                ...edit,
-                secondLastName: edit.secondLastName || null,
-                email: edit.email || null,
-                notes: edit.notes || null,
-                workshopId: edit.workshopId || null,
-                visitId: edit.visitId || null,
-              },
+              changes,
               token,
             ),
           "Datos actualizados."
@@ -648,6 +673,8 @@ export default function AdminParticipants() {
                     <dt>Teléfono</dt>
                     <dd>{detail.data.phone}</dd>
                   </div>
+                  {detail.data.isITHStudent && <div><dt>NSS</dt><dd>{detail.data.nss || "—"}</dd></div>}
+                  <div><dt>Talla de camiseta</dt><dd>{detail.data.shirtSize || "Sin especificar"}</dd></div>
                   <div>
                     <dt>Taller</dt>
                     <dd>{detail.data.workshop?.name || "Sin asignar"}</dd>
@@ -776,6 +803,7 @@ export default function AdminParticipants() {
                             ))}
                           </select>
                         </label>
+                        {allowsVisit && (
                         <label className="adminField">
                           <span>Visita</span>
                           <select
@@ -794,6 +822,7 @@ export default function AdminParticipants() {
                             ))}
                           </select>
                         </label>
+                        )}
                       </>
                     )}
                     <button className="adminButton" onClick={savePayment}>
@@ -1042,6 +1071,10 @@ export default function AdminParticipants() {
                 setEdit({
                   ...edit,
                   packageId: e.target.value,
+                  ...(isHighSchoolPackage(packages.data?.find((item) => item.id === e.target.value)?.slug)
+                    ? { isStudent: true, academicLevel: "HIGH_SCHOOL", isITHStudent: false,
+                        institutionName: edit.academicLevel === "HIGH_SCHOOL" ? edit.institutionName : "" }
+                    : edit.academicLevel === "HIGH_SCHOOL" ? { academicLevel: "UNIVERSITY", institutionName: "" } : {}),
                   workshopId: "",
                   visitId: "",
                 })
@@ -1089,6 +1122,7 @@ export default function AdminParticipants() {
                   ))}
                 </select>
               </label>
+              {allowsVisit && (
               <label className="adminField">
                 <span>Visita</span>
                 <select
@@ -1104,8 +1138,27 @@ export default function AdminParticipants() {
                   ))}
                 </select>
               </label>
+              )}
             </>
           )}
+          {edit.isITHStudent && <label className="adminField">
+            <span>NSS (opcional)</span>
+            <input className="adminInput" value={edit.nss} inputMode="numeric" maxLength={11}
+              onChange={(event) => setEdit({ ...edit, nss: event.target.value.replace(/\D/g, "").slice(0, 11) })} />
+            <small><a href={NSS_URL} target="_blank" rel="noopener noreferrer">Consulta tu NSS</a></small>
+          </label>}
+          {edit.isStudent && !edit.isITHStudent && <label className="adminField adminField--wide">
+            <span>Institución</span>
+            <InstitutionInput value={edit.institutionName} onChange={(value) => setEdit({ ...edit, institutionName: value })}
+              university={edit.academicLevel === "UNIVERSITY"} selectClassName="adminSelect" inputClassName="adminInput" />
+          </label>}
+          <label className="adminField">
+            <span>Talla de camiseta (opcional)</span>
+            <select className="adminSelect" value={edit.shirtSize} onChange={(event) => setEdit({ ...edit, shirtSize: event.target.value })}>
+              <option value="">Sin especificar</option>
+              {SHIRT_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
+            </select>
+          </label>
           <label className="adminField adminField--wide">
             <span>Notas</span>
             <textarea

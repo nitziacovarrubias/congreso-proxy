@@ -1,10 +1,12 @@
-import React from "react";
+import { useState } from "react";
 import "../components/Packages/Packages.css";
 import PackageCard from "../components/Packages/PackageCard";
 import { PACKAGES } from "../data/packages.data";
 import robotWebp from "../assets/img/robot_right.webp";
 
 export default function Packages() {
+    const [audience, setAudience] = useState<"UNIVERSITY" | "HIGH_SCHOOL">("UNIVERSITY");
+    const visiblePackages = PACKAGES.filter((pkg) => (pkg.audience ?? "UNIVERSITY") === audience);
     return (
         <section id="paquetes" className="packages">
             <div className="packages__container">
@@ -16,13 +18,20 @@ export default function Packages() {
                     </h2>
 
                     <p className="packages__subtitle">
-                        Cuatro niveles pensados para que vivas el congreso como tú
-                        quieras: desde lo esencial hasta la experiencia deluxe.
+                        {audience === "HIGH_SCHOOL" ? "Carnets especiales para preparatorias." : <>
+                            Cuatro niveles pensados para que vivas el congreso como tú
+                            quieras: desde lo esencial hasta la experiencia deluxe.
+                        </>}
                     </p>
                 </header>
 
-                <div className="packages__grid">
-                    {PACKAGES.map((p) => {
+                <div className="packages__tabs" role="group" aria-label="Tipo de paquetes">
+                    <button type="button" aria-pressed={audience === "UNIVERSITY"} onClick={() => setAudience("UNIVERSITY")}>UNIVERSIDAD</button>
+                    <button type="button" aria-pressed={audience === "HIGH_SCHOOL"} onClick={() => setAudience("HIGH_SCHOOL")}>PREPARATORIA</button>
+                </div>
+
+                <div className={`packages__grid ${audience === "HIGH_SCHOOL" ? "packages__grid--highSchool" : ""}`}>
+                    {visiblePackages.map((p) => {
                         const isDeluxe =
                             p.name.trim().toLowerCase() === "petabyte";
 

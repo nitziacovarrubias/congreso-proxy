@@ -22,6 +22,10 @@ import {
 } from "../../lib/countryCodes";
 import type { AcademicLevel } from "../../lib/types";
 
+import InstitutionInput from "../../components/InstitutionInput";
+import { NSS_URL, SHIRT_SIZES } from "../../lib/institutions";
+import { isHighSchoolPackage } from "../../lib/packages";
+
 import "./AdminParticipantNew.css";
 
 export default function AdminParticipantNew() {
@@ -45,6 +49,8 @@ export default function AdminParticipantNew() {
         isITHStudent: true,
         controlNumber: "",
         institutionName: "",
+        nss: "",
+        shirtSize: "",
         career: CAREERS[0].value as string,
         semester: String(AVAILABLE_SEMESTERS[0]),
         notes: "",
@@ -55,11 +61,9 @@ export default function AdminParticipantNew() {
     const [possibleDuplicate, setPossibleDuplicate] = useState(false);
 
     useEffect(() => {
-        if (!form.packageId && packages.data?.[0]) {
-            setForm((current) => ({
-                ...current,
-                packageId: packages.data![0]!.id,
-            }));
+        const defaultPackage = packages.data?.find((pkg) => !isHighSchoolPackage(pkg.slug));
+        if (!form.packageId && defaultPackage) {
+            setForm((current) => ({ ...current, packageId: defaultPackage.id }));
         }
     }, [packages.data, form.packageId]);
 
@@ -70,6 +74,7 @@ export default function AdminParticipantNew() {
         [packages.data, form.packageId],
     );
 
+    const highSchoolPackage = isHighSchoolPackage(selectedPackage?.slug);
     const selectedCountry = countryByIso(form.countryIso);
 
     const canSubmit =
@@ -86,10 +91,20 @@ export default function AdminParticipantNew() {
         setError(null);
         setPossibleDuplicate(false);
 
-        setForm((current) => ({
-            ...current,
-            [key]: value,
-        }));
+        setForm((current) => {
+            const next = { ...current, [key]: value };
+            if (key === "packageId") {
+                const pkg = packages.data?.find((item) => item.id === value);
+                if (isHighSchoolPackage(pkg?.slug)) {
+                    return { ...next, isStudent: true, academicLevel: "HIGH_SCHOOL", isITHStudent: false,
+                        institutionName: current.academicLevel === "HIGH_SCHOOL" ? current.institutionName : "" };
+                }
+                if (current.academicLevel === "HIGH_SCHOOL") {
+                    return { ...next, academicLevel: "UNIVERSITY", institutionName: "" };
+                }
+            }
+            return next;
+        });
     };
 
     const changeCountry = (iso: string) => {
@@ -152,6 +167,9 @@ export default function AdminParticipantNew() {
             return "Escribe la institución.";
         }
 
+        if (form.isStudent && form.isITHStudent && form.nss && !/^\d{11}$/.test(form.nss)) {
+            return "El NSS debe contener 11 dígitos.";
+        }
         return null;
     };
 
@@ -202,6 +220,8 @@ export default function AdminParticipantNew() {
                         form.isStudent && form.isITHStudent
                             ? Number(form.semester)
                             : null,
+                    nss: form.isStudent && form.isITHStudent ? form.nss || null : null,
+                    shirtSize: form.shirtSize || null,
                     notes: form.notes.trim() || null,
                 },
                 allowDuplicate,
@@ -457,6 +477,13 @@ export default function AdminParticipantNew() {
                                     />
                                 </div>
                             </label>
+                            <label className="participantField">
+                                <span>Talla de camiseta <small>Opcional</small></span>
+                                <select className="participantSelect" value={form.shirtSize} onChange={(event) => update("shirtSize", event.target.value)}>
+                                    <option value="">Sin especificar</option>
+                                    {SHIRT_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
+                                </select>
+                            </label>
                         </div>
                     </section>
 
@@ -504,6 +531,7 @@ export default function AdminParticipantNew() {
                                                 : ""
                                         }
                                         aria-pressed={!form.isStudent}
+                                        disabled={highSchoolPackage}
                                         onClick={() =>
                                             setStudentStatus(false)
                                         }
@@ -520,6 +548,7 @@ export default function AdminParticipantNew() {
                                     <select
                                         className="participantSelect"
                                         value={form.academicLevel}
+                                        disabled={highSchoolPackage}
                                         onChange={(event) =>
                                             setAcademicLevel(
                                                 event.target
@@ -527,7 +556,7 @@ export default function AdminParticipantNew() {
                                             )
                                         }
                                     >
-                                        <option value="HIGH_SCHOOL">
+                                        <option value="HIGH_SCHOOL" disabled={!highSchoolPackage}>
                                             Preparatoria
                                         </option>
                                         <option value="UNIVERSITY">
@@ -667,6 +696,12 @@ export default function AdminParticipantNew() {
                                             ))}
                                         </select>
                                     </label>
+                                    <label className="participantField participantField--wide">
+                                        <span>NSS <small>Opcional</small></span>
+                                        <input className="participantInput participantInput--plain" value={form.nss} inputMode="numeric" maxLength={11}
+                                            onChange={(event) => update("nss", event.target.value.replace(/\D/g, "").slice(0, 11))} />
+                                        <small><a href={NSS_URL} target="_blank" rel="noopener noreferrer">Consulta tu NSS</a></small>
+                                    </label>
                                 </>
                             ) : (
                                 form.isStudent && (
@@ -676,17 +711,9 @@ export default function AdminParticipantNew() {
                                             <b>*</b>
                                         </span>
 
-                                        <input
-                                            className="participantInput participantInput--plain"
-                                            value={form.institutionName}
-                                            onChange={(event) =>
-                                                update(
-                                                    "institutionName",
-                                                    event.target.value,
-                                                )
-                                            }
-                                            placeholder="Nombre de la institución"
-                                        />
+                                        <InstitutionInput value={form.institutionName} onChange={(value) => update("institutionName", value)}
+                                            university={form.academicLevel === "UNIVERSITY"}
+                                            selectClassName="participantSelect" inputClassName="participantInput participantInput--plain" />
                                     </label>
                                 )
                             )}

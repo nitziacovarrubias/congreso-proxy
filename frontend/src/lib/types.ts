@@ -7,6 +7,7 @@ export type PaymentStatus = "PENDING" | "REPORTED" | "CONFIRMED" | "REJECTED" | 
 export type PaymentMethod = "CASH" | "BANK_TRANSFER" | "OTHER";
 export type PaymentKind = "PAYMENT" | "VOID" | "REFUND";
 export type BadgeStyle = "PINK" | "PURPLE" | "BLUE" | "GREEN";
+export type ShirtSize = "XS" | "S" | "M" | "L" | "XL" | "XXL";
 export type ActivityType = "WORKSHOP" | "VISIT";
 export type AttendanceType = "EVENT" | "WORKSHOP" | "VISIT";
 export type ProtectedAction = "EDIT_REGISTRATION" | "CANCEL_REGISTRATION" | "DELETE_REGISTRATION" | "PAYMENT_OVERRIDE" | "RECORD_PAYMENT" | "VOID_PAYMENT" | "CANCEL_RESERVATION" | "REVOKE_BADGE" | "REGENERATE_BADGE";
@@ -14,7 +15,7 @@ export type ProtectedAction = "EDIT_REGISTRATION" | "CANCEL_REGISTRATION" | "DEL
 export type AdminUser = { id: string; username: string; email?: string | null; fullName: string; phone?: string | null; role: AdminRole; permissions: Permission[] };
 export type EventInfo = { id: string; name: string; edition: string; description?: string | null; startDate: string; endDate: string; location: string; timezone: string; registrationOpen: boolean };
 export type PublicPackage = { id: string; name: string; slug: string; description?: string | null; price: number; currency: string; color: string; displayOrder: number };
-export type RegistrationFormData = { packageId: string; firstName: string; lastName: string; secondLastName?: string | null; email: string; phone: string; isStudent: boolean; academicLevel: AcademicLevel; isITHStudent: boolean; controlNumber?: string | null; institutionName?: string | null; career?: string | null; semester?: number | null; privacyConsent: true; website?: string };
+export type RegistrationFormData = { packageId: string; firstName: string; lastName: string; secondLastName?: string | null; email: string; phone: string; isStudent: boolean; academicLevel: AcademicLevel; isITHStudent: boolean; controlNumber?: string | null; institutionName?: string | null; career?: string | null; nss?: string | null; semester?: number | null; privacyConsent: true; website?: string };
 export type PublicRegistrationReceipt = { folio: string; status: RegistrationStatus; package: string; createdAt: string };
 export type RegistrationSuccess = PublicRegistrationReceipt & { idempotent: boolean; registrationToken: string };
 export type PackageBrief = { id: string; name: string; slug: string; color: string };
@@ -26,6 +27,7 @@ export type RegistrationRow = {
   id: string; folio: string; firstName: string; lastName: string; secondLastName?: string | null; email?: string | null; phone: string;
   status: RegistrationStatus; financialStatus: FinancialStatus; amountPaid: string | number; source: "PUBLIC_FORM" | "ADMIN";
   packageId: string; packageNameSnapshot: string; packagePriceSnapshot: string | number; institutionName?: string | null; controlNumber?: string | null; createdAt: string;
+  nss?: string | null; shirtSize?: ShirtSize | null;
   package: PackageBrief; badgeStyle: BadgeStyle; badge?: BadgeBrief | null; payments: Payment[]; paymentOwner?: OperatorBrief | null;
   workshopId?: string | null; visitId?: string | null; workshop?: Activity | null; visit?: Activity | null; _count: { attendanceRecords: number };
 };

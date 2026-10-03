@@ -14,7 +14,7 @@ export default function PackageCard({ pkg }: { pkg: Package }) {
         .join(" ");
 
     const price = pkg.price.toLocaleString("es-MX");
-    const deposit = pkg.deposit.toLocaleString("es-MX");
+    const deposit = pkg.deposit?.toLocaleString("es-MX");
 
     return (
         <article className={className}>
@@ -69,11 +69,12 @@ export default function PackageCard({ pkg }: { pkg: Package }) {
                     </span>
                 </div>
 
-                <p className="pkg__deposit">
-                    PUEDES APARTAR TU
-                    <br />
-                    PAQUETE CON ${deposit}
-                </p>
+                {pkg.deposit > 0 && (
+                    <p className="pkg__deposit">
+                        PUEDES APARTAR TU<br />
+                        PAQUETE CON ${deposit}
+                    </p>
+                )}
 
                 <button
                     className="pkg__cta"

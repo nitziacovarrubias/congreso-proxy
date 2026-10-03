@@ -32,6 +32,10 @@ import type {
     RegistrationSuccess,
 } from "../../lib/types";
 
+import InstitutionInput from "../../components/InstitutionInput";
+import { NSS_URL } from "../../lib/institutions";
+import { isHighSchoolPackage } from "../../lib/packages";
+
 import "./RegistrationPage.css";
 
 const REGISTRATION_TOKEN_KEY =
@@ -126,6 +130,7 @@ type FormState = {
     controlNumber: string;
     institutionName: string;
     career: string;
+    nss: string;
     semester: string;
     privacyConsent: boolean;
     website: string;
@@ -149,6 +154,7 @@ const initialForm: FormState = {
     controlNumber: "",
     institutionName: "",
     career: CAREERS[0].value,
+    nss: "",
     semester: String(AVAILABLE_SEMESTERS[0]),
     privacyConsent: false,
     website: "",
@@ -172,6 +178,17 @@ const steps = [
         icon: HiOutlineBadgeCheck,
     },
 ];
+
+function academicFieldsForPackage(current: FormState, slug: string): FormState {
+    if (isHighSchoolPackage(slug)) return {
+        ...current, isStudent: true, academicLevel: "HIGH_SCHOOL", isITHStudent: false,
+        institutionName: current.academicLevel === "HIGH_SCHOOL" ? current.institutionName : "",
+    };
+    if (current.academicLevel === "HIGH_SCHOOL") return {
+        ...current, academicLevel: "UNIVERSITY", isITHStudent: false, institutionName: "",
+    };
+    return current;
+}
 
 export default function RegistrationPage() {
     const [searchParams] = useSearchParams();
@@ -265,7 +282,7 @@ export default function RegistrationPage() {
             !form.packageId
         ) {
             setForm((current) => ({
-                ...current,
+                ...academicFieldsForPackage(current, match.slug),
                 packageId: match.id,
             }));
         }
@@ -280,6 +297,15 @@ export default function RegistrationPage() {
             (item) =>
                 item.id === form.packageId
         );
+
+    const highSchoolPackage = isHighSchoolPackage(selectedPackage?.slug);
+    const selectPackage = (id: string) => {
+        const item = packagesQuery.data?.find((pkg) => pkg.id === id);
+        if (!item) return;
+        setError(null);
+        setFieldErrors({});
+        setForm((current) => ({ ...academicFieldsForPackage(current, item.slug), packageId: id }));
+    };
 
     const selectedCountry =
         countryByIso(form.countryIso);
@@ -424,6 +450,10 @@ export default function RegistrationPage() {
                     "Selecciona tu carrera.";
             }
 
+            if (form.isStudent && form.isITHStudent && !/^\d{11}$/.test(form.nss)) {
+                errors.nss = "Escribe tu NSS de 11 dígitos.";
+            }
+
             if (
                 form.isStudent &&
                 !form.isITHStudent &&
@@ -539,6 +569,8 @@ export default function RegistrationPage() {
                         form.isITHStudent
                             ? form.controlNumber.trim()
                             : null,
+
+                    nss: form.isStudent && form.isITHStudent ? form.nss : null,
 
                     institutionName:
                         form.isStudent &&
@@ -797,15 +829,12 @@ export default function RegistrationPage() {
                         </div>
                     </dl>
 
-                    <div className="registrationSuccess__contactNotice">
-                        Serás contactado por
-                        un integrante del
-                        Congreso PROXY para
-                        continuar con el
-                        proceso de pago y
-                        recibir más
-                        información.
-                    </div>
+                    {["PENDING_CONTACT", "PAYMENT_PENDING", "PAYMENT_REVIEW"].includes(receipt.status) && (
+                        <div className="registrationSuccess__contactNotice">
+                            Acude al edificio L5 del ITH, de lunes a viernes de 11:00 a. m. a 3:00 p. m., para realizar tu pago y obtener tu recibo.{" "}
+                            <a href="https://www.google.com/maps/place/Lab+Sistemas+e+Inform%C3%A1tica+L5/@29.098017,-110.997934,19z/data=!4m14!1m7!3m6!1s0x86ce84005d866af1:0x2038522b05fb76c!2sInstituto+Tecnol%C3%B3gico+de+Hermosillo!8m2!3d29.0990283!4d-110.9976819!16s%2Fg%2F122czvtd!3m5!1s0x86ce85000c9b249f:0x89194509ea907c47!8m2!3d29.0982104!4d-110.9982972!16s%2Fg%2F11wbgp0dhv?entry=ttu&g_ep=EgoyMDI2MDkzMC4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">Ver ubicación</a>
+                        </div>
+                    )}
 
 
                     <div className="registrationSuccess__actions">
@@ -887,11 +916,7 @@ export default function RegistrationPage() {
                         </h1>
 
                         <p>
-                            Envía tus datos y
-                            el equipo del
-                            congreso se
-                            comunicará contigo
-                            para continuar.
+                            Envía tus datos y acude al edificio L5 del ITH para realizar tu pago.
                         </p>
 
                         <ol
@@ -1045,12 +1070,7 @@ export default function RegistrationPage() {
                                                             item.color,
                                                     } as React.CSSProperties
                                                 }
-                                                onClick={() =>
-                                                    set(
-                                                        "packageId",
-                                                        item.id
-                                                    )
-                                                }
+                                                onClick={() => selectPackage(item.id)}
                                                 aria-pressed={
                                                     form.packageId ===
                                                     item.id
@@ -1506,6 +1526,7 @@ export default function RegistrationPage() {
                                 {/* ¿Estudiante? */}
 
                                 <fieldset
+                                    disabled={highSchoolPackage}
                                     className={`registrationChoice ${
                                         fieldErrors.isStudent
                                             ? "is-invalid"
@@ -1596,6 +1617,7 @@ export default function RegistrationPage() {
                                         {/* Nivel académico */}
 
                                         <fieldset
+                                            disabled={highSchoolPackage}
                                             className={`registrationChoice ${
                                                 fieldErrors.academicLevel
                                                     ? "is-invalid"
@@ -1620,6 +1642,7 @@ export default function RegistrationPage() {
                                                             ? "is-selected"
                                                             : ""
                                                     }
+                                                    disabled={!highSchoolPackage}
                                                     onClick={() => {
                                                         set(
                                                             "academicLevel",
@@ -1870,6 +1893,14 @@ export default function RegistrationPage() {
                                                         </small>
                                                     )}
                                                 </label>
+                                                <label className={`registrationFormGrid__wide ${fieldErrors.nss ? "is-invalid" : ""}`}>
+                                                    <span className="registrationFieldLabel">NSS <b className="registrationRequired">*</b></span>
+                                                    <input value={form.nss} required inputMode="numeric" maxLength={11} autoComplete="off"
+                                                        onChange={(event) => set("nss", event.target.value.replace(/\D/g, "").slice(0, 11))}
+                                                        aria-invalid={Boolean(fieldErrors.nss)} aria-describedby="registration-nss-help" />
+                                                    <small id="registration-nss-help"><a href={NSS_URL} target="_blank" rel="noopener noreferrer">Consulta tu NSS</a></small>
+                                                    {fieldErrors.nss && <small className="registrationFieldError"><HiExclamationCircle />{fieldErrors.nss}</small>}
+                                                </label>
                                             </div>
                                         ) : (
                                             <div className="registrationFormGrid">
@@ -1890,31 +1921,11 @@ export default function RegistrationPage() {
                                                         </b>
                                                     </span>
 
-                                                    <input
-                                                        value={
-                                                            form.institutionName
-                                                        }
-                                                        onChange={(
-                                                            event
-                                                        ) =>
-                                                            set(
-                                                                "institutionName",
-                                                                event
-                                                                    .target
-                                                                    .value
-                                                            )
-                                                        }
-                                                        placeholder={
-                                                            form.academicLevel ===
-                                                            "HIGH_SCHOOL"
-                                                                ? "Nombre de tu preparatoria"
-                                                                : "Nombre de tu universidad"
-                                                        }
-                                                        aria-invalid={
-                                                            Boolean(
-                                                                fieldErrors.institutionName
-                                                            )
-                                                        }
+                                                    <InstitutionInput
+                                                        value={form.institutionName}
+                                                        onChange={(value) => set("institutionName", value)}
+                                                        university={form.academicLevel === "UNIVERSITY"}
+                                                        invalid={Boolean(fieldErrors.institutionName)}
                                                     />
 
                                                     {fieldErrors.institutionName && (
@@ -2090,13 +2101,7 @@ export default function RegistrationPage() {
                                 </div>
 
                                 <div className="registrationNotice">
-                                    Después de enviar
-                                    tus datos, un
-                                    integrante del
-                                    Congreso PROXY se
-                                    comunicará contigo
-                                    para continuar con
-                                    el proceso de pago.
+                                    Después de enviar tus datos, acude al edificio L5 del ITH, de lunes a viernes de 11:00 a. m. a 3:00 p. m., para realizar tu pago y obtener tu recibo.
                                 </div>
                             </div>
                         )}

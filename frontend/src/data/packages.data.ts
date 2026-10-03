@@ -6,11 +6,12 @@ export type PackageFeature = {
 export type Package = {
     name: string;
     price: number;
-    deposit: number;
+    deposit: number | null;
+    audience?: "UNIVERSITY" | "HIGH_SCHOOL";
     tagline: string;
     features: PackageFeature[];
     cta: string;
-    accent: "megabyte" | "gigabyte" | "terabyte" | "petabyte";
+    accent: "byte" | "kilobyte" | "megabyte" | "gigabyte" | "terabyte" | "petabyte";
     badge?: string;
     featured?: boolean;
     premium?: boolean;
@@ -18,12 +19,25 @@ export type Package = {
 
 export const PACKAGES: Package[] = [
     {
+        name: "BYTE", price: 400, deposit: null, audience: "HIGH_SCHOOL",
+        tagline: "Acceso a conferencias para preparatoria.",
+        features: [{ text: "Acceso a Conferencias" }],
+        cta: "Elegir BYTE", accent: "byte",
+    },
+    {
+        name: "KILOBYTE", price: 500, deposit: null, audience: "HIGH_SCHOOL",
+        tagline: "Conferencias y un taller a elección.",
+        features: [{ text: "Acceso a Conferencias" }, { text: "Un taller a elección" }],
+        cta: "Elegir KILOBYTE", accent: "kilobyte",
+    },
+    {
         name: "MEGABYTE",
         price: 750,
         deposit: 400,
         tagline: "Acceso esencial al Congreso PROXY.",
         features: [
             { text: "Acceso a Conferencias" },
+            { text: "Constancia de participación" },
         ],
         cta: "Elegir MEGABYTE",
         accent: "megabyte",
@@ -37,6 +51,7 @@ export const PACKAGES: Package[] = [
         features: [
             { text: "Acceso a Conferencias" },
             { text: "Taller / Visita Industrial" },
+            { text: "Constancia de participación" },
         ],
         cta: "Elegir GIGABYTE",
         accent: "gigabyte",
@@ -53,6 +68,7 @@ export const PACKAGES: Package[] = [
             { text: "Visita Industrial" },
             { text: "Eventos sociales" },
             { text: "Kit de bienvenida", highlight: true },
+            { text: "Constancia de participación" },
         ],
         cta: "Elegir TERABYTE",
         accent: "terabyte",
@@ -69,6 +85,7 @@ export const PACKAGES: Package[] = [
             { text: "Visita Industrial" },
             { text: "Eventos sociales" },
             { text: "Kit DELUXE", highlight: true },
+            { text: "Constancia de participación" },
         ],
         cta: "Elegir PETABYTE",
         accent: "petabyte",

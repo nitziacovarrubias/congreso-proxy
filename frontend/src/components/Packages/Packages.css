@@ -914,6 +914,7 @@
    MEGABYTE
 ========================================================= */
 
+.pkg--byte,
 .pkg--megabyte {
     --pkg-accent: #075ff0;
     --pkg-accent-secondary: #00a4ec;
@@ -922,6 +923,43 @@
     border-left:
         7px solid
         #0d5eea;
+}
+
+.pkg--kilobyte {
+    --pkg-accent: #7c3aed;
+    --pkg-accent-secondary: #a855f7;
+    --pkg-label: #ad85ef;
+    border-right: 7px solid #7c3aed;
+}
+
+.packages__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin: 0 0 28px;
+}
+
+.packages__tabs button {
+    padding: 12px clamp(12px, 2vw, 22px);
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #a7bddf;
+    font: inherit;
+    font-size: clamp(0.8rem, 2vw, 1rem);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.packages__tabs button[aria-pressed="true"] {
+    background: #075ff0;
+    color: #fff;
+}
+
+.packages__tabs button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
 }
 
 
