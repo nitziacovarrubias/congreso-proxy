@@ -530,7 +530,7 @@ export default function AdminParticipants() {
                     </small>
                   </td>
                   <td>
-                    <b>{fullName(item)}</b>
+                    <b style={{ textTransform: "uppercase" }}>{fullName(item)}</b>
                     <small className="adminParticipants__secondaryText">
                       {item.paymentOwner?.fullName || item.email || item.phone}
                     </small>
