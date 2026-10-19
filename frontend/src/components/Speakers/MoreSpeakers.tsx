@@ -131,18 +131,6 @@ export default function MoreSpeakers() {
                     },
                 ],
             },
-            {
-                names: ["Eduardo Villegas"],
-                role: "Redes Definidas por Software",
-                initials: "EV",
-                links: [
-                    {
-                        name: "Eduardo Villegas",
-                        url: "https://www.linkedin.com/",
-                        type: "linkedin",
-                    },
-                ],
-            },
         ],
         []
     );

@@ -97,22 +97,25 @@ export const agenda: AgendaDay[] = [
 
                     {
                         time: "09:00–11:00",
-                        title: "Kurt Yáñez",
-                        subtitle: "Conferencia Magistral",
+                        title: "Arturo Benavides",
+                        subtitle:
+                            "Pienso, luego existo. La importancia de usar la IA sin entrar en piloto automático",
                         tag: "featured",
                         status: "confirmed",
-                        speakers: ["Kurt Yáñez"],
+                        speakers: ["Arturo Benavides"],
                         note:
-                            "Líder de desarrollo de negocios de IA para Dell Technologies en México, Centroamérica y el Caribe.",
+                            "Conferencia Magistral · Director de Preventas de Dell Technologies en México.",
                     },
 
                     {
                         time: "11:00–12:30",
                         title: "Helena Noyola",
-                        subtitle: "Conferencia Especial",
+                        subtitle: "Fundar una empresa Tech sin manual",
                         tag: "normal",
                         status: "confirmed",
                         speakers: ["Helena Noyola"],
+                        note:
+                            "Conferencia Especial · CEO y fundadora de Sowla y Women Up. Experta en desarrollo de negocios.",
                     },
 
                     {
@@ -124,10 +127,12 @@ export const agenda: AgendaDay[] = [
                     {
                         time: "13:00–15:00",
                         title: "Luica Larios",
-                        subtitle: "Conferencia Especial",
+                        subtitle: "AuraIA: Cómo la IA transforma una agencia digital",
                         tag: "normal",
                         status: "confirmed",
                         speakers: ["Luica Larios"],
+                        note:
+                            "Conferencia Especial · Profesional con más de 20 años de experiencia en publicidad digital. Dirige Aura AI, plataforma white label utilizada por agencias de marketing para gestionar campañas de sus clientes en México y Estados Unidos.",
                     },
 
                     {
@@ -235,14 +240,6 @@ export const agenda: AgendaDay[] = [
                             "Raúl Ynzunza",
                         ],
                     },
-                    {
-                        time: "08:00–13:00",
-                        title: "Redes Definidas por Software",
-                        subtitle: "Tallerista: Eduardo Villegas",
-                        tag: "workshop",
-                        status: "confirmed",
-                        speakers: ["Eduardo Villegas"],
-                    },
                 ],
             },
 
@@ -308,7 +305,8 @@ export const agenda: AgendaDay[] = [
                     {
                         time: "11:30–13:00",
                         title: "Raquel Torres",
-                        subtitle: "Conferencia Especial",
+                        subtitle:
+                            "Acelere de las ideas a la innovación: Impulsando IA para la Transformación del Negocio",
                         tag: "normal",
                         status: "confirmed",
                         speakers: ["Raquel Torres"],
@@ -322,13 +320,13 @@ export const agenda: AgendaDay[] = [
 
                     {
                         time: "13:30–15:00",
-                        title: "Yilen Gomez Maqueo Chew",
-                        subtitle: "Conferencia Magistral",
+                        title: "Yilen Gómez Maqueo Chew",
+                        subtitle: "Exoplanetas",
                         tag: "featured",
                         status: "confirmed",
-                        speakers: ["Yilen Gomez Maqueo Chew"],
+                        speakers: ["Yilen Gómez Maqueo Chew"],
                         note:
-                            "Doctora en Física e investigadora del Instituto de Astronomía de la UNAM. Desde 2016 coordina el proyecto SAINT-EX. Su trabajo se enfoca en el estudio de estrellas y sistemas planetarios, y es reconocida por su trayectoria científica internacional y su compromiso con una ciencia más inclusiva.",
+                            "Conferencia Magistral · Doctora en Física e investigadora del Instituto de Astronomía de la UNAM. Desde 2016 coordina el proyecto SAINT-EX. Su trabajo se enfoca en el estudio de estrellas y sistemas planetarios, y es reconocida por su trayectoria científica internacional y su compromiso con una ciencia más inclusiva.",
                     },
 
                     {

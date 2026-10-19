@@ -339,3 +339,68 @@
     animation: none !important;
   }
 }
+/* En pantallas pequeñas se conserva el encuadre completo del video. */
+@media (max-width: 980px) {
+  .aboutVideo,
+  .about__media {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .about__media {
+    height: auto;
+    min-height: 0;
+  }
+
+  .about__content {
+    position: relative;
+    inset: auto;
+    min-height: 0;
+    padding: clamp(.75rem, 3.5vw, 1.5rem);
+    grid-template-rows: auto auto;
+    gap: .9rem;
+  }
+
+  .about__videoStage {
+    width: 100%;
+    min-width: 0;
+    transform-style: flat;
+  }
+
+  .about__videoMask {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+    background: #020817;
+    overflow: hidden;
+    -webkit-mask-image: none;
+    mask-image: none;
+    transform: none;
+    animation: none;
+  }
+
+  .about__video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 1;
+  }
+
+  .about__controls {
+    justify-self: center;
+    align-self: center;
+    padding-bottom: .25rem;
+  }
+}
+
+@media (max-width: 540px) {
+  .about__content { padding: .65rem; }
+  .about__videoMask { aspect-ratio: 16 / 9; }
+}
+
+@media (max-width: 780px) {
+    .aboutVideo {
+        display: none;
+    }
+}

@@ -391,3 +391,347 @@
     height: 560px;
   }
 }
+
+/* Flip de la tarjeta central; frente original y reverso minimalista. */
+.speakerCard {
+  display: block;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  perspective: 1300px;
+}
+
+.speakerCard.is-active,
+.speakerCard.is-active:hover,
+.speakerCard:hover {
+  box-shadow: none;
+}
+
+.speakerCard__flipInner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 680ms cubic-bezier(.2, .72, .18, 1);
+}
+
+.speakerCard.is-flipped .speakerCard__flipInner {
+  transform: rotateY(180deg);
+}
+
+.speakerCard__face {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border: 2px solid rgba(25, 73, 120, 0.08);
+  box-shadow: 0 20px 60px rgba(16, 54, 89, .11);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.speakerCard.is-active .speakerCard__face {
+  border-color: rgba(33, 109, 168, 0.24);
+  box-shadow: 0 38px 110px rgba(16, 54, 89, .18), 0 0 0 9px rgba(255, 255, 255, .62);
+}
+
+.speakerCard__face--front {
+  transform: rotateY(0deg);
+}
+
+.speakerCard__face--back {
+  transform: rotateY(180deg);
+  background: linear-gradient(155deg, #ffffff 0%, #f7fafe 62%, #edf4fa 100%);
+  color: #102d4b;
+}
+
+.speakerCard__faceButton {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.speakerCard__faceButton:focus-visible {
+  outline: 3px solid #216da8;
+  outline-offset: -5px;
+}
+
+.speakerCard__linkedin {
+  position: relative;
+  z-index: 3;
+}
+
+.speakerCard__name {
+  overflow-wrap: break-word;
+  font-size: clamp(1.45rem, 2vw, 2rem);
+}
+
+.speakerCard__panel {
+  height: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.speakerCard__footer {
+  flex: 0 0 auto;
+}
+
+.speakerCard__backContent {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 1.55rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0;
+  text-align: left;
+  overflow: hidden;
+}
+
+/* Contenido del reverso alineado a la parte superior. */
+.speakerCard__backName {
+  margin: 0;
+  color: #216da8;
+  font-size: clamp(1.55rem, 2.3vw, 2rem);
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+
+.speakerCard__backDescription {
+  margin: .75rem 0 0;
+  color: rgba(16, 45, 75, .69);
+  font-size: .86rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.speakerCard__backConference {
+  margin-top: 1.25rem;
+  display: grid;
+  gap: .45rem;
+  min-width: 0;
+}
+
+.speakerCard__backLabel {
+  width: fit-content;
+  padding: .28rem .52rem;
+  background: rgba(33, 109, 168, .085);
+  color: #216da8;
+  font-size: .67rem;
+  font-weight: 850;
+  letter-spacing: .11em;
+  border-radius: 4px;
+}
+
+.speakerCard__backTitle {
+  margin: 0;
+  color: rgba(16, 45, 75, .91);
+  font-size: clamp(.98rem, 1.35vw, 1.12rem);
+  font-weight: 650;
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+}
+
+.speakerCard__backSchedule {
+  margin-top: 1.15rem;
+  padding-top: .85rem;
+  border-top: 1px solid rgba(25, 73, 120, .13);
+  display: grid;
+  gap: .48rem;
+  color: rgba(16, 45, 75, .72);
+  font-size: .82rem;
+  font-weight: 550;
+}
+
+.speakerCard__backSchedule span {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.speakerCard__backSchedule svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  color: #216da8;
+}
+
+@media (max-width: 720px) {
+  .speakerCard { width: min(340px, calc(100vw - 58px)); }
+  .speakerCard__backContent { padding: 1.25rem 1.15rem; }
+  .speakerCard__backName { font-size: clamp(1.45rem, 6.1vw, 1.9rem); }
+  .speakerCard__backDescription { font-size: .81rem; line-height: 1.4; margin-top: .65rem; }
+  .speakerCard__backConference { margin-top: 1rem; gap: .4rem; }
+  .speakerCard__backTitle { font-size: .98rem; line-height: 1.34; }
+  .speakerCard__backSchedule { margin-top: .95rem; padding-top: .75rem; font-size: .79rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speakerCard__flipInner { transition-duration: 0.01ms; }
+}
+
+/* El frente mantiene el diseño original; la tarjeta de perfil vive solo al reverso. */
+.speakerCard__face--back {
+  background: #fff;
+}
+
+.speakerCard__backBanner {
+  position: relative;
+  width: 100%;
+  height: 134px;
+  flex: 0 0 134px;
+  overflow: hidden;
+  background: #111b36;
+}
+
+.speakerCard__backBanner img {
+  display: block;
+  width: 100%;
+  height: calc(100% + 10px);
+  object-fit: cover;
+  object-position: center top;
+  transform: translateY(-10px);
+}
+
+.speakerCard__backPortrait {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  width: 102px;
+  height: 102px;
+  flex: 0 0 102px;
+  box-sizing: border-box;
+  margin-top: -51px;
+  overflow: hidden;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: #e6eef8;
+  box-shadow: 0 6px 22px rgba(16, 54, 89, .16);
+}
+
+.speakerCard__backPortrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+.speakerCard__face--back .speakerCard__backContent {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 9px 18px 17px;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-align: center;
+}
+
+.speakerCard__face--back .speakerCard__backName {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -.035em;
+  color: #173f66;
+  overflow-wrap: anywhere;
+}
+
+.speakerCard__backTalk {
+  margin: 9px 0 0;
+  font-size: .89rem;
+  line-height: 1.32;
+  font-weight: 700;
+  color: #245b8a;
+  overflow-wrap: anywhere;
+}
+
+.speakerCard__face--back .speakerCard__backSchedule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  font-size: .79rem;
+  font-weight: 550;
+  line-height: 1.3;
+  color: #627e96;
+}
+
+.speakerCard__face--back .speakerCard__backSchedule span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.speakerCard__face--back .speakerCard__backSchedule svg {
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  color: #2477b4;
+}
+
+.speakerCard__face--back .speakerCard__backDescription {
+  margin: 11px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid rgba(25, 73, 120, .1);
+  font-size: .78rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: rgba(16, 45, 75, .68);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.speakerCard:not(.can-flip).is-active {
+  cursor: default;
+}
+
+@media (max-width: 720px) {
+  .speakerCard__backBanner { height: 134px; flex-basis: 134px; }
+  .speakerCard__backPortrait { width: 96px; height: 96px; flex-basis: 96px; margin-top: -48px; }
+  .speakerCard__face--back .speakerCard__backContent { padding: 8px 14px 12px; }
+  .speakerCard__face--back .speakerCard__backName { font-size: 1.35rem; }
+  .speakerCard__backTalk { font-size: .84rem; }
+  .speakerCard__face--back .speakerCard__backSchedule { font-size: .76rem; }
+  .speakerCard__face--back .speakerCard__backDescription { font-size: .77rem; }
+}
+
+/* Fecha y hora ancladas a la parte inferior del reverso. */
+.speakerCard__face--back .speakerCard__backDescription {
+  order: 1;
+}
+
+.speakerCard__face--back .speakerCard__backSchedule {
+  order: 2;
+  margin-top: auto;
+  padding-top: 12px;
+  flex-shrink: 0;
+}
