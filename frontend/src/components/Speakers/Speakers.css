@@ -601,10 +601,10 @@
 .speakerCard__backBanner img {
   display: block;
   width: 100%;
-  height: calc(100% + 10px);
+  height: calc(100% + 30px);
   object-fit: cover;
   object-position: center top;
-  transform: translateY(-10px);
+  transform: translateY(-30px);
 }
 
 .speakerCard__backPortrait {
@@ -622,7 +622,6 @@
   background: #e6eef8;
   box-shadow: 0 6px 22px rgba(16, 54, 89, .16);
 }
-
 .speakerCard__backPortrait img {
   display: block;
   width: 100%;

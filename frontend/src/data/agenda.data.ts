@@ -99,7 +99,7 @@ export const agenda: AgendaDay[] = [
                         time: "09:00–11:00",
                         title: "Arturo Benavides",
                         subtitle:
-                            "Pienso, luego existo. La importancia de usar la IA sin entrar en piloto automático",
+                            "Acelere de las ideas a la innovación: Impulsando la IA para la transformación del negocio",
                         tag: "featured",
                         status: "confirmed",
                         speakers: ["Arturo Benavides"],
@@ -306,7 +306,7 @@ export const agenda: AgendaDay[] = [
                         time: "11:30–13:00",
                         title: "Raquel Torres",
                         subtitle:
-                            "Acelere de las ideas a la innovación: Impulsando IA para la Transformación del Negocio",
+                            "Pienso, luego existo. La importancia de usar la IA sin entrar en piloto automático",
                         tag: "normal",
                         status: "confirmed",
                         speakers: ["Raquel Torres"],
