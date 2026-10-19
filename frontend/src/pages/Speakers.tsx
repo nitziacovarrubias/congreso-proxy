@@ -178,7 +178,7 @@ export default function SpeakersSection() {
         []
     );
 
-    const [active, setActive] = useState(0);
+    const [active, setActive] = useState(2);
     const [flippedIndex, setFlippedIndex] = useState<number | null>(null);
 
     const go = useCallback(
