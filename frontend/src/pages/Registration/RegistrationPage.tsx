@@ -43,6 +43,28 @@ import "./RegistrationPage.css";
 const REGISTRATION_TOKEN_KEY =
     "proxy_public_registration_token";
 
+const MEGABYTE_PUBLIC_PRICE = 600;
+
+function isEnabledPublicPackage(slug = "") {
+    return isHighSchoolPackage(slug) || slug.toLowerCase() === "megabyte";
+}
+
+function isSoldOutPublicPackage(slug = "") {
+    return ["gigabyte", "terabyte", "petabyte"].includes(slug.toLowerCase());
+}
+
+function publicPackageDescription(slug: string, description?: string | null) {
+    if (slug.toLowerCase() === "megabyte") {
+        return "Acceso completo a conferencias, talleres, visitas industriales y eventos sociales.";
+    }
+
+    return description;
+}
+
+function publicPackagePrice(slug: string, price: number) {
+    return slug.toLowerCase() === "megabyte" ? MEGABYTE_PUBLIC_PRICE : price;
+}
+
 function createRegistrationToken() {
     const bytes = new Uint8Array(32);
 
@@ -278,7 +300,8 @@ export default function RegistrationPage() {
         const match =
             packagesQuery.data?.find(
                 (item) =>
-                    item.slug === requested
+                    item.slug === requested &&
+                    isEnabledPublicPackage(item.slug)
             );
 
         if (
@@ -305,7 +328,7 @@ export default function RegistrationPage() {
     const highSchoolPackage = isHighSchoolPackage(selectedPackage?.slug);
     const selectPackage = (id: string) => {
         const item = packagesQuery.data?.find((pkg) => pkg.id === id);
-        if (!item) return;
+        if (!item || !isEnabledPublicPackage(item.slug)) return;
         setError(null);
         setFieldErrors({});
         setForm((current) => ({ ...academicFieldsForPackage(current, item.slug), packageId: id }));
@@ -1070,20 +1093,23 @@ export default function RegistrationPage() {
                                     }`}
                                 >
                                     {packagesQuery.data?.map(
-                                        (
-                                            item
-                                        ) => (
+                                        (item) => {
+                                            const soldOut = isSoldOutPublicPackage(item.slug);
+
+                                            return (
                                             <button
                                                 type="button"
                                                 key={
                                                     item.id
                                                 }
-                                                className={
-                                                    form.packageId ===
-                                                    item.id
+                                                className={[
+                                                    form.packageId === item.id
                                                         ? "is-selected"
-                                                        : ""
-                                                }
+                                                        : "",
+                                                    soldOut
+                                                        ? "is-sold-out"
+                                                        : "",
+                                                ].filter(Boolean).join(" ")}
                                                 style={
                                                     {
                                                         "--package-color":
@@ -1091,9 +1117,11 @@ export default function RegistrationPage() {
                                                     } as React.CSSProperties
                                                 }
                                                 onClick={() => {
+                                                    if (soldOut) return;
                                                     setAcademicNotice(null);
                                                     selectPackage(item.id);
                                                 }}
+                                                disabled={soldOut}
                                                 aria-pressed={
                                                     form.packageId ===
                                                     item.id
@@ -1112,28 +1140,36 @@ export default function RegistrationPage() {
 
                                                     <small>
                                                         {
-                                                            item.description
+                                                            publicPackageDescription(
+                                                                item.slug,
+                                                                item.description,
+                                                            )
                                                         }
                                                     </small>
                                                 </span>
 
                                                 <strong>
-                                                    {item.price.toLocaleString(
-                                                        "es-MX",
-                                                        {
-                                                            style: "currency",
-                                                            currency:
-                                                                item.currency,
-                                                            maximumFractionDigits: 0,
-                                                        }
-                                                    )}
+                                                    {soldOut
+                                                        ? "AGOTADO"
+                                                        : publicPackagePrice(
+                                                            item.slug,
+                                                            item.price,
+                                                        ).toLocaleString(
+                                                            "es-MX",
+                                                            {
+                                                                style: "currency",
+                                                                currency: item.currency,
+                                                                maximumFractionDigits: 0,
+                                                            }
+                                                        )}
                                                 </strong>
 
                                                 <i>
                                                     <HiCheck />
                                                 </i>
                                             </button>
-                                        )
+                                            );
+                                        }
                                     )}
                                 </div>
 

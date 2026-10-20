@@ -9,12 +9,12 @@ export default function PackageCard({ pkg }: { pkg: Package }) {
         `pkg--${pkg.accent}`,
         pkg.premium ? "pkg--premium" : "",
         pkg.features.length >= 5 ? "pkg--large" : "",
+        pkg.soldOut ? "pkg--soldOut" : "",
     ]
         .filter(Boolean)
         .join(" ");
 
     const price = pkg.price.toLocaleString("es-MX");
-    const deposit = pkg.deposit?.toLocaleString("es-MX");
 
     return (
         <article className={className}>
@@ -63,27 +63,30 @@ export default function PackageCard({ pkg }: { pkg: Package }) {
             </ul>
 
             <div className="pkg__bottom">
-                <div className="pkg__price">
+                <div className={`pkg__price ${pkg.soldOut ? "pkg__price--soldOut" : ""}`}>
                     <span className="pkg__priceValue">
-                        ${price}
+                        {pkg.soldOut ? "AGOTADO" : `$${price}`}
                     </span>
                 </div>
 
-                {pkg.deposit > 0 && (
+                {!pkg.soldOut && pkg.deposit > 0 && (
                     <p className="pkg__deposit">
-                        PUEDES APARTAR TU<br />
-                        PAQUETE CON ${deposit}
+                        PRECIO ESPECIAL POR<br />
+                        TIEMPO LIMITADO
                     </p>
                 )}
 
                 <button
                     className="pkg__cta"
                     type="button"
-                    onClick={() =>
-                        navigate(`/registro?package=${pkg.accent}`)
-                    }
+                    disabled={pkg.soldOut}
+                    onClick={() => {
+                        if (!pkg.soldOut) {
+                            navigate(`/registro?package=${pkg.accent}`);
+                        }
+                    }}
                 >
-                    {pkg.cta}
+                    {pkg.soldOut ? "AGOTADO" : pkg.cta}
                 </button>
             </div>
         </article>

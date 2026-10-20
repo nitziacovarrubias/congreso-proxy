@@ -988,6 +988,29 @@ button.is-selected {
         rgba(24, 74, 125, 0.1);
 }
 
+.registrationPackages button.is-sold-out,
+.registrationPackages button.is-sold-out:hover {
+    cursor: not-allowed;
+    opacity: 0.68;
+    transform: none;
+    background: linear-gradient(145deg, #f4f6f8, #edf1f5);
+    border-color: #c7d0da;
+    box-shadow: none;
+}
+
+.registrationPackages button.is-sold-out::before {
+    background: #8793a1;
+}
+
+.registrationPackages button.is-sold-out strong {
+    color: #687687;
+    letter-spacing: 0.07em;
+}
+
+.registrationPackages button.is-sold-out i {
+    display: none;
+}
+
 
 .registrationPackages__icon {
     width: 44px;

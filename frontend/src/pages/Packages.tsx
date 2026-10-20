@@ -6,7 +6,10 @@ import robotWebp from "../assets/img/robot_right.webp";
 
 export default function Packages() {
     const [audience, setAudience] = useState<"UNIVERSITY" | "HIGH_SCHOOL">("UNIVERSITY");
-    const visiblePackages = PACKAGES.filter((pkg) => (pkg.audience ?? "UNIVERSITY") === audience);
+    const visiblePackages = PACKAGES.filter(
+        (pkg) =>
+            (pkg.audience ?? "UNIVERSITY") === audience,
+    );
     return (
         <section id="paquetes" className="packages">
             <div className="packages__container">
@@ -19,8 +22,8 @@ export default function Packages() {
 
                     <p className="packages__subtitle">
                         {audience === "HIGH_SCHOOL" ? "Carnets especiales para preparatorias." : <>
-                            Cuatro niveles pensados para que vivas el congreso como tú
-                            quieras: desde lo esencial hasta la experiencia deluxe.
+                            MEGABYTE está disponible con acceso completo a conferencias,
+                            talleres, visitas industriales y eventos sociales.
                         </>}
                     </p>
                 </header>

@@ -15,6 +15,7 @@ export type Package = {
     badge?: string;
     featured?: boolean;
     premium?: boolean;
+    soldOut?: boolean;
 };
 
 export const PACKAGES: Package[] = [
@@ -32,11 +33,14 @@ export const PACKAGES: Package[] = [
     },
     {
         name: "MEGABYTE",
-        price: 750,
+        price: 600,
         deposit: 400,
-        tagline: "Acceso esencial al Congreso PROXY.",
+        tagline: "Acceso completo a la experiencia del Congreso PROXY.",
         features: [
             { text: "Acceso a Conferencias" },
+            { text: "Acceso a Talleres" },
+            { text: "Acceso a Visitas Industriales" },
+            { text: "Acceso a Eventos Sociales" },
             { text: "Constancia de participación" },
         ],
         cta: "Elegir MEGABYTE",
@@ -55,6 +59,7 @@ export const PACKAGES: Package[] = [
         ],
         cta: "Elegir GIGABYTE",
         accent: "gigabyte",
+        soldOut: true,
     },
 
     {
@@ -72,6 +77,7 @@ export const PACKAGES: Package[] = [
         ],
         cta: "Elegir TERABYTE",
         accent: "terabyte",
+        soldOut: true,
     },
 
     {
@@ -90,5 +96,6 @@ export const PACKAGES: Package[] = [
         cta: "Elegir PETABYTE",
         accent: "petabyte",
         premium: true,
+        soldOut: true,
     },
 ];

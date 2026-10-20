@@ -306,7 +306,6 @@
     overflow: visible;
 }
 
-
 .packages__cardSlot {
     position: relative;
 
@@ -748,6 +747,18 @@
         );
 }
 
+.pkg--soldOut {
+    filter: saturate(0.42);
+}
+
+.pkg__price--soldOut .pkg__priceValue {
+    color: #aab3c0;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    letter-spacing: 0.13em;
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+}
+
 
 .pkg__deposit {
     margin:
@@ -909,6 +920,16 @@
     outline-offset: 3px;
 }
 
+.pkg__cta:disabled,
+.pkg__cta:disabled:hover {
+    cursor: not-allowed;
+    color: #aeb7c3;
+    background: #242a32;
+    border-color: #49515d;
+    box-shadow: none;
+    transform: none;
+}
+
 
 /* =========================================================
    MEGABYTE
@@ -923,6 +944,93 @@
     border-left:
         7px solid
         #0d5eea;
+}
+
+.pkg--megabyte {
+    background:
+        radial-gradient(
+            circle at 84% 14%,
+            rgba(255, 218, 112, 0.22),
+            transparent 28%
+        ),
+        radial-gradient(
+            circle at 14% 88%,
+            rgba(207, 145, 22, 0.18),
+            transparent 34%
+        ),
+        linear-gradient(
+            112deg,
+            transparent 30%,
+            rgba(255, 225, 145, 0.11) 46%,
+            rgba(255, 244, 204, 0.18) 50%,
+            transparent 66%
+        ),
+        linear-gradient(
+            145deg,
+            #1d1d20,
+            #18191c 67%,
+            #1c1a15
+        );
+
+    background-size:
+        auto,
+        auto,
+        230% 100%,
+        auto;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 226, 143, 0.22),
+        0 26px 60px rgba(0, 0, 0, 0.38),
+        0 0 34px rgba(220, 158, 35, 0.13);
+
+    animation:
+        megabyteGoldShimmer
+        7s ease-in-out infinite;
+}
+
+.pkg--megabyte .pkg__decorDots {
+    opacity: 0.14;
+
+    background-image:
+        radial-gradient(
+            circle,
+            #f5c85d 1px,
+            transparent 1.6px
+        );
+}
+
+.pkg--megabyte .pkg__deposit {
+    color: #ffd66f;
+
+    text-shadow:
+        0 0 14px
+        rgba(244, 185, 55, 0.34);
+}
+
+.pkg--megabyte:hover {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 228, 151, 0.3),
+        0 35px 75px rgba(0, 0, 0, 0.45),
+        0 0 44px rgba(231, 170, 44, 0.22);
+}
+
+@keyframes megabyteGoldShimmer {
+    0%,
+    100% {
+        background-position:
+            center,
+            center,
+            115% 0,
+            center;
+    }
+
+    50% {
+        background-position:
+            center,
+            center,
+            -115% 0,
+            center;
+    }
 }
 
 .pkg--kilobyte {
@@ -1268,5 +1376,9 @@
     .pkg__cta,
     .packages__deluxeRobot {
         transition: none;
+    }
+
+    .pkg--megabyte {
+        animation: none;
     }
 }
