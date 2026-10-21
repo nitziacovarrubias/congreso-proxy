@@ -11,7 +11,7 @@ export const faqs: FaqItem[] = [
     },
     {
         q: "¿Habrá talleres y cómo se asignan?",
-        a: "Sí. Una vez confirmado tu pago, podrás elegir el taller de tu preferencia entre las opciones disponibles, sujeto a cupo.",
+        a: "Sí. Después de confirmar el pago, el personal del congreso podrá asignar el taller y la visita incluidos en tu paquete, sujetos a disponibilidad.",
     },
     {
         q: "¿Puedo comprar más de un boleto?",

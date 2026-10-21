@@ -22,8 +22,8 @@ export default function Packages() {
 
                     <p className="packages__subtitle">
                         {audience === "HIGH_SCHOOL" ? "Carnets especiales para preparatorias." : <>
-                            MEGABYTE está disponible con acceso completo a conferencias,
-                            talleres, visitas industriales y eventos sociales.
+                            MEGABYTE está disponible con conferencias, un taller,
+                            una visita industrial, eventos sociales y constancia.
                         </>}
                     </p>
                 </header>

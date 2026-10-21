@@ -19,8 +19,8 @@ const packages = [
     {
         slug: "megabyte",
         name: "MEGABYTE",
-        description: "Acceso esencial a la experiencia PROXY.",
-        price: "1000.00",
+        description: "Conferencias, un taller, una visita industrial, eventos sociales y constancia.",
+        price: "600.00",
         color: "#1769aa",
         displayOrder: 1,
     },

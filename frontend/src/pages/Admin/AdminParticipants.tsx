@@ -50,7 +50,8 @@ function fullName(
 ) {
   return [item.firstName, item.lastName, item.secondLastName]
     .filter(Boolean)
-    .join(" ");
+    .join(" ")
+    .toLocaleUpperCase("es-MX");
 }
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("es-MX", {
@@ -380,6 +381,43 @@ export default function AdminParticipants() {
         ? { [kind === "workshopId" ? "visitId" : "workshopId"]: "" }
         : {}),
     }));
+  const changeEditPackage = (nextPackageId: string) => {
+    const nextPackage = packages.data?.find((item) => item.id === nextPackageId);
+    const nextEntitlement = packageEntitlements(nextPackage?.slug);
+    const nextIsHighSchool = isHighSchoolPackage(nextPackage?.slug);
+
+    setEdit((current) => {
+      const workshopId = nextEntitlement.workshop ? current.workshopId : "";
+      let visitId = nextEntitlement.visit ? current.visitId : "";
+
+      if (nextEntitlement.exclusive && workshopId && visitId) {
+        visitId = "";
+      }
+
+      return {
+        ...current,
+        packageId: nextPackageId,
+        ...(nextIsHighSchool
+          ? {
+              isStudent: true,
+              academicLevel: "HIGH_SCHOOL" as AcademicLevel,
+              isITHStudent: false,
+              institutionName:
+                current.academicLevel === "HIGH_SCHOOL"
+                  ? current.institutionName
+                  : "",
+            }
+          : current.academicLevel === "HIGH_SCHOOL"
+            ? {
+                academicLevel: "UNIVERSITY" as AcademicLevel,
+                institutionName: "",
+              }
+            : {}),
+        workshopId,
+        visitId,
+      };
+    });
+  };
 
   return (
     <div className="adminPage adminParticipantsPage">
@@ -530,7 +568,7 @@ export default function AdminParticipants() {
                     </small>
                   </td>
                   <td>
-                    <b style={{ textTransform: "uppercase" }}>{fullName(item)}</b>
+                    <b>{fullName(item)}</b>
                     <small className="adminParticipants__secondaryText">
                       {item.paymentOwner?.fullName || item.email || item.phone}
                     </small>
@@ -1067,18 +1105,7 @@ export default function AdminParticipants() {
             <select
               className="adminSelect"
               value={edit.packageId}
-              onChange={(e) =>
-                setEdit({
-                  ...edit,
-                  packageId: e.target.value,
-                  ...(isHighSchoolPackage(packages.data?.find((item) => item.id === e.target.value)?.slug)
-                    ? { isStudent: true, academicLevel: "HIGH_SCHOOL", isITHStudent: false,
-                        institutionName: edit.academicLevel === "HIGH_SCHOOL" ? edit.institutionName : "" }
-                    : edit.academicLevel === "HIGH_SCHOOL" ? { academicLevel: "UNIVERSITY", institutionName: "" } : {}),
-                  workshopId: "",
-                  visitId: "",
-                })
-              }
+              onChange={(e) => changeEditPackage(e.target.value)}
             >
               {packages.data?.map((item) => (
                 <option key={item.id} value={item.id}>

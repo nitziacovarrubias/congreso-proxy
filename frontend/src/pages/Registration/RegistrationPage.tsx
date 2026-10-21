@@ -55,7 +55,7 @@ function isSoldOutPublicPackage(slug = "") {
 
 function publicPackageDescription(slug: string, description?: string | null) {
     if (slug.toLowerCase() === "megabyte") {
-        return "Acceso completo a conferencias, talleres, visitas industriales y eventos sociales.";
+        return "Conferencias, un taller, una visita industrial, eventos sociales y constancia.";
     }
 
     return description;
