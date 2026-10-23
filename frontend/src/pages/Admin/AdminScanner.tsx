@@ -27,12 +27,14 @@ const sessionGroups: Array<{ type: AttendanceType; label: string }> = [
     { type: "VISIT", label: "Visitas" },
 ];
 function sessionOptionLabel(session: AttendanceSession) {
-    const date = new Intl.DateTimeFormat("es-MX", {
-        timeZone: "America/Hermosillo", day: "numeric", month: "short", year: "numeric",
-        hour: "2-digit", minute: "2-digit",
-    }).format(new Date(session.startedAt));
-    return [session.name, session.activity?.name !== session.name ? session.activity?.name : null,
-        date, session.responsibleName, session.status === "CLOSED" ? "Cerrada" : null].filter(Boolean).join(" · ");
+    return [
+        session.name,
+        session.activity?.name !== session.name
+            ? session.activity?.name
+            : null,
+        session.responsibleName,
+        session.status === "CLOSED" ? "Cerrada" : null,
+    ].filter(Boolean).join(" · ");
 }
 const messages: Record<string, string> = {
     QR_NOT_FOUND: "QR no válido.",
@@ -146,10 +148,6 @@ export default function AdminScanner() {
     const sessionOpen = selectedSession?.status === "OPEN";
     const phase = selectedSession?.status === "CLOSED" ? "closed" : captureMode;
     const phaseLabel = phase === "capturing" ? "Capturando" : phase === "closed" ? "Cerrada" : "En pausa";
-    const sessionDate = selectedSession
-        ? new Date(selectedSession.startedAt).toLocaleDateString("es-MX", {
-            timeZone: "America/Hermosillo", day: "numeric", month: "short",
-        }) : "";
     const controlsLocked = pendingCount > 0 || closing || starting || manualOpen || Boolean(closeTarget);
     const participantSearchReady = manualOpen && manualMode === "name" && sessionOpen &&
         selectedSessionId === manualSessionId && participantQuery.length >= 2 && participantQuery === manualName.trim();
@@ -565,7 +563,6 @@ export default function AdminScanner() {
                             <HiOutlineCalendar aria-hidden="true" />
                             <div>
                                 <strong>{selectedSession?.name || "—"}</strong>
-                                {sessionDate && <span>{sessionDate}</span>}
                             </div>
                         </div>
                         <div className="scannerTotal__number">
