@@ -3,6 +3,7 @@ import { adminRegistrationSchema, publicRegistrationSchema, registrationPatchSch
 import { validatePackageAcademicLevel } from "../../src/utils/packages.js";
 import { normalizeInternationalPhone } from "../../src/utils/phone.js";
 import { randomToken } from "../../src/utils/crypto.js";
+import { effectivePermissions } from "../../src/auth/permissions.js";
 
 const valid = {
     packageId: "pkg-1",
@@ -66,6 +67,27 @@ describe("normalización y tokens", () => {
         expect(first).not.toBe(second);
         expect(first).not.toContain("Nitzia");
         expect(first.length).toBeGreaterThan(30);
+    });
+});
+
+describe("permisos adicionales", () => {
+    it("suma permisos individuales sin retirar los heredados del rol", () => {
+        const result = effectivePermissions("PAYMENT_OPERATOR", ["BADGES_MANAGE", "ATTENDANCE_MANAGE", "SCANNER_USE"]);
+        expect(result).toEqual(expect.arrayContaining([
+            "PROFILE_READ",
+            "REGISTRATIONS_READ",
+            "REGISTRATIONS_WRITE",
+            "PAYMENTS_WRITE",
+            "BADGES_MANAGE",
+            "ATTENDANCE_MANAGE",
+            "SCANNER_USE",
+        ]));
+        expect(new Set(result).size).toBe(result.length);
+    });
+
+    it("mantiene USERS_MANAGE como permiso base del administrador general", () => {
+        expect(effectivePermissions("SUPER_ADMIN")).toContain("USERS_MANAGE");
+        expect(effectivePermissions("PAYMENT_OPERATOR")).not.toContain("USERS_MANAGE");
     });
 });
 

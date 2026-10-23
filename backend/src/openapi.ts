@@ -19,7 +19,7 @@ export const openApiDocument = {
     info: {
         title: "Congreso PROXY API",
         version: "3.0.0",
-        description: "API REST para registros, pagos, carnets, actividades, asistencias y finanzas.",
+        description: "API REST para registros, pagos, carnets, actividades, asistencias, finanzas y control de accesos.",
     },
     servers: [{ url: "http://localhost:4000", description: "Desarrollo local" }],
     components: {
@@ -37,6 +37,7 @@ export const openApiDocument = {
         { name: "Asistencias" },
         { name: "Finanzas" },
         { name: "Configuración" },
+        { name: "Usuarios" },
     ],
     paths: {
         "/api/health": {
@@ -154,6 +155,12 @@ export const openApiDocument = {
         },
         "/api/admin/financials/export": {
             get: { tags: ["Finanzas"], summary: "Exportar el reporte financiero en Excel", security: sessionSecurity, responses: { "200": { description: "Libro XLSX con varias hojas" } } },
+        },
+        "/api/admin/users": {
+            get: { tags: ["Usuarios"], summary: "Listar cuentas y permisos efectivos", security: sessionSecurity, responses: { "200": { description: "Cuentas administrativas" }, "403": { description: "Acceso exclusivo para administración" } } },
+        },
+        "/api/admin/users/{id}/permissions": {
+            patch: { tags: ["Usuarios"], summary: "Actualizar permisos adicionales con confirmación de contraseña", security: sessionSecurity, parameters: [pathId], responses: { "200": { description: "Permisos actualizados" }, "403": { description: "Autorización requerida" } } },
         },
     },
 };

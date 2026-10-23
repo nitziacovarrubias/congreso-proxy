@@ -11,6 +11,7 @@ import {
     HiOutlineOfficeBuilding,
     HiOutlineUserCircle,
     HiOutlineUserAdd,
+    HiShieldCheck,
     HiUserGroup,
     HiX,
 } from "react-icons/hi";
@@ -45,6 +46,7 @@ function pageTitle(path: string) {
     if (path.includes("workshops")) return ["Talleres", "Catálogo y capacidad"];
     if (path.includes("visits")) return ["Visitas", "Visitas industriales"];
     if (path.includes("financials")) return ["Financieros", "Ingresos y movimientos"];
+    if (path.includes("users")) return ["Usuarios y permisos", "Administración de accesos"];
     if (path.includes("profile")) return ["Perfil", "Información de la cuenta"];
 
     return ["Registros", "Participantes"];
@@ -152,6 +154,7 @@ export default function AdminLayout() {
                         locked={!can("SETTINGS_MANAGE")}
                         onLocked={locked}
                     />
+                    <SidebarLink to="/admin/users" icon={<HiShieldCheck />} label="Usuarios" onClick={closeMenu} locked={!can("USERS_MANAGE")} onLocked={locked} />
                     <SidebarLink to="/admin/profile" icon={<HiOutlineUserCircle />} label="Perfil" onClick={closeMenu} />
                 </nav>
 

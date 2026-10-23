@@ -1,6 +1,6 @@
 import "dotenv/config";
 import bcrypt from "bcrypt";
-import { PrismaClient, type AdminRole, type Prisma } from "@prisma/client";
+import { PrismaClient, type AdminPermission, type AdminRole, type Prisma } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
@@ -11,15 +11,18 @@ type AccountDefinition = {
   fullName: string;
   phone?: string;
   role: AdminRole;
+  extraPermissions?: AdminPermission[];
   label: string;
 };
 
+const eventOperatorPermissions: AdminPermission[] = ["ATTENDANCE_MANAGE", "SCANNER_USE", "BADGES_MANAGE"];
+
 const salesStaff = [
   { username: "23330557", fullName: "DAMASO MORENO CASTILLO", phone: "+526371393770" },
-  { username: "C23331086", fullName: "HANNAH VALERIA RIVAS CHAY", phone: "+526333503540" },
-  { username: "23330543", fullName: "DIEGO FERNANDO MEJÍA VILLARREAL", phone: "+526624181459" },
+  { username: "C23331086", fullName: "HANNAH VALERIA RIVAS CHAY", phone: "+526333503540", extraPermissions: eventOperatorPermissions },
+  { username: "23330543", fullName: "DIEGO FERNANDO MEJÍA VILLARREAL", phone: "+526624181459", extraPermissions: eventOperatorPermissions },
   { username: "24330536", fullName: "LEXY NEOLI SALOMÓN GUERRERO", phone: "+526624095903" },
-  { username: "24330515", fullName: "SARA ALEJANDRA PEÑUNURI FERNÁNDEZ", phone: "+526628934384" },
+  { username: "24330515", fullName: "SARA ALEJANDRA PEÑUNURI FERNÁNDEZ", phone: "+526628934384", extraPermissions: eventOperatorPermissions },
   { username: "23330515", fullName: "JORGE GOITIA MIRANDA", phone: "+526624032031" },
   { username: "22330388", fullName: "ANDREA MARIA ARCE QUINTERO", phone: "+526673613817" },
   { username: "23330467", fullName: "RUBEN ANAYA MONTOYA" },
@@ -46,6 +49,7 @@ const accounts: AccountDefinition[] = [
     fullName: operator.fullName,
     phone: "phone" in operator ? operator.phone : undefined,
     role: "PAYMENT_OPERATOR" as const,
+    extraPermissions: "extraPermissions" in operator ? [...operator.extraPermissions] : undefined,
   })),
   {
     label: "Operador de asistencias",
@@ -84,7 +88,10 @@ async function provisionAccount(account: AccountDefinition) {
 
   const select = { id: true, username: true, email: true, fullName: true, phone: true, role: true };
   if (existing) return prisma.adminUser.update({ where: { id: existing.id }, data, select });
-  return prisma.adminUser.create({ data: { ...data, passwordHash: passwordHash! }, select });
+  return prisma.adminUser.create({
+    data: { ...data, passwordHash: passwordHash!, extraPermissions: account.extraPermissions ?? [] },
+    select,
+  });
 }
 
 async function main() {

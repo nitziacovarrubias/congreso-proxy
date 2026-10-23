@@ -12,6 +12,7 @@ import { adminBadgesRouter } from "./routes/adminBadges.routes.js";
 import { adminRegistrationsRouter } from "./routes/adminRegistrations.routes.js";
 import { adminActivitiesRouter } from "./routes/adminActivities.routes.js";
 import { adminFinancialRouter } from "./routes/adminFinancial.routes.js";
+import { adminUsersRouter } from "./routes/adminUsers.routes.js";
 import { publicRouter } from "./routes/public.routes.js";
 import { openApiDocument } from "./openapi.js";
 import { sendSuccess } from "./utils/api.js";
@@ -54,6 +55,7 @@ app.use("/api/admin/badges", adminBadgesRouter);
 app.use("/api/admin/attendance-sessions", adminAttendanceRouter);
 app.use("/api/admin/activities", adminActivitiesRouter);
 app.use("/api/admin/financials", adminFinancialRouter);
+app.use("/api/admin/users", adminUsersRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

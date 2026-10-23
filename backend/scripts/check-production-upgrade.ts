@@ -6,7 +6,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const prisma = new PrismaClient();
-const releaseMigration = "20261003000100_nss_shirt_high_school_packages";
+const releaseMigration = "20261022000100_admin_user_permissions";
 const tables = ["Event", "Package", "Registration", "Payment", "Badge", "Activity", "AttendanceSession", "AttendanceRecord",
     "AdminUser", "AuditLog", "ActionAuthorization", "User", "Participant", "Ticket", "Session", "SessionAccess", "CheckIn", "Attendance"];
 type Snapshot = {
@@ -59,7 +59,7 @@ async function main() {
         for (const table of tables) {
             // Los nombres provienen exclusivamente de la lista fija anterior.
             const rows = await tx.$queryRawUnsafe<Array<{ id: string; hash: string }>>(
-                `SELECT t.id::text AS id, md5((to_jsonb(t) - 'nss' - 'shirtSize')::text) AS hash FROM "${table}" t ORDER BY t.id`);
+                `SELECT t.id::text AS id, md5((to_jsonb(t) - 'nss' - 'shirtSize' - 'extraPermissions')::text) AS hash FROM "${table}" t ORDER BY t.id`);
             snapshot.tables[table] = Object.fromEntries(rows.map((row) => [row.id, row.hash]));
         }
     }, { isolationLevel: "RepeatableRead", timeout: 30_000 });

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import bcrypt from "bcrypt";
-import { permissionsForRole } from "../auth/permissions.js";
+import { effectivePermissions } from "../auth/permissions.js";
 import { env, isProduction } from "../config/env.js";
 import { prisma } from "../db/prisma.js";
 import { CSRF_COOKIE, requireAdmin, SESSION_COOKIE } from "../middleware/auth.js";
@@ -92,7 +92,8 @@ adminAuthRouter.post("/login", loginRateLimit, async (req, res) => {
       fullName: admin.fullName,
       phone: admin.phone,
       role: admin.role,
-      permissions: permissionsForRole(admin.role),
+      extraPermissions: admin.extraPermissions,
+      permissions: effectivePermissions(admin.role, admin.extraPermissions),
     },
     csrfToken,
   }, "Sesión iniciada.");

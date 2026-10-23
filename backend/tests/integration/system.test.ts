@@ -7,11 +7,12 @@ import { prisma } from "../../src/db/prisma.js";
 const adminEmail = process.env.ADMIN_SEED_EMAIL || "admin@proxy.com";
 const adminPassword = process.env.TEST_ADMIN_PASSWORD!;
 const paymentUsername = "23330557";
+const eventOperatorUsername = "23330543";
 const paymentPassword = process.env.TEST_PAYMENT_PASSWORD!;
 const attendanceEmail = process.env.ATTENDANCE_OPERATOR_EMAIL!;
 const attendancePassword = process.env.TEST_ATTENDANCE_PASSWORD!;
-const admin = request.agent(app); const payment = request.agent(app); const attendance = request.agent(app);
-let adminCsrf = ""; let paymentCsrf = ""; let attendanceCsrf = "";
+const admin = request.agent(app); const payment = request.agent(app); const attendance = request.agent(app); const eventOperator = request.agent(app);
+let adminCsrf = ""; let paymentCsrf = ""; let attendanceCsrf = ""; let eventOperatorCsrf = "";
 let megaId = ""; let gigaId = ""; let teraId = ""; let registrationId = ""; let publicId = ""; let publicFolio = ""; let eventSessionId = ""; let workshopSessionId = ""; let paymentOneId = "";
 let workshopId = ""; let visitId = "";
 const browserToken = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
@@ -43,18 +44,39 @@ describe("roles y pagos", () => {
   it("6. inicia los tres tipos de cuenta y los ocho operadores", async () => {
     const a = await admin.post("/api/admin/auth/login").send({ identifier: adminEmail, password: adminPassword }).expect(200); adminCsrf = a.body.data.csrfToken; expect(a.body.data.user.role).toBe("SUPER_ADMIN");
     const p = await payment.post("/api/admin/auth/login").send({ identifier: paymentUsername, password: paymentPassword }).expect(200); paymentCsrf = p.body.data.csrfToken; expect(p.body.data.user.permissions).toContain("PAYMENTS_WRITE");
+    const e = await eventOperator.post("/api/admin/auth/login").send({ identifier: eventOperatorUsername, password: paymentPassword }).expect(200); eventOperatorCsrf = e.body.data.csrfToken;
+    expect(e.body.data.user.permissions).toEqual(expect.arrayContaining(["PAYMENTS_WRITE", "ATTENDANCE_MANAGE", "SCANNER_USE", "BADGES_MANAGE"]));
     const t = await attendance.post("/api/admin/auth/login").send({ identifier: attendanceEmail, password: attendancePassword }).expect(200); attendanceCsrf = t.body.data.csrfToken; expect(t.body.data.user.fullName).toBe("Operador Asistencias");
     await request(app).post("/api/admin/auth/login").send({ identifier: "C23331086", password: paymentPassword }).expect(200);
     expect(await prisma.adminUser.count({ where: { role: "PAYMENT_OPERATOR", isActive: true } })).toBe(8);
   });
-  it("7. aplica permisos en backend", async () => { await attendance.patch(`/api/admin/badges/packages/${megaId}`).set("x-csrf-token", attendanceCsrf).send({ price: 10 }).expect(403); await payment.get("/api/admin/financials").expect(403); await payment.get(`/api/admin/badges/${publicId}/preview`).expect(403); });
+  it("7. aplica permisos base, adicionales y administración protegida", async () => {
+    await attendance.patch(`/api/admin/badges/packages/${megaId}`).set("x-csrf-token", attendanceCsrf).send({ price: 10 }).expect(403);
+    await payment.get("/api/admin/financials").expect(403);
+    await payment.get(`/api/admin/badges/${publicId}/preview`).expect(403);
+    await eventOperator.get("/api/admin/attendance-sessions").expect(200);
+    await eventOperator.get("/api/admin/users").expect(403);
+
+    const users = await admin.get("/api/admin/users").expect(200);
+    const selected = users.body.data.users.find((user: { username: string }) => user.username === eventOperatorUsername);
+    expect(selected.extraPermissions).toEqual(expect.arrayContaining(["ATTENDANCE_MANAGE", "SCANNER_USE", "BADGES_MANAGE"]));
+    const attendanceUser = users.body.data.users.find((user: { username: string }) => user.username === attendanceEmail);
+    const grant = await authorize(admin, adminCsrf, adminPassword, "MANAGE_USER_PERMISSIONS", attendanceUser.id);
+    const updated = await admin.patch(`/api/admin/users/${attendanceUser.id}/permissions`).set("x-csrf-token", adminCsrf)
+      .set("x-action-authorization", grant).send({ extraPermissions: ["BADGES_MANAGE"] }).expect(200);
+    expect(updated.body.data.permissions).toContain("BADGES_MANAGE");
+    const restore = await authorize(admin, adminCsrf, adminPassword, "MANAGE_USER_PERMISSIONS", attendanceUser.id);
+    await admin.patch(`/api/admin/users/${attendanceUser.id}/permissions`).set("x-csrf-token", adminCsrf)
+      .set("x-action-authorization", restore).send({ extraPermissions: [] }).expect(200);
+    expect(eventOperatorCsrf).toBeTruthy();
+  });
   it("8. crea un participante manual", async () => { const response = await post(payment, paymentCsrf, "/api/admin/registrations").send({ packageId: teraId, firstName: "Participante", lastName: "Integración", email: "participant.roles@proxy.test", phone: "+526621230003", isStudent: false, academicLevel: "NOT_APPLICABLE", isITHStudent: false }).expect(201); registrationId = response.body.data.registration.id; expect(response.body.data.registration.financialStatus).toBe("UNPAID"); });
   it("9. conserva el precio histórico al cambiar Configuración", async () => { const before = await prisma.registration.findUniqueOrThrow({ where: { id: registrationId } }); await admin.patch(`/api/admin/badges/packages/${teraId}`).set("x-csrf-token", adminCsrf).send({ price: Number(before.packagePriceSnapshot) + 20 }).expect(200); expect((await prisma.registration.findUniqueOrThrow({ where: { id: registrationId } })).packagePriceSnapshot.equals(before.packagePriceSnapshot)).toBe(true); });
   it("10. rechaza contraseña incorrecta", async () => { await post(payment, paymentCsrf, "/api/admin/auth/confirm-action").send({ password: "incorrecta", action: "RECORD_PAYMENT", resourceId: registrationId }).expect(401); });
   it("11. registra un abono inmutable y asigna responsable", async () => { const token = await authorize(payment, paymentCsrf, paymentPassword, "RECORD_PAYMENT", registrationId); const response = await payment.post(`/api/admin/registrations/${registrationId}/payments`).set("x-csrf-token", paymentCsrf).set("x-action-authorization", token).send({ amount: 300, targetStatus: "PARTIAL", badgeStyle: "PINK", workshopId, visitId }).expect(201); paymentOneId = response.body.data.payment.id; const row = await prisma.registration.findUniqueOrThrow({ where: { id: registrationId }, include: { paymentOwner: true } }); expect(row.financialStatus).toBe("PARTIAL"); expect(row.paymentOwner?.username).toBe(paymentUsername); expect(await prisma.badge.count({ where: { registrationId } })).toBe(0); });
   it("12. exige el saldo exacto para liquidar", async () => { const row = await prisma.registration.findUniqueOrThrow({ where: { id: registrationId } }); const token = await authorize(payment, paymentCsrf, paymentPassword, "RECORD_PAYMENT", registrationId); await payment.post(`/api/admin/registrations/${registrationId}/payments`).set("x-csrf-token", paymentCsrf).set("x-action-authorization", token).send({ amount: 1, targetStatus: "PAID", badgeStyle: "PINK", workshopId, visitId }).expect(400); expect(Number(row.amountPaid)).toBe(300); });
   it("13. liquida y genera carnet automáticamente", async () => { const row = await prisma.registration.findUniqueOrThrow({ where: { id: registrationId } }); const remaining = Number(row.packagePriceSnapshot) - Number(row.amountPaid); const token = await authorize(payment, paymentCsrf, paymentPassword, "RECORD_PAYMENT", registrationId); await payment.post(`/api/admin/registrations/${registrationId}/payments`).set("x-csrf-token", paymentCsrf).set("x-action-authorization", token).send({ amount: remaining, targetStatus: "PAID", badgeStyle: "GREEN", workshopId, visitId }).expect(201); expect((await prisma.registration.findUniqueOrThrow({ where: { id: registrationId } })).financialStatus).toBe("PAID"); expect((await prisma.badge.findUniqueOrThrow({ where: { registrationId } })).style).toBe("GREEN"); });
-  it("14. limita carnets al administrador y mantiene PNG/PDF", async () => { await payment.get(`/api/admin/badges/${registrationId}/png`).expect(403); const png = await admin.get(`/api/admin/badges/${registrationId}/png`).expect(200); expect(png.headers["content-type"]).toContain("image/png"); const pdf = await admin.get(`/api/admin/badges/${registrationId}/pdf`).expect(200); expect(pdf.body.subarray(0, 4).toString()).toBe("%PDF"); });
+  it("14. limita carnets a cuentas autorizadas y mantiene PNG/PDF", async () => { await payment.get(`/api/admin/badges/${registrationId}/png`).expect(403); const allowedPng = await eventOperator.get(`/api/admin/badges/${registrationId}/png`).expect(200); expect(allowedPng.headers["content-type"]).toContain("image/png"); const png = await admin.get(`/api/admin/badges/${registrationId}/png`).expect(200); expect(png.headers["content-type"]).toContain("image/png"); const pdf = await admin.get(`/api/admin/badges/${registrationId}/pdf`).expect(200); expect(pdf.body.subarray(0, 4).toString()).toBe("%PDF"); });
   it("15. cancela un movimiento y revoca el carnet", async () => { const token = await authorize(payment, paymentCsrf, paymentPassword, "VOID_PAYMENT", paymentOneId); await payment.post(`/api/admin/registrations/${registrationId}/payments/${paymentOneId}/void`).set("x-csrf-token", paymentCsrf).set("x-action-authorization", token).send({ reason: "Corrección de captura de prueba" }).expect(200); expect((await prisma.registration.findUniqueOrThrow({ where: { id: registrationId } })).financialStatus).toBe("PARTIAL"); expect((await prisma.badge.findUniqueOrThrow({ where: { registrationId } })).status).toBe("REVOKED"); });
   it("16. cambia TERABYTE a MEGABYTE sin perder pagos, folio, carnet ni actividades", async () => {
     const before = await prisma.registration.findUniqueOrThrow({ where: { id: registrationId }, include: { badge: true } });

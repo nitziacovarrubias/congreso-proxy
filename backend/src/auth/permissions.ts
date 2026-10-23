@@ -1,4 +1,4 @@
-import type { AdminRole } from "@prisma/client";
+import type { AdminPermission, AdminRole } from "@prisma/client";
 
 export const permissions = [
   "PROFILE_READ",
@@ -11,6 +11,7 @@ export const permissions = [
   "FINANCIALS_VIEW",
   "SETTINGS_MANAGE",
   "BADGES_MANAGE",
+  "USERS_MANAGE",
 ] as const;
 
 export type Permission = (typeof permissions)[number];
@@ -21,10 +22,21 @@ const rolePermissions: Record<AdminRole, readonly Permission[]> = {
   ATTENDANCE_OPERATOR: ["PROFILE_READ", "REGISTRATIONS_READ", "ATTENDANCE_MANAGE", "SCANNER_USE"],
 };
 
+export const assignablePermissions = permissions.filter(
+  (permission) => permission !== "PROFILE_READ" && permission !== "USERS_MANAGE",
+);
+
 export function permissionsForRole(role: AdminRole) {
   return [...rolePermissions[role]];
 }
 
-export function roleHasPermission(role: AdminRole, permission: Permission) {
-  return rolePermissions[role].includes(permission);
+export function effectivePermissions(role: AdminRole, extraPermissions: readonly AdminPermission[] = []) {
+  return [...new Set<Permission>([
+    ...rolePermissions[role],
+    ...extraPermissions.filter((permission): permission is Permission => permissions.includes(permission)),
+  ])];
+}
+
+export function hasPermission(granted: readonly Permission[], permission: Permission) {
+  return granted.includes(permission);
 }

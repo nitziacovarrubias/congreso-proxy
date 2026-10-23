@@ -16,6 +16,7 @@ const AdminSettings = lazy(() => import("./pages/Admin/AdminSettings"));
 const AdminProfile = lazy(() => import("./pages/Admin/AdminProfile"));
 const AdminActivities = lazy(() => import("./pages/Admin/AdminActivities"));
 const AdminFinancials = lazy(() => import("./pages/Admin/AdminFinancials"));
+const AdminUsers = lazy(() => import("./pages/Admin/AdminUsers"));
 
 export default function App() {
   return (
@@ -44,6 +45,7 @@ export default function App() {
         <Route path="visits" element={<PermissionRoute permission="ACTIVITIES_MANAGE"><AdminActivities type="VISIT" /></PermissionRoute>} />
         <Route path="financials" element={<PermissionRoute permission="FINANCIALS_VIEW"><AdminFinancials /></PermissionRoute>} />
         <Route path="settings" element={<PermissionRoute permission="SETTINGS_MANAGE"><AdminSettings /></PermissionRoute>} />
+        <Route path="users" element={<PermissionRoute permission="USERS_MANAGE"><AdminUsers /></PermissionRoute>} />
         <Route path="badges" element={<Navigate to="../settings" replace />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { prisma } from "../db/prisma.js";
 import { sendError } from "../utils/api.js";
 import { verifyAdminToken } from "../utils/jwt.js";
-import { permissionsForRole, roleHasPermission, type Permission } from "../auth/permissions.js";
+import { effectivePermissions, hasPermission, type Permission } from "../auth/permissions.js";
 
 export const SESSION_COOKIE = "proxy_admin_session";
 export const CSRF_COOKIE = "proxy_csrf";
@@ -15,7 +15,7 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
     const decoded = verifyAdminToken(token);
     const admin = await prisma.adminUser.findUnique({
       where: { id: decoded.sub },
-      select: { id: true, username: true, email: true, fullName: true, phone: true, role: true, isActive: true },
+      select: { id: true, username: true, email: true, fullName: true, phone: true, role: true, extraPermissions: true, isActive: true },
     });
 
     if (!admin?.isActive) {
@@ -29,7 +29,8 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
       fullName: admin.fullName,
       phone: admin.phone,
       role: admin.role,
-      permissions: permissionsForRole(admin.role),
+      extraPermissions: admin.extraPermissions,
+      permissions: effectivePermissions(admin.role, admin.extraPermissions),
     };
     next();
   } catch {
@@ -39,7 +40,7 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
 
 export function requirePermission(permission: Permission) {
   return (req: Request, res: Response, next: NextFunction) => {
-    if (!req.admin || !roleHasPermission(req.admin.role, permission)) {
+    if (!req.admin || !hasPermission(req.admin.permissions, permission)) {
       return sendError(res, 403, "PERMISSION_DENIED", "Tu cuenta no tiene acceso a esta función.");
     }
     next();

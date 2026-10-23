@@ -4,6 +4,19 @@ const name = z.string().trim().min(2, "Escribe al menos 2 caracteres").max(80);
 const optionalText = z.string().trim().max(500).optional().nullable();
 const availableSemesters = [1, 3, 5, 7, 9, 11] as const;
 export const badgeStyleSchema = z.enum(["PINK", "PURPLE", "BLUE", "GREEN"]);
+export const adminPermissionSchema = z.enum([
+    "PROFILE_READ",
+    "REGISTRATIONS_READ",
+    "REGISTRATIONS_WRITE",
+    "PAYMENTS_WRITE",
+    "ATTENDANCE_MANAGE",
+    "SCANNER_USE",
+    "ACTIVITIES_MANAGE",
+    "FINANCIALS_VIEW",
+    "SETTINGS_MANAGE",
+    "BADGES_MANAGE",
+    "USERS_MANAGE",
+]);
 
 export const loginSchema = z
     .object({
@@ -30,8 +43,13 @@ export const protectedActionSchema = z.object({
         "CANCEL_RESERVATION",
         "REVOKE_BADGE",
         "REGENERATE_BADGE",
+        "MANAGE_USER_PERMISSIONS",
     ]),
     resourceId: z.string().min(1).max(100),
+});
+
+export const adminUserPermissionsSchema = z.object({
+    extraPermissions: z.array(adminPermissionSchema).max(11).transform((values) => [...new Set(values)]),
 });
 
 const registrationFields = z.object({

@@ -1,5 +1,5 @@
 export type AdminRole = "SUPER_ADMIN" | "PAYMENT_OPERATOR" | "ATTENDANCE_OPERATOR";
-export type Permission = "PROFILE_READ" | "REGISTRATIONS_READ" | "REGISTRATIONS_WRITE" | "PAYMENTS_WRITE" | "ATTENDANCE_MANAGE" | "SCANNER_USE" | "ACTIVITIES_MANAGE" | "FINANCIALS_VIEW" | "SETTINGS_MANAGE" | "BADGES_MANAGE";
+export type Permission = "PROFILE_READ" | "REGISTRATIONS_READ" | "REGISTRATIONS_WRITE" | "PAYMENTS_WRITE" | "ATTENDANCE_MANAGE" | "SCANNER_USE" | "ACTIVITIES_MANAGE" | "FINANCIALS_VIEW" | "SETTINGS_MANAGE" | "BADGES_MANAGE" | "USERS_MANAGE";
 export type AcademicLevel = "HIGH_SCHOOL" | "UNIVERSITY" | "NOT_APPLICABLE";
 export type RegistrationStatus = "PENDING_CONTACT" | "PAYMENT_PENDING" | "PAYMENT_REVIEW" | "CONFIRMED" | "CANCELLED" | "REJECTED";
 export type FinancialStatus = "UNPAID" | "PARTIAL" | "PAID";
@@ -10,9 +10,11 @@ export type BadgeStyle = "PINK" | "PURPLE" | "BLUE" | "GREEN";
 export type ShirtSize = "XS" | "S" | "M" | "L" | "XL" | "XXL";
 export type ActivityType = "WORKSHOP" | "VISIT";
 export type AttendanceType = "EVENT" | "WORKSHOP" | "VISIT";
-export type ProtectedAction = "EDIT_REGISTRATION" | "CANCEL_REGISTRATION" | "DELETE_REGISTRATION" | "PAYMENT_OVERRIDE" | "RECORD_PAYMENT" | "VOID_PAYMENT" | "CANCEL_RESERVATION" | "REVOKE_BADGE" | "REGENERATE_BADGE";
+export type ProtectedAction = "EDIT_REGISTRATION" | "CANCEL_REGISTRATION" | "DELETE_REGISTRATION" | "PAYMENT_OVERRIDE" | "RECORD_PAYMENT" | "VOID_PAYMENT" | "CANCEL_RESERVATION" | "REVOKE_BADGE" | "REGENERATE_BADGE" | "MANAGE_USER_PERMISSIONS";
 
-export type AdminUser = { id: string; username: string; email?: string | null; fullName: string; phone?: string | null; role: AdminRole; permissions: Permission[] };
+export type AdminUser = { id: string; username: string; email?: string | null; fullName: string; phone?: string | null; role: AdminRole; extraPermissions: Permission[]; permissions: Permission[] };
+export type ManagedAdminUser = AdminUser & { isActive: boolean; lastLoginAt?: string | null; basePermissions: Permission[] };
+export type AdminUsersResponse = { users: ManagedAdminUser[]; assignablePermissions: Permission[] };
 export type EventInfo = { id: string; name: string; edition: string; description?: string | null; startDate: string; endDate: string; location: string; timezone: string; registrationOpen: boolean };
 export type PublicPackage = { id: string; name: string; slug: string; description?: string | null; price: number; currency: string; color: string; displayOrder: number };
 export type RegistrationFormData = { packageId: string; firstName: string; lastName: string; secondLastName?: string | null; email: string; phone: string; isStudent: boolean; academicLevel: AcademicLevel; isITHStudent: boolean; controlNumber?: string | null; institutionName?: string | null; career?: string | null; nss?: string | null; semester?: number | null; privacyConsent: true; website?: string };

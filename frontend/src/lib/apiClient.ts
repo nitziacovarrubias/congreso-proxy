@@ -1,5 +1,6 @@
 import type {
     AdminUser,
+    AdminUsersResponse,
     Activity,
     AttendanceScanResult,
     AttendanceSession,
@@ -9,6 +10,7 @@ import type {
     PackageRegistrationSummary,
     Pagination,
     ProtectedAction,
+    Permission,
     PublicPackage,
     PublicRegistrationReceipt,
     RegistrationDetail,
@@ -151,6 +153,15 @@ export const api = {
             request<{ token: string; expiresAt: string }>("/admin/auth/confirm-action", {
                 method: "POST",
                 body: JSON.stringify({ password, action, resourceId }),
+            }),
+    },
+    users: {
+        list: () => request<AdminUsersResponse>("/admin/users"),
+        updatePermissions: (id: string, extraPermissions: Permission[], authorization: string) =>
+            request(`/admin/users/${id}/permissions`, {
+                method: "PATCH",
+                headers: { "X-Action-Authorization": authorization },
+                body: JSON.stringify({ extraPermissions }),
             }),
     },
     registrations: {

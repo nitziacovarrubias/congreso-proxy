@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
     HiCheck, HiExclamation, HiOutlineCalendar, HiOutlineCamera,
     HiOutlinePencilAlt, HiOutlineTrash, HiOutlineVolumeOff,
-    HiOutlineVolumeUp, HiPause, HiPlay, HiStop, HiX, HiXCircle,
+    HiOutlineVolumeUp, HiStop, HiX, HiXCircle,
 } from "react-icons/hi";
 import { Html5Qrcode } from "html5-qrcode";
 import { FiPlay, FiPause, FiX } from "react-icons/fi";

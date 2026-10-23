@@ -15,6 +15,20 @@ enum AdminRole {
   ATTENDANCE_OPERATOR
 }
 
+enum AdminPermission {
+  PROFILE_READ
+  REGISTRATIONS_READ
+  REGISTRATIONS_WRITE
+  PAYMENTS_WRITE
+  ATTENDANCE_MANAGE
+  SCANNER_USE
+  ACTIVITIES_MANAGE
+  FINANCIALS_VIEW
+  SETTINGS_MANAGE
+  BADGES_MANAGE
+  USERS_MANAGE
+}
+
 enum FinancialStatus {
   UNPAID
   PARTIAL
@@ -104,6 +118,7 @@ enum ProtectedAction {
   CANCEL_RESERVATION
   REVOKE_BADGE
   REGENERATE_BADGE
+  MANAGE_USER_PERMISSIONS
 }
 
 model Event {
@@ -123,24 +138,24 @@ model Event {
   packages           Package[]
   registrations      Registration[]
   attendanceSessions AttendanceSession[]
-  activities          Activity[]
+  activities         Activity[]
 
   @@index([isActive, startDate])
 }
 
 model Package {
-  id                  String   @id @default(cuid())
-  eventId             String
-  name                String
-  slug                String
-  description         String?  @db.Text
-  price               Decimal  @db.Decimal(10, 2)
-  currency            String   @default("MXN")
-  color               String
-  isActive            Boolean  @default(true)
-  displayOrder        Int      @default(0)
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  id           String   @id @default(cuid())
+  eventId      String
+  name         String
+  slug         String
+  description  String?  @db.Text
+  price        Decimal  @db.Decimal(10, 2)
+  currency     String   @default("MXN")
+  color        String
+  isActive     Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   event         Event          @relation(fields: [eventId], references: [id], onDelete: Restrict)
   registrations Registration[]
@@ -187,14 +202,14 @@ model Registration {
   updatedAt            DateTime           @updatedAt
   deletedAt            DateTime?
 
-  event              Event              @relation(fields: [eventId], references: [id], onDelete: Restrict)
-  package            Package            @relation(fields: [packageId], references: [id], onDelete: Restrict)
-  payments           Payment[]
-  badge              Badge?
-  attendanceRecords  AttendanceRecord[]
-  paymentOwner       AdminUser?          @relation("OwnedRegistrations", fields: [paymentOwnerAdminId], references: [id], onDelete: SetNull)
-  workshop           Activity?           @relation("WorkshopAssignments", fields: [workshopId], references: [id], onDelete: SetNull)
-  visit              Activity?           @relation("VisitAssignments", fields: [visitId], references: [id], onDelete: SetNull)
+  event             Event              @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  package           Package            @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  payments          Payment[]
+  badge             Badge?
+  attendanceRecords AttendanceRecord[]
+  paymentOwner      AdminUser?         @relation("OwnedRegistrations", fields: [paymentOwnerAdminId], references: [id], onDelete: SetNull)
+  workshop          Activity?          @relation("WorkshopAssignments", fields: [workshopId], references: [id], onDelete: SetNull)
+  visit             Activity?          @relation("VisitAssignments", fields: [visitId], references: [id], onDelete: SetNull)
 
   @@index([eventId, status, createdAt])
   @@index([packageId, status])
@@ -240,22 +255,22 @@ model Payment {
 }
 
 model Activity {
-  id          String       @id @default(cuid())
-  eventId     String
-  type        ActivityType
-  name        String
-  location    String?
-  capacity    Int
-  startsAt    DateTime?
-  endsAt      DateTime?
-  isActive    Boolean      @default(true)
-  displayOrder Int         @default(0)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  id           String       @id @default(cuid())
+  eventId      String
+  type         ActivityType
+  name         String
+  location     String?
+  capacity     Int
+  startsAt     DateTime?
+  endsAt       DateTime?
+  isActive     Boolean      @default(true)
+  displayOrder Int          @default(0)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
 
-  event              Event               @relation(fields: [eventId], references: [id], onDelete: Restrict)
-  workshopRegistrations Registration[]    @relation("WorkshopAssignments")
-  visitRegistrations    Registration[]    @relation("VisitAssignments")
+  event                 Event               @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  workshopRegistrations Registration[]      @relation("WorkshopAssignments")
+  visitRegistrations    Registration[]      @relation("VisitAssignments")
   attendanceSessions    AttendanceSession[]
 
   @@unique([eventId, type, name])
@@ -327,20 +342,21 @@ model AttendanceRecord {
 }
 
 model AdminUser {
-  id                  String    @id @default(cuid())
-  username            String    @unique
-  email               String?   @unique
+  id                  String            @id @default(cuid())
+  username            String            @unique
+  email               String?           @unique
   passwordHash        String
   pinHash             String?
   fullName            String
   phone               String?
-  role                AdminRole @default(ATTENDANCE_OPERATOR)
-  isActive            Boolean   @default(true)
-  failedLoginAttempts Int       @default(0)
+  role                AdminRole         @default(ATTENDANCE_OPERATOR)
+  extraPermissions    AdminPermission[] @default([])
+  isActive            Boolean           @default(true)
+  failedLoginAttempts Int               @default(0)
   lockedUntil         DateTime?
   lastLoginAt         DateTime?
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
 
   confirmedPayments         Payment[]             @relation("ConfirmedPayments")
   voidedPayments            Payment[]             @relation("VoidedPayments")
