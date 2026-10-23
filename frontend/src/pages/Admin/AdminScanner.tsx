@@ -10,17 +10,30 @@ import {
 import { Html5Qrcode } from "html5-qrcode";
 import { FiPlay, FiPause, FiX } from "react-icons/fi";
 import { api, ApiError } from "../../lib/apiClient";
-import type { AttendanceScanResult, AttendanceSession } from "../../lib/types";
+import type { AttendanceScanInput, AttendanceScanResult, AttendanceSession, AttendanceType } from "../../lib/types";
 import "./AdminScanner.css";
 
 type ScanOrigin = "QR_CAMERA" | "MANUAL" | "USB";
 type CaptureMode = "capturing" | "paused";
-type PendingScan = { value: string; origin: ScanOrigin; sessionId: string };
+type PendingScan = { value: string; origin: ScanOrigin; sessionId: string; registrationId?: string };
 type Flash = { kind: "success" | "warning"; name: string; title: string };
 type Notice = { title: string; message: string };
 
 const SESSION_KEY = "proxy_scanner_session";
 const SCANNER_KEY_GAP_MS = 750;
+const sessionGroups: Array<{ type: AttendanceType; label: string }> = [
+    { type: "EVENT", label: "Evento general" },
+    { type: "WORKSHOP", label: "Talleres" },
+    { type: "VISIT", label: "Visitas" },
+];
+function sessionOptionLabel(session: AttendanceSession) {
+    const date = new Intl.DateTimeFormat("es-MX", {
+        timeZone: "America/Hermosillo", day: "numeric", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit",
+    }).format(new Date(session.startedAt));
+    return [session.name, session.activity?.name !== session.name ? session.activity?.name : null,
+        date, session.responsibleName, session.status === "CLOSED" ? "Cerrada" : null].filter(Boolean).join(" · ");
+}
 const messages: Record<string, string> = {
     QR_NOT_FOUND: "QR no válido.",
     BADGE_REVOKED: "Carnet revocado.",
@@ -85,8 +98,8 @@ export default function AdminScanner() {
         [sessions.data, selectedSessionId],
     );
     const selectableSessions = useMemo(
-        () => sessions.data?.filter((item) => item.status === "OPEN" || item.id === selectedSessionId) ?? [],
-        [sessions.data, selectedSessionId],
+        () => sessions.data?.filter((item) => item.status === "OPEN") ?? [],
+        [sessions.data],
     );
     const folioPrefix = "PX" + (event.data?.edition.replace(/\D/g, "").slice(-2) || "26");
 
@@ -100,6 +113,11 @@ export default function AdminScanner() {
     const [sound, setSound] = useState(true);
     const [manualOpen, setManualOpen] = useState(false);
     const [manualFolio, setManualFolio] = useState("");
+    const [manualMode, setManualMode] = useState<"folio" | "name">("folio");
+    const [manualName, setManualName] = useState("");
+    const [participantQuery, setParticipantQuery] = useState("");
+    const [manualRegistrationId, setManualRegistrationId] = useState("");
+    const [manualSessionId, setManualSessionId] = useState("");
     const [manualError, setManualError] = useState("");
     const [closeTarget, setCloseTarget] = useState<AttendanceSession | null>(null);
     const [closeError, setCloseError] = useState("");
@@ -132,7 +150,23 @@ export default function AdminScanner() {
         ? new Date(selectedSession.startedAt).toLocaleDateString("es-MX", {
             timeZone: "America/Hermosillo", day: "numeric", month: "short",
         }) : "";
-    const controlsLocked = pendingCount > 0 || closing || starting;
+    const controlsLocked = pendingCount > 0 || closing || starting || manualOpen || Boolean(closeTarget);
+    const participantSearchReady = manualOpen && manualMode === "name" && sessionOpen &&
+        selectedSessionId === manualSessionId && participantQuery.length >= 2 && participantQuery === manualName.trim();
+    const participants = useQuery({
+        queryKey: ["attendance-participants", manualSessionId, participantQuery],
+        queryFn: () => api.attendance.participants(manualSessionId, participantQuery),
+        enabled: participantSearchReady,
+        meta: { backgroundSearch: true },
+        staleTime: 0,
+    });
+    const selectedParticipant = participantSearchReady && !participants.isFetching && !participants.isError
+        ? participants.data?.items.find((item) => item.id === manualRegistrationId && !item.alreadyRegistered)
+        : undefined;
+    useEffect(() => {
+        const timer = window.setTimeout(() => setParticipantQuery(manualName.trim()), 300);
+        return () => window.clearTimeout(timer);
+    }, [manualName]);
 
     const changeMode = (mode: CaptureMode) => {
         captureModeRef.current = mode;
@@ -194,8 +228,10 @@ export default function AdminScanner() {
             while (mountedRef.current && pendingRef.current.length) {
                 const scan = pendingRef.current[0]!;
                 try {
-                    const payload = scan.origin === "MANUAL"
-                        ? { folio: scan.value, source: "MANUAL" as const }
+                    const payload: AttendanceScanInput = scan.origin === "MANUAL"
+                        ? scan.registrationId
+                            ? { registrationId: scan.registrationId, source: "MANUAL" }
+                            : { folio: scan.value, source: "MANUAL" }
                         : { qrToken: scan.value, source: "QR_CAMERA" as const };
                     const result = await api.attendance.scan(scan.sessionId, payload);
                     if (!mountedRef.current) return;
@@ -232,11 +268,13 @@ export default function AdminScanner() {
             processingRef.current = false;
             if (mountedRef.current) {
                 void queryClient.invalidateQueries({ queryKey: ["attendance-sessions"] }).catch(() => undefined);
+                void queryClient.invalidateQueries({ queryKey: ["attendance-records"] }).catch(() => undefined);
+                void queryClient.invalidateQueries({ queryKey: ["attendance-participants"] }).catch(() => undefined);
             }
         }
     };
 
-    const enqueueCode = (rawValue: string, origin: ScanOrigin) => {
+    const enqueueCode = (rawValue: string, origin: ScanOrigin, registrationId?: string) => {
         const value = rawValue.trim();
         const session = selectedSessionRef.current;
         if (!value || session?.status !== "OPEN") return;
@@ -247,7 +285,7 @@ export default function AdminScanner() {
                 (lastCameraRef.current.code === value && now - lastCameraRef.current.at < 2500)) return;
             lastCameraRef.current = { code: value, at: now };
         }
-        pendingRef.current.push({ value, origin, sessionId: session.id });
+        pendingRef.current.push({ value, origin, sessionId: session.id, registrationId });
         setPendingCount(pendingRef.current.length);
         if (!retryPausedRef.current) void drainScans();
     };
@@ -261,7 +299,7 @@ export default function AdminScanner() {
     };
 
     const selectSession = (id: string) => {
-        if (pendingRef.current.length || closingRef.current) return;
+        if (pendingRef.current.length || closingRef.current || dialogRef.current) return;
         changeMode("paused");
         void stopCamera();
         selectedSessionRef.current = sessions.data?.find((session) => session.id === id) ?? null;
@@ -288,7 +326,12 @@ export default function AdminScanner() {
     const openManual = () => {
         if (!sessionOpen || controlsLocked || flashActiveRef.current) return;
         suspendForDialog("manual");
+        setManualSessionId(selectedSession!.id);
+        setManualMode("folio");
         setManualFolio("");
+        setManualName("");
+        setParticipantQuery("");
+        setManualRegistrationId("");
         setManualError("");
         setManualOpen(true);
     };
@@ -380,11 +423,25 @@ export default function AdminScanner() {
 
     useEffect(() => {
         if (selectedSession?.status === "OPEN") return;
+        selectedSessionRef.current = selectedSession;
         captureModeRef.current = "paused";
         keyboardRef.current = { value: "", at: 0 };
+        lastCameraRef.current = { code: "", at: 0 };
+        resumeAfterDialogRef.current = false;
         setCaptureMode("paused");
         void stopCamera();
-    }, [selectedSession?.id, selectedSession?.status]);
+        if (dialogRef.current && !closingRef.current) {
+            dialogRef.current = null;
+            setManualOpen(false);
+            setManualRegistrationId("");
+            setCloseTarget(null);
+        }
+        if (sessions.isSuccess && selectedSessionId && !selectedSession) {
+            setSelectedSessionId("");
+            window.sessionStorage.removeItem(SESSION_KEY);
+            setNotice({ title: "Asistencia no disponible", message: "Selecciona otra asistencia abierta." });
+        }
+    }, [selectedSession, selectedSessionId, sessions.isSuccess]);
 
     useEffect(() => {
         // Receive keyboard-wedge scanners across this page, including while a result is visible.
@@ -490,11 +547,16 @@ export default function AdminScanner() {
                         <select value={selectedSessionId} disabled={controlsLocked || captureMode === "capturing"}
                             onChange={(event) => selectSession(event.target.value)}>
                             <option value="">Seleccionar asistencia</option>
-                            {selectableSessions.map((session) => (
-                                <option key={session.id} value={session.id}>
-                                    {session.name + " · " + session.responsibleName}
-                                </option>
-                            ))}
+                            {selectedSession?.status === "CLOSED" && <option value={selectedSession.id} disabled>{sessionOptionLabel(selectedSession)}</option>}
+                            {selectedSessionId && sessions.data && !selectedSession && <option value={selectedSessionId} disabled>Asistencia no disponible</option>}
+                            {sessionGroups.map((group) => {
+                                const items = selectableSessions.filter((session) => session.type === group.type);
+                                return items.length > 0 && <optgroup key={group.type} label={group.label}>
+                                    {items.map((session) => <option key={session.id} value={session.id}>
+                                        {sessionOptionLabel(session)}
+                                    </option>)}
+                                </optgroup>;
+                            })}
                         </select>
                     </label>
 
@@ -582,29 +644,82 @@ export default function AdminScanner() {
             <ScannerDialog open={manualOpen} title="Registrar manualmente" onClose={closeManual}>
                 <form className="scannerDialog__form" onSubmit={(event) => {
                     event.preventDefault();
+                    if (selectedSessionRef.current?.status !== "OPEN" || selectedSessionRef.current.id !== manualSessionId ||
+                        selectedSession?.id !== manualSessionId || !sessionOpen) {
+                        setManualError("La asistencia cambió o ya está cerrada. Vuelve a abrir el registro manual.");
+                        return;
+                    }
+                    if (pendingRef.current.length) return;
+                    if (manualMode === "name") {
+                        if (!selectedParticipant) {
+                            setManualError("Busca y selecciona un participante elegible de la lista.");
+                            return;
+                        }
+                        closeManual();
+                        enqueueCode(selectedParticipant.id, "MANUAL", selectedParticipant.id);
+                        return;
+                    }
                     const text = manualFolio.trim().toUpperCase();
                     const folio = /^[A-F0-9]{10}$/.test(text) ? folioPrefix + "-" + text : text;
                     if (!/^PX\d{2}-[A-F0-9]{10}$/.test(folio)) {
                         setManualError("Escribe el folio completo del participante.");
                         return;
                     }
-                    if (selectedSessionRef.current?.status !== "OPEN") {
-                        setManualError("La asistencia ya está cerrada.");
-                        return;
-                    }
                     closeManual();
                     enqueueCode(folio, "MANUAL");
                 }}>
-                    <label className="scannerDialog__field">
+                    <div className="scannerManualModes" role="group" aria-label="Método de registro manual">
+                        <button type="button" aria-pressed={manualMode === "folio"} onClick={() => {
+                            setManualMode("folio"); setManualRegistrationId(""); setManualError("");
+                        }}>Por folio</button>
+                        <button type="button" aria-pressed={manualMode === "name"} onClick={() => {
+                            setManualMode("name"); setManualRegistrationId(""); setManualError("");
+                        }}>Por nombre</button>
+                    </div>
+                    {manualMode === "folio" ? <label className="scannerDialog__field">
                         <span>Folio</span>
-                        <input type="text" value={manualFolio} onChange={(event) => setManualFolio(event.target.value)}
+                        <input type="text" value={manualFolio} onChange={(event) => { setManualFolio(event.target.value); setManualError(""); }}
                             placeholder={folioPrefix + "-XXXXXXXXXX"} maxLength={20} autoFocus
                             autoComplete="off" spellCheck={false} required />
-                    </label>
+                    </label> : <>
+                        <label className="scannerDialog__field scannerDialog__field--name">
+                            <span>Buscar por nombre</span>
+                            <input type="search" value={manualName} onChange={(event) => {
+                                setManualName(event.target.value); setManualRegistrationId(""); setManualError("");
+                            }} placeholder="Escribe al menos 2 caracteres" maxLength={120} autoComplete="off" autoFocus />
+                        </label>
+                        <p className="scannerDialog__hint">Solo participantes con pago completo y carnet activo{selectedSession?.type === "WORKSHOP"
+                            ? " asignados a este taller" : selectedSession?.type === "VISIT" ? " asignados a esta visita" : ""}.</p>
+                        <div className="scannerParticipantResults" role="group" aria-label="Resultados de participantes"
+                            aria-busy={manualName.trim().length >= 2 && (!participantSearchReady || participants.isFetching)}>
+                            {manualName.trim().length < 2 && <p className="scannerDialog__hint">Escribe al menos 2 caracteres para ver participantes.</p>}
+                            {participantSearchReady && !participants.isFetching && !participants.isError && (
+                                participants.data?.items.length ? <ul className="scannerParticipantList" aria-label="Participantes elegibles">
+                                    {participants.data.items.map((item) => <li key={item.id}>
+                                        <button type="button" className="scannerParticipantOption" aria-pressed={selectedParticipant?.id === item.id}
+                                            disabled={item.alreadyRegistered} onClick={() => { setManualRegistrationId(item.id); setManualError(""); }}>
+                                            <strong>{item.fullName}</strong>
+                                            <span>{item.folio} · {item.package}</span>
+                                            {item.alreadyRegistered ? <small>Ya registrado</small> : selectedParticipant?.id === item.id ? <small>Seleccionado</small> : null}
+                                        </button>
+                                    </li>)}
+                                </ul> : <p className="scannerDialog__hint" role="status">Sin participantes elegibles para esta búsqueda.</p>
+                            )}
+                        </div>
+                        {manualName.trim().length >= 2 && (participantQuery !== manualName.trim() || (participantSearchReady && participants.isFetching)) &&
+                            <p className="scannerDialog__hint" role="status">Buscando participantes…</p>}
+                        {participantSearchReady && !participants.isFetching && participants.data?.hasMore &&
+                            <p className="scannerDialog__hint" role="status">Hay más coincidencias. Escribe un nombre más completo para afinar la búsqueda.</p>}
+                        {participantSearchReady && participants.isError && <div className="scannerDialog__error" role="alert">
+                            <p>{participants.error instanceof Error ? participants.error.message : "No se pudieron cargar los participantes."}</p>
+                            <button type="button" className="scannerDialog__cancel scannerManualRetry" onClick={() => void participants.refetch()}>Reintentar</button>
+                        </div>}
+                    </>}
                     {manualError && <p className="scannerDialog__error" role="alert">{manualError}</p>}
                     <div className="scannerDialog__actions">
                         <button type="button" className="scannerDialog__cancel" onClick={closeManual}>Cancelar</button>
-                        <button type="submit" className="scannerDialog__submit" disabled={!manualFolio.trim()}>
+                        <button type="submit" className="scannerDialog__submit" disabled={!sessionOpen || selectedSessionId !== manualSessionId || pendingCount > 0 ||
+                            (manualMode === "folio" ? !manualFolio.trim() : !selectedParticipant)}>
                             <HiCheck aria-hidden="true" />Registrar
                         </button>
                     </div>

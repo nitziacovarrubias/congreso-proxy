@@ -2,8 +2,12 @@ import type {
     AdminUser,
     AdminUsersResponse,
     Activity,
+    AttendanceParticipant,
+    AttendanceRecord,
+    AttendanceScanInput,
     AttendanceScanResult,
     AttendanceSession,
+    AttendanceSessionInput,
     BadgeStyle,
     EventInfo,
     FinancialSummary,
@@ -222,13 +226,22 @@ export const api = {
     },
     attendance: {
         list: () => request<AttendanceSession[]>("/admin/attendance-sessions"),
-        create: (data: { name: string; description?: string; type: "EVENT" | "WORKSHOP" | "VISIT"; activityId?: string | null; responsibleName: string }) =>
+        create: (data: AttendanceSessionInput) =>
             request<AttendanceSession>("/admin/attendance-sessions", { method: "POST", body: JSON.stringify(data) }),
+        update: (id: string, data: AttendanceSessionInput) =>
+            request<AttendanceSession>(`/admin/attendance-sessions/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+        remove: (id: string, authorization: string) =>
+            request<{ id: string; deletedAt: string }>(`/admin/attendance-sessions/${id}`, {
+                method: "DELETE",
+                headers: { "X-Action-Authorization": authorization },
+            }),
+        participants: (id: string, q = "") =>
+            request<{ items: AttendanceParticipant[]; hasMore: boolean }>(`/admin/attendance-sessions/${id}/participants${queryString({ q })}`),
         close: (id: string) => request<AttendanceSession>(`/admin/attendance-sessions/${id}/close`, { method: "POST" }),
-        scan: (id: string, data: { qrToken?: string; folio?: string; source: "QR_CAMERA" | "MANUAL" }) =>
+        scan: (id: string, data: AttendanceScanInput) =>
             request<AttendanceScanResult>(`/admin/attendance-sessions/${id}/scan`, { method: "POST", body: JSON.stringify(data) }),
-        records: (id: string, q = "") =>
-            request<{ items: Array<Record<string, unknown>>; pagination: Pagination }>(`/admin/attendance-sessions/${id}/records${queryString({ q, pageSize: 100 })}`),
+        records: (id: string, q = "", page = 1, pageSize = 100) =>
+            request<{ items: AttendanceRecord[]; pagination: Pagination }>(`/admin/attendance-sessions/${id}/records${queryString({ q, page, pageSize })}`),
         exportUrl: (id: string) => `${API_BASE}/admin/attendance-sessions/${id}/export`,
     },
     activities: {

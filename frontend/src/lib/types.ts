@@ -10,7 +10,7 @@ export type BadgeStyle = "PINK" | "PURPLE" | "BLUE" | "GREEN";
 export type ShirtSize = "XS" | "S" | "M" | "L" | "XL" | "XXL";
 export type ActivityType = "WORKSHOP" | "VISIT";
 export type AttendanceType = "EVENT" | "WORKSHOP" | "VISIT";
-export type ProtectedAction = "EDIT_REGISTRATION" | "CANCEL_REGISTRATION" | "DELETE_REGISTRATION" | "PAYMENT_OVERRIDE" | "RECORD_PAYMENT" | "VOID_PAYMENT" | "CANCEL_RESERVATION" | "REVOKE_BADGE" | "REGENERATE_BADGE" | "MANAGE_USER_PERMISSIONS";
+export type ProtectedAction = "EDIT_REGISTRATION" | "CANCEL_REGISTRATION" | "DELETE_REGISTRATION" | "PAYMENT_OVERRIDE" | "RECORD_PAYMENT" | "VOID_PAYMENT" | "CANCEL_RESERVATION" | "REVOKE_BADGE" | "REGENERATE_BADGE" | "MANAGE_USER_PERMISSIONS" | "DELETE_ATTENDANCE_SESSION";
 
 export type AdminUser = { id: string; username: string; email?: string | null; fullName: string; phone?: string | null; role: AdminRole; extraPermissions: Permission[]; permissions: Permission[] };
 export type ManagedAdminUser = AdminUser & { isActive: boolean; lastLoginAt?: string | null; basePermissions: Permission[] };
@@ -37,6 +37,17 @@ export type AttendanceHistory = { id: string; scannedAt: string; source: "QR_CAM
 export type RegistrationDetail = RegistrationRow & { isStudent: boolean; academicLevel: AcademicLevel; isITHStudent: boolean; career?: string | null; semester?: number | null; notes?: string | null; confirmedAt?: string | null; attendanceRecords: AttendanceHistory[]; audit: Array<{ id: string; action: string; metadata?: unknown; createdAt: string; admin?: { username: string; email?: string | null; fullName: string } | null }> };
 export type Pagination = { page: number; pageSize: number; total: number; totalPages: number };
 export type AttendanceSession = { id: string; name: string; description?: string | null; type: AttendanceType; activityId?: string | null; activity?: Activity | null; responsibleName: string; status: "OPEN" | "CLOSED"; startedAt: string; endedAt?: string | null; _count?: { records: number }; createdByAdmin?: { username: string; email?: string | null; fullName: string } };
+export type AttendanceSessionInput = { name: string; description?: string | null; type: AttendanceType; activityId?: string | null; responsibleName: string };
+export type AttendanceParticipant = { id: string; folio: string; fullName: string; package: string; alreadyRegistered: boolean };
+export type AttendanceRecord = {
+  id: string; scannedAt: string; source: "QR_CAMERA" | "MANUAL";
+  registration: { folio: string; firstName: string; lastName: string; secondLastName?: string | null; packageNameSnapshot: string };
+  scannedByAdmin?: { fullName: string; email?: string | null } | null;
+};
+export type AttendanceScanInput =
+  { source: "QR_CAMERA" | "MANUAL"; qrToken: string; folio?: never; registrationId?: never } |
+  { source: "MANUAL"; folio: string; qrToken?: never; registrationId?: never } |
+  { source: "MANUAL"; registrationId: string; qrToken?: never; folio?: never };
 export type AttendanceScanResult = { status: "REGISTERED" | "ALREADY_REGISTERED"; participant: { id: string; folio: string; fullName: string; package: string }; scannedAt: string; session: AttendanceSession };
 export type PackageRegistrationSummary = { packageId: string; name: string; slug: string; color: string; registered: number; partial: number; paid: number };
 export type FinancialSummary = {

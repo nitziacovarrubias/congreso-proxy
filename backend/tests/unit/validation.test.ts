@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adminRegistrationSchema, publicRegistrationSchema, registrationPatchSchema } from "../../src/validators/schemas.js";
+import { adminRegistrationSchema, attendanceScanSchema, attendanceSearchSchema, attendanceSessionSchema, protectedActionSchema, publicRegistrationSchema, registrationPatchSchema } from "../../src/validators/schemas.js";
 import { validatePackageAcademicLevel } from "../../src/utils/packages.js";
 import { normalizeInternationalPhone } from "../../src/utils/phone.js";
 import { randomToken } from "../../src/utils/crypto.js";
@@ -115,5 +115,29 @@ describe("nuevos campos compatibles con registros existentes", () => {
         expect(() => validatePackageAcademicLevel("byte", valid)).toThrow();
         expect(() => validatePackageAcademicLevel("kilobyte", { ...valid, academicLevel: "HIGH_SCHOOL", isITHStudent: false })).not.toThrow();
         expect(() => validatePackageAcademicLevel("megabyte", { ...valid, academicLevel: "HIGH_SCHOOL", isITHStudent: false })).toThrow();
+    });
+});
+
+describe("gestión segura y búsqueda de asistencias", () => {
+    it("acepta QR, folio o participante y exige exactamente un identificador", () => {
+        expect(attendanceScanSchema.safeParse({ qrToken: "valid-qr-token" }).success).toBe(true);
+        expect(attendanceScanSchema.safeParse({ folio: "PX26-123456ABCD", source: "MANUAL" }).success).toBe(true);
+        expect(attendanceScanSchema.safeParse({ registrationId: "participant-id", source: "MANUAL" }).success).toBe(true);
+        expect(attendanceScanSchema.safeParse({ source: "MANUAL" }).success).toBe(false);
+        expect(attendanceScanSchema.safeParse({ folio: "PX26-123456ABCD", registrationId: "participant-id", source: "MANUAL" }).success).toBe(false);
+        expect(attendanceScanSchema.safeParse({ qrToken: "valid-qr-token", registrationId: "participant-id" }).success).toBe(false);
+    });
+    it("no permite disfrazar un registro manual como lectura QR", () => {
+        expect(attendanceScanSchema.safeParse({ registrationId: "participant-id", source: "QR_CAMERA" }).success).toBe(false);
+        expect(attendanceScanSchema.safeParse({ folio: "PX26-123456ABCD" }).success).toBe(false);
+    });
+    it("limita consultas y valida los datos de la sesión", () => {
+        expect(attendanceSearchSchema.parse({ q: "  Ana María  " }).q).toBe("Ana María");
+        expect(attendanceSearchSchema.safeParse({ q: "x".repeat(121) }).success).toBe(false);
+        expect(attendanceSessionSchema.safeParse({ name: "Entrada", type: "EVENT", responsibleName: "Staff" }).success).toBe(true);
+        expect(attendanceSessionSchema.safeParse({ name: " ", type: "EVENT", responsibleName: " " }).success).toBe(false);
+    });
+    it("admite la autorización de eliminación vinculada a una asistencia", () => {
+        expect(protectedActionSchema.safeParse({ action: "DELETE_ATTENDANCE_SESSION", password: "test-password", resourceId: "session-id" }).success).toBe(true);
     });
 });

@@ -44,6 +44,7 @@ export const protectedActionSchema = z.object({
         "REVOKE_BADGE",
         "REGENERATE_BADGE",
         "MANAGE_USER_PERMISSIONS",
+        "DELETE_ATTENDANCE_SESSION",
     ]),
     resourceId: z.string().min(1).max(100),
 });
@@ -175,12 +176,21 @@ export const attendanceScanSchema = z
     .object({
         qrToken: z.string().trim().min(10).max(500).optional(),
         folio: z.string().trim().regex(/^PX\d{2}-[A-F0-9]{10}$/i, "Escribe un folio con formato PX26-XXXXXXXXXX").optional(),
+        registrationId: z.string().trim().min(1).max(100).optional(),
         source: z.enum(["QR_CAMERA", "MANUAL"]).default("QR_CAMERA"),
     })
-    .refine((value) => Boolean(value.qrToken || value.folio), {
-        message: "Escanea un QR o escribe un folio",
+    .refine((value) => [value.qrToken, value.folio, value.registrationId].filter(Boolean).length === 1, {
+        message: "Escanea un QR, escribe un folio o selecciona un participante",
         path: ["qrToken"],
+    })
+    .refine((value) => !(value.registrationId || value.folio) || value.source === "MANUAL", {
+        message: "El registro por nombre o folio debe ser manual",
+        path: ["source"],
     });
+
+export const attendanceSearchSchema = z.object({
+    q: z.string().trim().max(120).default(""),
+});
 
 export const batchBadgeSchema = z.object({
     packageId: z.string().optional(),

@@ -19,7 +19,7 @@ const registrationInclude = {
     confirmedByAdmin: { select: { id: true, username: true, email: true, fullName: true } },
     voidedByAdmin: { select: { id: true, username: true, email: true, fullName: true } },
   } },
-  _count: { select: { attendanceRecords: true } },
+  _count: { select: { attendanceRecords: { where: { attendanceSession: { deletedAt: null } } } } },
 } satisfies Prisma.RegistrationInclude;
 
 function calculateFinancialStatus(amount: Prisma.Decimal, price: Prisma.Decimal) {
@@ -43,12 +43,11 @@ export async function listRegistrations(query: {
     ...(query.institution ? { institutionName: { contains: query.institution, mode: "insensitive" } } : {}),
   };
   if (query.q?.trim()) {
-    const q = query.q.trim();
-    where.OR = [
+    where.AND = query.q.trim().split(/\s+/).filter(Boolean).map((q) => ({ OR: [
       { firstName: { contains: q, mode: "insensitive" } }, { lastName: { contains: q, mode: "insensitive" } },
       { secondLastName: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } },
       { phone: { contains: q } }, { controlNumber: { contains: q, mode: "insensitive" } }, { folio: { contains: q, mode: "insensitive" } },
-    ];
+    ] }));
   }
   const allowedSort = new Set(["createdAt", "firstName", "lastName", "status", "folio", "financialStatus", "amountPaid"]);
   const sort = allowedSort.has(query.sort ?? "") ? query.sort! : "createdAt";
@@ -76,7 +75,7 @@ export async function packageRegistrationSummary() {
 export async function registrationDetail(id: string) {
   const registration = await prisma.registration.findFirst({
     where: { id, deletedAt: null },
-    include: { ...registrationInclude, event: true, attendanceRecords: { orderBy: { scannedAt: "desc" }, include: { attendanceSession: { include: { activity: true } } } } },
+    include: { ...registrationInclude, event: true, attendanceRecords: { where: { attendanceSession: { deletedAt: null } }, orderBy: { scannedAt: "desc" }, include: { attendanceSession: { include: { activity: true } } } } },
   });
   if (!registration) throw new AppError(404, "REGISTRATION_NOT_FOUND", "No se encontró el registro.");
   const audit = await prisma.auditLog.findMany({

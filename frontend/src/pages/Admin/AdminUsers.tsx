@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { HiCheck, HiOutlineSearch, HiSave, HiShieldCheck } from "react-icons/hi";
+import { HiCheck, HiOutlineSearch, HiSave } from "react-icons/hi";
 import PasswordConfirmModal, { type PasswordRequest } from "../../components/Admin/PasswordConfirmModal";
 import { api, ApiError } from "../../lib/apiClient";
 import type { AdminRole, ManagedAdminUser, Permission } from "../../lib/types";

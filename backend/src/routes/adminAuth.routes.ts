@@ -118,6 +118,9 @@ adminAuthRouter.post("/logout", requireAdmin, requireCsrf, async (req, res) => {
 
 adminAuthRouter.post("/confirm-action", requireAdmin, requireCsrf, actionAuthorizationRateLimit, async (req, res) => {
   const input = protectedActionSchema.parse(req.body);
+  if (input.action === "DELETE_ATTENDANCE_SESSION" && req.admin!.role !== "SUPER_ADMIN") {
+    return sendError(res, 403, "PERMISSION_DENIED", "Solo el administrador general puede eliminar asistencias.");
+  }
   const authorization = await authorizeProtectedAction({
     adminId: req.admin!.id,
     password: input.password,

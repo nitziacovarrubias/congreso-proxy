@@ -4,7 +4,7 @@ import "./AdminLoadingOverlay.css";
 
 export default function AdminLoadingOverlay() {
     const pendingRequests = useIsFetching({
-        predicate: (query) => query.state.status === "pending",
+        predicate: (query) => query.state.status === "pending" && query.meta?.backgroundSearch !== true,
     });
     const [visible, setVisible] = useState(false);
 

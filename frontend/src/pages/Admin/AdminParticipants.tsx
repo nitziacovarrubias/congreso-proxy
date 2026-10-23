@@ -127,6 +127,14 @@ export default function AdminParticipants() {
   const [reasonAction, setReasonAction] = useState<ReasonAction | null>(null);
   const [reason, setReason] = useState("");
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setQ(search.trim());
+      setPage(1);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
   const packages = useQuery({
     queryKey: ["public-packages"],
     queryFn: api.public.packages,
@@ -141,6 +149,7 @@ export default function AdminParticipants() {
   });
   const registrations = useQuery({
     queryKey: ["registrations", q, packageId, financialStatus, page],
+    meta: { backgroundSearch: true },
     queryFn: () =>
       api.registrations.list({
         q,
@@ -479,6 +488,8 @@ export default function AdminParticipants() {
               className="adminInput"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              maxLength={120}
+              aria-label="Buscar participante por nombre, folio, correo, teléfono o control"
               placeholder="Nombre, folio, correo, teléfono o control…"
             />
           </div>
@@ -510,10 +521,15 @@ export default function AdminParticipants() {
             <option value="PARTIAL">APARTADO</option>
             <option value="PAID">PAGADO</option>
           </select>
-          <button className="adminButton adminButton--ghost">
+          <button className="adminButton adminButton--ghost" aria-label="Buscar participantes">
             <HiOutlineSearch />
           </button>
         </form>
+        {(registrations.isFetching || search.trim() !== q) && <p role="status">Buscando participantes…</p>}
+        {registrations.isError && <div className="adminAlert adminAlert--error" role="alert">
+          {registrations.error instanceof ApiError ? registrations.error.message : "No se pudieron cargar los participantes."}
+          <button type="button" className="adminButton adminButton--ghost" onClick={() => void registrations.refetch()}>Reintentar</button>
+        </div>}
         {canBadges && selectedPaid.length > 0 && (
           <div className="adminAlert adminParticipants__selectionAlert">
             <span>{selectedPaid.length} seleccionados</span>
@@ -629,7 +645,7 @@ export default function AdminParticipants() {
                   </td>
                 </tr>
               ))}
-              {!registrations.isLoading && !rows.length && (
+              {!registrations.isLoading && !registrations.isError && search.trim() === q && !rows.length && (
                 <tr>
                   <td colSpan={8}>
                     <div className="emptyState">
@@ -647,7 +663,7 @@ export default function AdminParticipants() {
           <div className="adminPagination__buttons">
             <button
               className="adminButton adminButton--ghost adminButton--small"
-              disabled={page <= 1}
+              disabled={page <= 1 || registrations.isFetching || search.trim() !== q}
               onClick={() => setPage((value) => value - 1)}
             >
               Anterior
@@ -658,7 +674,7 @@ export default function AdminParticipants() {
             <button
               className="adminButton adminButton--ghost adminButton--small"
               disabled={
-                page >= (registrations.data?.pagination.totalPages || 1)
+                page >= (registrations.data?.pagination.totalPages || 1) || registrations.isFetching || search.trim() !== q
               }
               onClick={() => setPage((value) => value + 1)}
             >

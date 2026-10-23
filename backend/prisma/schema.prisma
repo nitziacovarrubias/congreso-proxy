@@ -119,6 +119,7 @@ enum ProtectedAction {
   REVOKE_BADGE
   REGENERATE_BADGE
   MANAGE_USER_PERMISSIONS
+  DELETE_ATTENDANCE_SESSION
 }
 
 model Event {
@@ -307,6 +308,7 @@ model AttendanceSession {
   closedByAdminId  String?
   createdAt        DateTime                @default(now())
   updatedAt        DateTime                @updatedAt
+  deletedAt        DateTime?
 
   event          Event              @relation(fields: [eventId], references: [id], onDelete: Restrict)
   createdByAdmin AdminUser          @relation("CreatedAttendanceSessions", fields: [createdByAdminId], references: [id], onDelete: Restrict)
@@ -318,6 +320,7 @@ model AttendanceSession {
   @@index([createdByAdminId])
   @@index([closedByAdminId])
   @@index([activityId, status])
+  @@index([deletedAt, status, startedAt])
 }
 
 model AttendanceRecord {

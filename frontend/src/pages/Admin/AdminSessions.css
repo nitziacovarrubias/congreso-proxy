@@ -105,6 +105,9 @@
 .attendanceCreateForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
 .attendanceCreateForm .adminField--wide, .attendanceCreateForm .attendanceDialogActions, .attendanceCreateForm__error { grid-column: 1 / -1; }
 .attendanceCreateForm__error { margin: 0; }
+.attendanceCreateForm__hint { grid-column: 1 / -1; margin: 0; color: var(--sessions-muted); font-size: .76rem; line-height: 1.5; }
+.attendanceDetail__pagination { flex-wrap: wrap; gap: 12px; }
+.attendanceDetail__pagination .adminPagination__buttons { flex-wrap: wrap; }
 .attendanceCreateForm .adminField { min-width: 0; }
 .attendanceCreateForm .adminField > span { color: #426077; font-size: .77rem; }
 .attendanceCreateForm .adminInput, .attendanceCreateForm .adminSelect, .attendanceCreateForm .adminTextarea, .attendanceDetail__search .adminInput { min-height: 44px; border: 1px solid #d9e5ed; border-radius: 8px; background: #f6f9fb; color: var(--sessions-text); font-size: .82rem; box-shadow: none; }

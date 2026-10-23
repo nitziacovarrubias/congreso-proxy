@@ -118,7 +118,23 @@ export const openApiDocument = {
             post: { tags: ["Asistencias"], summary: "Abrir una sesión con responsable", security: sessionSecurity, responses: { "201": { description: "Sesión abierta" } } },
         },
         "/api/admin/attendance-sessions/{id}/scan": {
-            post: { tags: ["Asistencias"], summary: "Registrar un QR o folio en la sesión seleccionada", security: sessionSecurity, parameters: [pathId], responses: { "201": { description: "Asistencia registrada" }, "200": { description: "Asistencia existente" }, "409": { description: "Participante no autorizado para la actividad" } } },
+            post: { tags: ["Asistencias"], summary: "Registrar un QR, folio o participante seleccionado por nombre", security: sessionSecurity, parameters: [pathId],
+                requestBody: { required: true, content: { "application/json": { schema: { type: "object", properties: {
+                    qrToken: { type: "string" }, folio: { type: "string" }, registrationId: { type: "string" }, source: { type: "string", enum: ["QR_CAMERA", "MANUAL"] },
+                }, description: "Enviar solo uno de qrToken, folio o registrationId. Folio y registrationId requieren source MANUAL." } } } },
+                responses: { "201": { description: "Asistencia registrada" }, "200": { description: "Asistencia existente" }, "403": { description: "Participante no autorizado para la actividad" }, "404": { description: "Asistencia eliminada o inexistente" }, "409": { description: "Asistencia cerrada" } } },
+        },
+        "/api/admin/attendance-sessions/{id}": {
+            get: { tags: ["Asistencias"], summary: "Consultar una asistencia visible", security: sessionSecurity, parameters: [pathId], responses: { "200": { description: "Asistencia" }, "404": { description: "Eliminada o inexistente" } } },
+            patch: { tags: ["Asistencias"], summary: "Editar nombre, descripción, responsable y actividad (actividad solo sin registros)", security: sessionSecurity, parameters: [pathId], responses: { "200": { description: "Asistencia actualizada" }, "409": { description: "No puede cambiar la actividad porque existen registros" } } },
+            delete: { tags: ["Asistencias"], summary: "Eliminar lógicamente una asistencia (SUPER_ADMIN y contraseña)", security: sessionSecurity, parameters: [pathId,
+                { in: "header", name: "x-action-authorization", required: true, schema: { type: "string" }, description: "Autorización de un solo uso para DELETE_ATTENDANCE_SESSION y este id" }],
+                responses: { "200": { description: "Asistencia oculta; historial conservado" }, "403": { description: "Solo administrador general con autorización vigente" } } },
+        },
+        "/api/admin/attendance-sessions/{id}/participants": {
+            get: { tags: ["Asistencias"], summary: "Buscar participantes elegibles de la sesión para registro manual (SCANNER_USE)", security: sessionSecurity, parameters: [pathId,
+                { in: "query", name: "q", schema: { type: "string", maxLength: 120 }, description: "Mínimo 2 caracteres; nombre, folio o paquete; máximo 20 resultados" }],
+                responses: { "200": { description: "items y hasMore; solo pagados con carnet activo y asignación correspondiente" }, "409": { description: "Asistencia cerrada" } } },
         },
         "/api/admin/attendance-sessions/{id}/close": {
             post: { tags: ["Asistencias"], summary: "Cerrar una sesión", security: sessionSecurity, parameters: [pathId], responses: { "200": { description: "Sesión cerrada" } } },

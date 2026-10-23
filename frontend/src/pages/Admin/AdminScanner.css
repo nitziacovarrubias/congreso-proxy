@@ -396,6 +396,21 @@
     font-family: Consolas, monospace;
     letter-spacing: 0.04em;
 }
+.scannerDialog__field--name input { font-family: inherit; letter-spacing: normal; }
+.scannerParticipantResults { min-width: 0; }
+.scannerParticipantList { display: grid; gap: 6px; max-height: 260px; padding: 3px; margin: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.scannerParticipantOption { display: grid; gap: 5px; width: 100%; min-height: 52px; padding: 12px; border: 1px solid #d7e3ec; border-radius: 8px; background: #edf3f7; color: #173c55; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.scannerParticipantOption strong { font-size: .84rem; }
+.scannerParticipantOption span, .scannerParticipantOption small { font-size: .74rem; }
+.scannerParticipantOption small { font-weight: 750; }
+.scannerParticipantOption:hover:not(:disabled) { border-color: #148153; background: #e8f5ee; }
+.scannerParticipantOption[aria-pressed="true"] { border-color: #148153; background: #e8f5ee; box-shadow: inset 3px 0 #148153; }
+.scannerParticipantOption:disabled { opacity: .6; cursor: not-allowed; }
+.scannerDialog__hint { margin: 0; color: #496779; font-size: .78rem; line-height: 1.5; }
+.scannerManualModes { display: flex; gap: 8px; }
+.scannerManualModes button { flex: 1; min-height: 44px; padding: 10px; border: 1px solid #d7e3ec; border-radius: 8px; background: #edf3f7; color: #496779; font: inherit; font-size: .84rem; font-weight: 750; cursor: pointer; }
+.scannerManualModes button[aria-pressed="true"] { border-color: #148153; background: #148153; color: #fff; }
+.scannerManualRetry { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 8px; font: inherit; cursor: pointer; }
 
 .scannerDialog__actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
 .scannerDialog__actions button {

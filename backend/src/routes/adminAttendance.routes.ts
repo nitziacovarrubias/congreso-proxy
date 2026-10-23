@@ -2,16 +2,17 @@ import { Router } from "express";
 import { prisma } from "../db/prisma.js";
 import { requireAdmin, requirePermission } from "../middleware/auth.js";
 import { requireCsrf } from "../middleware/csrf.js";
-import { closeAttendanceSession, openAttendanceSession, scanAttendance } from "../services/attendance.service.js";
+import { closeAttendanceSession, deleteAttendanceSession, getAttendanceSession, openAttendanceSession, participantSearch, scanAttendance, searchAttendanceParticipants, updateAttendanceSession } from "../services/attendance.service.js";
 import { createStyledWorkbook } from "../services/excel.service.js";
 import { sendSuccess } from "../utils/api.js";
-import { AppError, requiredParam } from "../utils/errors.js";
-import { attendanceScanSchema, attendanceSessionSchema, paginationSchema } from "../validators/schemas.js";
+import { requiredParam } from "../utils/errors.js";
+import { attendanceScanSchema, attendanceSearchSchema, attendanceSessionSchema, paginationSchema } from "../validators/schemas.js";
 
 export const adminAttendanceRouter = Router();
 adminAttendanceRouter.use(requireAdmin, requirePermission("ATTENDANCE_MANAGE"));
 
 adminAttendanceRouter.get("/", async (_req, res) => sendSuccess(res, await prisma.attendanceSession.findMany({
+  where: { deletedAt: null },
   orderBy: { startedAt: "desc" }, include: { activity: true, _count: { select: { records: true } }, createdByAdmin: { select: { username: true, email: true, fullName: true } }, closedByAdmin: { select: { username: true, email: true, fullName: true } } },
 })));
 adminAttendanceRouter.post("/", requireCsrf, async (req, res) => {
@@ -19,9 +20,19 @@ adminAttendanceRouter.post("/", requireCsrf, async (req, res) => {
   return sendSuccess(res, await openAttendanceSession({ ...input, adminId: req.admin!.id, ipAddress: req.ip }), "Asistencia iniciada.", 201);
 });
 adminAttendanceRouter.get("/:id", async (req, res) => {
-  const session = await prisma.attendanceSession.findUnique({ where: { id: requiredParam(req.params.id) }, include: { activity: true, _count: { select: { records: true } } } });
-  if (!session) throw new AppError(404, "ATTENDANCE_SESSION_NOT_FOUND", "No se encontró la asistencia.");
-  return sendSuccess(res, session);
+  return sendSuccess(res, await getAttendanceSession(requiredParam(req.params.id)));
+});
+adminAttendanceRouter.patch("/:id", requireCsrf, async (req, res) => {
+  const input = attendanceSessionSchema.parse(req.body);
+  return sendSuccess(res, await updateAttendanceSession({ ...input, sessionId: requiredParam(req.params.id), adminId: req.admin!.id, ipAddress: req.ip }), "Asistencia actualizada.");
+});
+adminAttendanceRouter.delete("/:id", requireCsrf, async (req, res) => {
+  return sendSuccess(res, await deleteAttendanceSession({ sessionId: requiredParam(req.params.id), adminId: req.admin!.id,
+    authorization: req.header("x-action-authorization"), ipAddress: req.ip }), "Asistencia eliminada. Los registros se conservaron de forma segura.");
+});
+adminAttendanceRouter.get("/:id/participants", requirePermission("SCANNER_USE"), async (req, res) => {
+  const { q } = attendanceSearchSchema.parse(req.query);
+  return sendSuccess(res, await searchAttendanceParticipants(requiredParam(req.params.id), q));
 });
 adminAttendanceRouter.post("/:id/scan", requirePermission("SCANNER_USE"), requireCsrf, async (req, res) => {
   const input = attendanceScanSchema.parse(req.body);
@@ -31,13 +42,11 @@ adminAttendanceRouter.post("/:id/scan", requirePermission("SCANNER_USE"), requir
 adminAttendanceRouter.post("/:id/close", requireCsrf, async (req, res) => sendSuccess(res, await closeAttendanceSession({ sessionId: requiredParam(req.params.id), adminId: req.admin!.id, ipAddress: req.ip }), "Asistencia finalizada."));
 
 async function attendanceRecords(id: string, q?: string, page = 1, pageSize = 50) {
-  const where = { attendanceSessionId: id, ...(q ? { registration: { OR: [
-    { firstName: { contains: q, mode: "insensitive" as const } }, { lastName: { contains: q, mode: "insensitive" as const } },
-    { folio: { contains: q, mode: "insensitive" as const } }, { packageNameSnapshot: { contains: q, mode: "insensitive" as const } },
-  ] } } : {}) };
+  await getAttendanceSession(id);
+  const where = { attendanceSessionId: id, ...(q ? { registration: participantSearch(q) } : {}) };
   const [total, items] = await prisma.$transaction([
     prisma.attendanceRecord.count({ where }),
-    prisma.attendanceRecord.findMany({ where, orderBy: { scannedAt: "desc" }, skip: (page - 1) * pageSize, take: pageSize, include: {
+    prisma.attendanceRecord.findMany({ where, orderBy: [{ scannedAt: "desc" }, { id: "desc" }], skip: (page - 1) * pageSize, take: pageSize, include: {
       registration: { select: { id: true, folio: true, firstName: true, lastName: true, secondLastName: true, packageNameSnapshot: true, workshop: true, visit: true } },
       scannedByAdmin: { select: { username: true, email: true, fullName: true } },
     } }),
@@ -46,12 +55,12 @@ async function attendanceRecords(id: string, q?: string, page = 1, pageSize = 50
 }
 adminAttendanceRouter.get("/:id/records", async (req, res) => {
   const { page, pageSize } = paginationSchema.parse(req.query);
-  return sendSuccess(res, await attendanceRecords(requiredParam(req.params.id), typeof req.query.q === "string" ? req.query.q.trim() : undefined, page, pageSize));
+  const { q } = attendanceSearchSchema.parse(req.query);
+  return sendSuccess(res, await attendanceRecords(requiredParam(req.params.id), q, page, pageSize));
 });
 adminAttendanceRouter.get("/:id/export", async (req, res) => {
   const id = requiredParam(req.params.id);
-  const session = await prisma.attendanceSession.findUnique({ where: { id }, include: { activity: true } });
-  if (!session) throw new AppError(404, "ATTENDANCE_SESSION_NOT_FOUND", "No se encontró la asistencia.");
+  const session = await getAttendanceSession(id);
   const result = await attendanceRecords(id, undefined, 1, 10000);
   const buffer = await createStyledWorkbook({
     title: session.name, subtitle: `${session.startedAt.toLocaleString("es-MX", { timeZone: "America/Hermosillo" })} · ${result.items.length} asistencias · Responsable: ${session.responsibleName}`,
