@@ -11,6 +11,7 @@ import Table from "../../components/Admin/Table";
 import PasswordConfirmModal, { type PasswordRequest } from "../../components/Admin/PasswordConfirmModal";
 import { useAuth } from "../../context/AuthContext";
 import { api, ApiError } from "../../lib/apiClient";
+import { fromAttendanceDateInput, toAttendanceDateInput } from "../../lib/attendanceDate";
 import type { AttendanceSession, AttendanceType } from "../../lib/types";
 import "./AdminSessions.css";
 
@@ -48,7 +49,7 @@ function dayLabel(value: string) {
 function errorMessage(reason: unknown, fallback: string) {
     return reason instanceof ApiError ? reason.message : fallback;
 }
-const emptyForm = { name: "", description: "", type: "EVENT" as AttendanceType, activityId: "", responsibleName: "" };
+const emptyForm = { name: "", description: "", type: "EVENT" as AttendanceType, activityId: "", responsibleName: "", startedAt: "" };
 
 export default function AdminSessions() {
     const client = useQueryClient();
@@ -119,7 +120,12 @@ export default function AdminSessions() {
         setLoading(true);
         setCreateError(null);
         try {
-            const input = { ...form, description: form.description || null,
+            // Omit an unchanged date so editing metadata preserves the original
+            // seconds and milliseconds, including if another staff member scanned.
+            const { startedAt: dateInput, ...fields } = form;
+            const startedAt = editTarget && (activityLocked || dateInput === toAttendanceDateInput(editTarget.startedAt))
+                ? undefined : fromAttendanceDateInput(dateInput);
+            const input = { ...fields, ...(startedAt === undefined ? {} : { startedAt }), description: form.description || null,
                 type: activityLocked ? currentEditSession!.type : form.type,
                 activityId: activityLocked ? currentEditSession!.activityId ?? null : form.type === "EVENT" ? null : form.activityId || null };
             if (editTarget) await api.attendance.update(editTarget.id, input);
@@ -155,14 +161,14 @@ export default function AdminSessions() {
     const cancelClose = () => { if (!busy.current) setCloseTarget(null); };
     const openCreate = (type: AttendanceType) => {
         setEditTarget(null);
-        setForm({ ...emptyForm, type });
+        setForm({ ...emptyForm, type, startedAt: toAttendanceDateInput() });
         setCreateError(null);
         setNewOpen(true);
     };
     const openEdit = (session: AttendanceSession) => {
         setEditTarget(session);
         setForm({ name: session.name, description: session.description ?? "", type: session.type,
-            activityId: session.activityId ?? "", responsibleName: session.responsibleName });
+            activityId: session.activityId ?? "", responsibleName: session.responsibleName, startedAt: toAttendanceDateInput(session.startedAt) });
         setCreateError(null);
         setNewOpen(true);
     };
@@ -252,11 +258,11 @@ export default function AdminSessions() {
                                                         <span title={session.responsibleName}><FiUser aria-hidden="true" />{session.responsibleName}</span>
                                                     </div>
                                                     <div className="attendanceSession__actions">
-                                                        <button type="button" onClick={() => { setSelected(session); setSearch(""); setRecordFilters({ q: "", page: 1 }); }}><FiEye aria-hidden="true" /><span>Ver</span></button>
-                                                        <a href={api.attendance.exportUrl(session.id)}><FiDownload aria-hidden="true" /><span>Excel</span></a>
-                                                        <button type="button" onClick={() => openEdit(session)}><FiEdit3 aria-hidden="true" /><span>Editar</span></button>
-                                                        {session.status === "OPEN" && <button type="button" className="is-danger" onClick={() => { setCloseError(null); setCloseTarget(session); }}><FiX aria-hidden="true" /><span>Cerrar</span></button>}
-                                                        {user?.role === "SUPER_ADMIN" && <button type="button" className="is-danger" onClick={() => confirmDelete(session)}><FiTrash2 aria-hidden="true" /><span>Eliminar</span></button>}
+                                                        <button type="button" className="attendanceSessionAction--primary" onClick={() => { setSelected(session); setSearch(""); setRecordFilters({ q: "", page: 1 }); }}><FiEye aria-hidden="true" /><span>Ver</span></button>
+                                                        <button type="button" className="attendanceSessionAction--primary" onClick={() => openEdit(session)}><FiEdit3 aria-hidden="true" /><span>Editar</span></button>
+                                                        <a className="attendanceSessionAction--export" href={api.attendance.exportUrl(session.id)}><FiDownload aria-hidden="true" /><span>Excel</span></a>
+                                                        {session.status === "OPEN" && <button type="button" className="attendanceSessionAction--close" onClick={() => { setCloseError(null); setCloseTarget(session); }}><FiX aria-hidden="true" /><span>Cerrar</span></button>}
+                                                        {user?.role === "SUPER_ADMIN" && <button type="button" className="attendanceSessionAction--delete" onClick={() => confirmDelete(session)}><FiTrash2 aria-hidden="true" /><span>Eliminar</span></button>}
                                                     </div>
                                                 </article>
                                             ))}
@@ -286,7 +292,7 @@ export default function AdminSessions() {
                             {activityOptions.map((item) => <option key={item.id} value={item.id}>{item.name}{!item.isActive ? " (inactiva)" : ""}</option>)}
                         </select>
                     </label>}
-                    {activityLocked && <p className="attendanceCreateForm__hint" role="note">El tipo y la actividad no se pueden cambiar porque la asistencia ya tiene registros.</p>}
+                    {activityLocked && <p className="attendanceCreateForm__hint" role="note">La fecha, hora, tipo y actividad no se pueden cambiar porque la asistencia ya tiene registros.</p>}
                     {form.type !== "EVENT" && !activityLocked && activities.isError && <div className="adminSessions__error attendanceCreateForm__error" role="alert">
                         <FiAlertCircle aria-hidden="true" /><span>No se pudieron cargar las actividades.</span>
                         <button type="button" disabled={activities.isFetching || loading} onClick={() => void activities.refetch()}>Reintentar</button>
@@ -295,6 +301,13 @@ export default function AdminSessions() {
                         onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Ej. Entrada día 1" required minLength={3} maxLength={120} /></label>
                     <label className="adminField"><span>Responsable *</span><input className="adminInput" value={form.responsibleName} disabled={loading}
                         onChange={(event) => setForm({ ...form, responsibleName: event.target.value })} required minLength={2} maxLength={120} /></label>
+                    <label className="adminField adminField--wide"><span>Fecha y hora *</span>
+                        <input className="adminInput" type="datetime-local" required step={60}
+                            value={activityLocked ? toAttendanceDateInput(currentEditSession!.startedAt) : form.startedAt}
+                            disabled={loading || activityLocked} aria-describedby="attendance-date-help"
+                            onChange={(event) => setForm({ ...form, startedAt: event.target.value })} />
+                        <small id="attendance-date-help" className="attendanceCreateForm__dateHelp">Horario de Hermosillo, Sonora.</small>
+                    </label>
                     <label className="adminField adminField--wide"><span>Descripción</span><textarea className="adminTextarea" value={form.description} disabled={loading}
                         onChange={(event) => setForm({ ...form, description: event.target.value })} maxLength={500} /></label>
                     <div className="attendanceDialogActions">

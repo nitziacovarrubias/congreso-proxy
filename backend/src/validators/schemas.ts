@@ -170,6 +170,7 @@ export const attendanceSessionSchema = z.object({
     type: z.enum(["EVENT", "WORKSHOP", "VISIT"]),
     activityId: z.string().min(1).optional().nullable(),
     responsibleName: z.string().trim().min(2, "Escribe el nombre de la persona responsable").max(120),
+    startedAt: z.string().datetime({ offset: true, message: "Selecciona una fecha y hora válida" }).optional(),
 });
 
 export const attendanceScanSchema = z

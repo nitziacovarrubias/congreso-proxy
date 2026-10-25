@@ -37,7 +37,7 @@ export type AttendanceHistory = { id: string; scannedAt: string; source: "QR_CAM
 export type RegistrationDetail = RegistrationRow & { isStudent: boolean; academicLevel: AcademicLevel; isITHStudent: boolean; career?: string | null; semester?: number | null; notes?: string | null; confirmedAt?: string | null; attendanceRecords: AttendanceHistory[]; audit: Array<{ id: string; action: string; metadata?: unknown; createdAt: string; admin?: { username: string; email?: string | null; fullName: string } | null }> };
 export type Pagination = { page: number; pageSize: number; total: number; totalPages: number };
 export type AttendanceSession = { id: string; name: string; description?: string | null; type: AttendanceType; activityId?: string | null; activity?: Activity | null; responsibleName: string; status: "OPEN" | "CLOSED"; startedAt: string; endedAt?: string | null; _count?: { records: number }; createdByAdmin?: { username: string; email?: string | null; fullName: string } };
-export type AttendanceSessionInput = { name: string; description?: string | null; type: AttendanceType; activityId?: string | null; responsibleName: string };
+export type AttendanceSessionInput = { name: string; description?: string | null; type: AttendanceType; activityId?: string | null; responsibleName: string; startedAt?: string };
 export type AttendanceParticipant = { id: string; folio: string; fullName: string; package: string; alreadyRegistered: boolean };
 export type AttendanceRecord = {
   id: string; scannedAt: string; source: "QR_CAMERA" | "MANUAL";

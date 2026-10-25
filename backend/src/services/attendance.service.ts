@@ -57,9 +57,15 @@ export async function searchAttendanceParticipants(sessionId: string, q: string)
 export async function updateAttendanceSession(input: {
   sessionId: string; name: string; description?: string | null; type: AttendanceType;
   activityId?: string | null; responsibleName: string; adminId: string; ipAddress?: string;
+  startedAt?: string;
 }) {
   return prisma.$transaction(async (tx) => {
     const previous = await lockSession(tx, input.sessionId);
+    const startedAt = input.startedAt === undefined ? previous.startedAt : new Date(input.startedAt);
+    if (startedAt.getTime() !== previous.startedAt.getTime() &&
+      await tx.attendanceRecord.count({ where: { attendanceSessionId: previous.id } })) {
+      throw new AppError(409, "ATTENDANCE_DATE_LOCKED", "No se puede cambiar la fecha y hora de una asistencia que ya tiene registros.");
+    }
     const activityId = input.type === "EVENT" ? null : input.activityId || null;
     if (input.type !== previous.type || activityId !== previous.activityId) {
       if (await tx.attendanceRecord.count({ where: { attendanceSessionId: previous.id } })) {
@@ -75,10 +81,10 @@ export async function updateAttendanceSession(input: {
     }
     const session = await tx.attendanceSession.update({ where: { id: previous.id }, data: {
       name: input.name.trim(), description: input.description?.trim() || null,
-      responsibleName: input.responsibleName.trim(), type: input.type, activityId,
+      responsibleName: input.responsibleName.trim(), type: input.type, activityId, startedAt,
     }, include: { activity: true, _count: { select: { records: true } } } });
     const details = (value: typeof previous) => ({ name: value.name, description: value.description,
-      type: value.type, activityId: value.activityId, responsibleName: value.responsibleName });
+      type: value.type, activityId: value.activityId, responsibleName: value.responsibleName, startedAt: value.startedAt.toISOString() });
     await writeAudit(tx, { adminId: input.adminId, action: "ATTENDANCE_SESSION_UPDATED", entityType: "AttendanceSession", entityId: session.id,
       metadata: { before: details(previous), after: details(session) }, ipAddress: input.ipAddress });
     return session;
@@ -111,6 +117,7 @@ export async function deleteAttendanceSession(input: { sessionId: string; adminI
 
 export async function openAttendanceSession(input: {
   name: string; description?: string | null; type: AttendanceType; activityId?: string | null; responsibleName: string; adminId: string; ipAddress?: string;
+  startedAt?: string;
 }) {
   const event = await getActiveEvent();
   let activityId: string | null = null;
@@ -124,8 +131,9 @@ export async function openAttendanceSession(input: {
     const session = await tx.attendanceSession.create({ data: {
       eventId: event.id, name: input.name.trim(), description: input.description?.trim() || null, type: input.type,
       activityId, responsibleName: input.responsibleName.trim(), createdByAdminId: input.adminId,
+      ...(input.startedAt === undefined ? {} : { startedAt: new Date(input.startedAt) }),
     } });
-    await writeAudit(tx, { adminId: input.adminId, action: "ATTENDANCE_SESSION_OPENED", entityType: "AttendanceSession", entityId: session.id, metadata: { name: session.name, type: session.type, activityId, responsibleName: session.responsibleName }, ipAddress: input.ipAddress });
+    await writeAudit(tx, { adminId: input.adminId, action: "ATTENDANCE_SESSION_OPENED", entityType: "AttendanceSession", entityId: session.id, metadata: { name: session.name, type: session.type, activityId, responsibleName: session.responsibleName, startedAt: session.startedAt.toISOString() }, ipAddress: input.ipAddress });
     return session;
   });
 }

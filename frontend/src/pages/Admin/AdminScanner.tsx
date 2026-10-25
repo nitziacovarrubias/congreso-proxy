@@ -689,7 +689,6 @@ export default function AdminScanner() {
                             ? " asignados a este taller" : selectedSession?.type === "VISIT" ? " asignados a esta visita" : ""}.</p>
                         <div className="scannerParticipantResults" role="group" aria-label="Resultados de participantes"
                             aria-busy={manualName.trim().length >= 2 && (!participantSearchReady || participants.isFetching)}>
-                            {manualName.trim().length < 2 && <p className="scannerDialog__hint">Escribe al menos 2 caracteres para ver participantes.</p>}
                             {participantSearchReady && !participants.isFetching && !participants.isError && (
                                 participants.data?.items.length ? <ul className="scannerParticipantList" aria-label="Participantes elegibles">
                                     {participants.data.items.map((item) => <li key={item.id}>
