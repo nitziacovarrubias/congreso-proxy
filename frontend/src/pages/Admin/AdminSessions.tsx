@@ -233,45 +233,154 @@ export default function AdminSessions() {
                                 <button type="button" className="attendanceAddButton" onClick={() => openCreate(type)}
                                     aria-label={`Nueva asistencia de ${typeInfo[type].singular}`} title="Nueva asistencia"><FiPlus aria-hidden="true" /></button>
                             </header>
-                            <div className="attendanceDays">
-                                {byTypeAndDay[type]?.map((group) => (
-                                    <section className="attendanceDay" key={dayKey(group.date)}>
-                                        <h3><FiCalendar aria-hidden="true" />{dayLabel(group.date)}</h3>
-                                        <div className="attendanceDay__sessions">
-                                            {group.items.map((session) => (
-                                                <article className={`attendanceSession ${session.status === "OPEN" ? "is-open" : "is-closed"}`} key={session.id} aria-label={session.name}>
-                                                    <div className="attendanceSession__main">
-                                                        <div className="attendanceSession__info">
-                                                            <span className="attendanceSession__status">
-                                                                {session.status === "OPEN" ? <FiPlay aria-hidden="true" /> : <FiX aria-hidden="true" />}
-                                                                {session.status === "OPEN" ? "Abierta" : "Cerrada"}
-                                                            </span>
-                                                            <h4>{session.name}</h4>
-                                                            {session.activity?.name && session.activity.name !== session.name && <p className="attendanceSession__activity">{session.activity.name}</p>}
-                                                        </div>
-                                                        <div className="attendanceSession__total" aria-label={`Total de asistencias: ${session._count?.records ?? 0}`}>
-                                                            <span>TOTAL</span><strong>{session._count?.records ?? 0}</strong>
-                                                        </div>
-                                                    </div>
-                                                    <div className="attendanceSession__meta">
-                                                        <span title={format(session.startedAt)}><FiClock aria-hidden="true" />{time(session.startedAt)}</span>
-                                                        <span title={session.responsibleName}><FiUser aria-hidden="true" />{session.responsibleName}</span>
-                                                    </div>
-                                                    <div className="attendanceSession__actions">
-                                                        <button type="button" className="attendanceSessionAction--primary" onClick={() => { setSelected(session); setSearch(""); setRecordFilters({ q: "", page: 1 }); }}><FiEye aria-hidden="true" /><span>Ver</span></button>
-                                                        <button type="button" className="attendanceSessionAction--primary" onClick={() => openEdit(session)}><FiEdit3 aria-hidden="true" /><span>Editar</span></button>
-                                                        <a className="attendanceSessionAction--export" href={api.attendance.exportUrl(session.id)}><FiDownload aria-hidden="true" /><span>Excel</span></a>
-                                                        {session.status === "OPEN" && <button type="button" className="attendanceSessionAction--close" onClick={() => { setCloseError(null); setCloseTarget(session); }}><FiX aria-hidden="true" /><span>Cerrar</span></button>}
-                                                        {user?.role === "SUPER_ADMIN" && <button type="button" className="attendanceSessionAction--delete" onClick={() => confirmDelete(session)}><FiTrash2 aria-hidden="true" /><span>Eliminar</span></button>}
-                                                    </div>
-                                                </article>
-                                            ))}
+                                <div className="attendanceDays">
+                                    {[...(byTypeAndDay[type] ?? [])]
+                                        .sort(
+                                            (a, b) =>
+                                                new Date(a.date).getTime() -
+                                                new Date(b.date).getTime()
+                                        )
+                                        .map((group) => (
+                                            <section className="attendanceDay" key={dayKey(group.date)}>
+                                                <h3>
+                                                    <FiCalendar aria-hidden="true" />
+                                                    {dayLabel(group.date)}
+                                                </h3>
+
+                                                <div className="attendanceDay__sessions">
+                                                    {[...group.items]
+                                                        .sort(
+                                                            (a, b) =>
+                                                                new Date(a.startedAt).getTime() -
+                                                                new Date(b.startedAt).getTime()
+                                                        )
+                                                        .map((session) => (
+                                                            <article
+                                                                className={`attendanceSession ${
+                                                                    session.status === "OPEN" ? "is-open" : "is-closed"
+                                                                }`}
+                                                                key={session.id}
+                                                                aria-label={session.name}
+                                                            >
+                                                                <div className="attendanceSession__main">
+                                                                    <div className="attendanceSession__info">
+                                                                        <span className="attendanceSession__status">
+                                                                            {session.status === "OPEN"
+                                                                                ? <FiPlay aria-hidden="true" />
+                                                                                : <FiX aria-hidden="true" />}
+                                                                            {session.status === "OPEN" ? "Abierta" : "Cerrada"}
+                                                                        </span>
+
+                                                                        <h4>{session.name}</h4>
+
+                                                                        {session.activity?.name &&
+                                                                            session.activity.name !== session.name && (
+                                                                                <p className="attendanceSession__activity">
+                                                                                    {session.activity.name}
+                                                                                </p>
+                                                                            )}
+                                                                    </div>
+
+                                                                    <div
+                                                                        className="attendanceSession__total"
+                                                                        aria-label={`Total de asistencias: ${
+                                                                            session._count?.records ?? 0
+                                                                        }`}
+                                                                    >
+                                                                        <span>TOTAL</span>
+                                                                        <strong>{session._count?.records ?? 0}</strong>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className="attendanceSession__meta">
+                                                                    <span title={format(session.startedAt)}>
+                                                                        <FiClock aria-hidden="true" />
+                                                                        {time(session.startedAt)}
+                                                                    </span>
+                                                                    <span title={session.responsibleName}>
+                                                                        <FiUser aria-hidden="true" />
+                                                                        {session.responsibleName}
+                                                                    </span>
+                                                                </div>
+
+                                                                <div className="attendanceSession__actions">
+                                                                    <button
+                                                                        type="button"
+                                                                        className="attendanceSessionAction--primary"
+                                                                        onClick={() => {
+                                                                            setSelected(session);
+                                                                            setSearch("");
+                                                                            setRecordFilters({ q: "", page: 1 });
+                                                                        }}
+                                                                    >
+                                                                        <FiEye aria-hidden="true" />
+                                                                        <span>Ver</span>
+                                                                    </button>
+
+                                                                    <button
+                                                                        type="button"
+                                                                        className="attendanceSessionAction--primary"
+                                                                        onClick={() => openEdit(session)}
+                                                                    >
+                                                                        <FiEdit3 aria-hidden="true" />
+                                                                        <span>Editar</span>
+                                                                    </button>
+
+                                                                    <a
+                                                                        className="attendanceSessionAction--export"
+                                                                        href={api.attendance.exportUrl(session.id)}
+                                                                    >
+                                                                        <FiDownload aria-hidden="true" />
+                                                                        <span>Excel</span>
+                                                                    </a>
+
+                                                                    {session.status === "OPEN" && (
+                                                                        <button
+                                                                            type="button"
+                                                                            className="attendanceSessionAction--close"
+                                                                            onClick={() => {
+                                                                                setCloseError(null);
+                                                                                setCloseTarget(session);
+                                                                            }}
+                                                                        >
+                                                                            <FiX aria-hidden="true" />
+                                                                            <span>Cerrar</span>
+                                                                        </button>
+                                                                    )}
+
+                                                                    {user?.role === "SUPER_ADMIN" && (
+                                                                        <button
+                                                                            type="button"
+                                                                            className="attendanceSessionAction--delete"
+                                                                            onClick={() => confirmDelete(session)}
+                                                                        >
+                                                                            <FiTrash2 aria-hidden="true" />
+                                                                            <span>Eliminar</span>
+                                                                        </button>
+                                                                    )}
+                                                                </div>
+                                                            </article>
+                                                        ))}
+                                                </div>
+                                            </section>
+                                        ))}
+
+                                    {sessions.isLoading && (
+                                        <div className="attendanceEmpty" role="status">
+                                            <FiLoader className="attendanceSpinner" aria-hidden="true" />
+                                            Cargando…
                                         </div>
-                                    </section>
-                                ))}
-                                {sessions.isLoading && <div className="attendanceEmpty" role="status"><FiLoader className="attendanceSpinner" aria-hidden="true" />Cargando…</div>}
-                                {!sessions.isLoading && !sessions.isError && !byTypeAndDay[type]?.length && <div className="attendanceEmpty"><Icon aria-hidden="true" /><span>Sin asistencias.</span></div>}
-                            </div>
+                                    )}
+
+                                    {!sessions.isLoading &&
+                                        !sessions.isError &&
+                                        !byTypeAndDay[type]?.length && (
+                                            <div className="attendanceEmpty">
+                                                <Icon aria-hidden="true" />
+                                                <span>Sin asistencias.</span>
+                                            </div>
+                                        )}
+                                </div>
                         </section>
                     );
                 })}
