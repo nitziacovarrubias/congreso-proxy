@@ -727,6 +727,15 @@ export default function AdminParticipants() {
                     <dt>Teléfono</dt>
                     <dd>{detail.data.phone}</dd>
                   </div>
+                  <div>
+                      <dt>Número de control</dt>
+                      <dd>{detail.data.controlNumber || "No registrado"}</dd>
+                  </div>
+
+                  <div>
+                      <dt>Carrera</dt>
+                      <dd>{detail.data.career || "No registrada"}</dd>
+                  </div>
                   {detail.data.isITHStudent && <div><dt>NSS</dt><dd>{detail.data.nss || "—"}</dd></div>}
                   <div><dt>Talla de camiseta</dt><dd>{detail.data.shirtSize || "Sin especificar"}</dd></div>
                   <div>
