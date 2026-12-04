@@ -404,3 +404,12 @@
         display: none;
     }
 }
+
+.about__poster {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 16px;
+}

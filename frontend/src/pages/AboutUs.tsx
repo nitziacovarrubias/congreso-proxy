@@ -1,6 +1,5 @@
 import '../components/AboutUs/AboutUs.css';
 import AboutVideo from '../components/AboutUs/AboutVideo.tsx';
-import proxyVideo from '../assets/video/proxy_2026.mp4';
 import proxyPoster from '../assets/img/proxy_poster.png';
 
 const AboutUs = () => {
@@ -92,7 +91,7 @@ const AboutUs = () => {
             </div>
 
             <aside className="about__right">
-              <AboutVideo src={proxyVideo} poster={proxyPoster} />
+              <AboutVideo poster={proxyPoster} />
             </aside>
           </div>
         </div>

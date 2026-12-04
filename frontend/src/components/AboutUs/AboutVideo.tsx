@@ -1,14 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import "./AboutVideo.css";
 
 import FluidBg from "../FluidBg";
 
-import { PiPlayFill, PiPauseFill } from "react-icons/pi";
-import { HiSpeakerXMark, HiSpeakerWave } from "react-icons/hi2";
+import { PiPlayFill } from "react-icons/pi";
+import { HiSpeakerXMark } from "react-icons/hi2";
 
 type AboutVideoProps = {
-    src: string;
-    poster?: string;
+    poster: string;
 };
 
 type FluidAPI = {
@@ -16,86 +15,39 @@ type FluidAPI = {
     setHover: (v: number) => void;
 } | null;
 
-const AboutVideo = ({ src, poster }: AboutVideoProps) => {
-    const videoRef = useRef<HTMLVideoElement | null>(null);
+const AboutVideo = ({ poster }: AboutVideoProps) => {
     const panelRef = useRef<HTMLDivElement | null>(null);
     const revealRef = useRef<HTMLDivElement | null>(null);
     const maskRef = useRef<HTMLDivElement | null>(null);
 
     const fluidApi = useRef<FluidAPI>(null);
-
-    const [isPlaying, setIsPlaying] = useState(false);
-    const [isMuted, setIsMuted] = useState(true);
-
-    useEffect(() => {
-        const v = videoRef.current;
-        if (!v) return;
-
-        v.muted = true;
-        v.loop = true;
-        v.playsInline = true;
-
-        v.pause();
-        setIsPlaying(false);
-        setIsMuted(true);
-    }, []);
-
-    const togglePlay = async () => {
-        const v = videoRef.current;
-        if (!v) return;
-
-        if (v.paused) {
-            try {
-                await v.play();
-                setIsPlaying(true);
-            } catch {
-                setIsPlaying(false);
-            }
-        } else {
-            v.pause();
-            setIsPlaying(false);
-        }
-    };
-
-    const toggleMute = () => {
-        const v = videoRef.current;
-        if (!v) return;
-
-        v.muted = !v.muted;
-        setIsMuted(v.muted);
-    };
+    const idleTimer = useRef<number | null>(null);
 
     useEffect(() => {
         const panel = panelRef.current;
         const mask = maskRef.current;
-        const video = videoRef.current;
-        if (!panel || !mask || !video) return;
+
+        if (!panel || !mask) return;
 
         const reduce =
-            window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+            window.matchMedia?.("(prefers-reduced-motion: reduce)")
+                ?.matches ?? false;
+
         const isMobile =
-            window.matchMedia?.("(max-width: 980px)")?.matches ?? false;
+            window.matchMedia?.("(max-width: 980px)")
+                ?.matches ?? false;
 
         let done = false;
 
-        const startVideoSynced = () => {
-            video.currentTime = 0;
-            video.play()
-                .then(() => setIsPlaying(true))
-                .catch(() => setIsPlaying(false));
-        };
-
         const reveal = () => {
             if (done) return;
-            done = true;
 
+            done = true;
             mask.classList.add("is-revealed");
-            startVideoSynced();
         };
 
         if (reduce || isMobile) {
-            mask.classList.add("is-revealed");
-            startVideoSynced();
+            reveal();
             return;
         }
 
@@ -105,18 +57,23 @@ const AboutVideo = ({ src, poster }: AboutVideoProps) => {
             ([entry]) => {
                 if (entry.isIntersecting) {
                     reveal();
-                    io.disconnect();
+                    cleanup();
                 }
             },
-            { threshold: 0.01, rootMargin: "-10% 0px -30% 0px" }
+            {
+                threshold: 0.01,
+                rootMargin: "-10% 0px -30% 0px"
+            }
         );
-
-        io.observe(target);
 
         const check = () => {
             if (done) return;
-            const r = (target as HTMLElement).getBoundingClientRect();
-            const vh = window.innerHeight || document.documentElement.clientHeight;
+
+            const r = target.getBoundingClientRect();
+            const vh =
+                window.innerHeight ||
+                document.documentElement.clientHeight;
+
             if (r.top < vh * 0.75) {
                 reveal();
                 cleanup();
@@ -126,26 +83,37 @@ const AboutVideo = ({ src, poster }: AboutVideoProps) => {
         const onScroll = () => check();
         const onResize = () => check();
 
-        window.addEventListener("scroll", onScroll, { passive: true });
-        window.addEventListener("resize", onResize);
-        requestAnimationFrame(check);
+        let frameId = 0;
 
         const cleanup = () => {
             io.disconnect();
             window.removeEventListener("scroll", onScroll);
             window.removeEventListener("resize", onResize);
+            cancelAnimationFrame(frameId);
         };
+
+        io.observe(target);
+
+        window.addEventListener("scroll", onScroll, {
+            passive: true
+        });
+
+        window.addEventListener("resize", onResize);
+
+        frameId = requestAnimationFrame(check);
 
         return cleanup;
     }, []);
 
-    const idleTimer = useRef<number | null>(null);
-
-    const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const onPointerMove = (
+        e: React.PointerEvent<HTMLDivElement>
+    ) => {
         const el = panelRef.current;
+
         if (!el) return;
 
         const r = el.getBoundingClientRect();
+
         const x01 = (e.clientX - r.left) / r.width;
         const y01 = 1 - (e.clientY - r.top) / r.height;
 
@@ -155,7 +123,10 @@ const AboutVideo = ({ src, poster }: AboutVideoProps) => {
         fluidApi.current?.setMouse(x, y);
         fluidApi.current?.setHover(1);
 
-        if (idleTimer.current) window.clearTimeout(idleTimer.current);
+        if (idleTimer.current) {
+            window.clearTimeout(idleTimer.current);
+        }
+
         idleTimer.current = window.setTimeout(() => {
             fluidApi.current?.setHover(0);
             idleTimer.current = null;
@@ -167,18 +138,27 @@ const AboutVideo = ({ src, poster }: AboutVideoProps) => {
             window.clearTimeout(idleTimer.current);
             idleTimer.current = null;
         }
+
         fluidApi.current?.setHover(0);
     };
 
     useEffect(() => {
         return () => {
-            if (idleTimer.current) window.clearTimeout(idleTimer.current);
+            if (idleTimer.current) {
+                window.clearTimeout(idleTimer.current);
+            }
         };
     }, []);
 
     return (
-        <aside className="aboutVideo" aria-label="Video del congreso">
-            <div ref={revealRef} className="about__revealSentinel" />
+        <aside
+            className="aboutVideo"
+            aria-label="Imagen del congreso"
+        >
+            <div
+                ref={revealRef}
+                className="about__revealSentinel"
+            />
 
             <div
                 ref={panelRef}
@@ -195,16 +175,16 @@ const AboutVideo = ({ src, poster }: AboutVideoProps) => {
 
                 <div className="about__content">
                     <div className="about__videoStage">
-                        <div ref={maskRef} className="about__videoMask">
-                            <video
-                                ref={videoRef}
+                        <div
+                            ref={maskRef}
+                            className="about__videoMask"
+                        >
+                            <img
                                 className="about__video"
-                                src={src}
-                                poster={poster}
-                                muted
-                                loop
-                                playsInline
-                                preload="metadata"
+                                src={poster}
+                                alt="Congreso PROXY 2026"
+                                loading="lazy"
+                                decoding="async"
                             />
                         </div>
                     </div>
@@ -213,19 +193,19 @@ const AboutVideo = ({ src, poster }: AboutVideoProps) => {
                         <button
                             type="button"
                             className="about__iconBtn"
-                            onClick={togglePlay}
-                            aria-label={isPlaying ? "Pausar video" : "Reanudar video"}
+                            aria-label="Reproducción no disponible"
+                            disabled
                         >
-                            {isPlaying ? <PiPauseFill /> : <PiPlayFill />}
+                            <PiPlayFill />
                         </button>
 
                         <button
                             type="button"
                             className="about__iconBtn"
-                            onClick={toggleMute}
-                            aria-label={isMuted ? "Activar sonido" : "Silenciar"}
+                            aria-label="Sonido no disponible"
+                            disabled
                         >
-                            {isMuted ? <HiSpeakerXMark /> : <HiSpeakerWave />}
+                            <HiSpeakerXMark />
                         </button>
                     </div>
                 </div>
